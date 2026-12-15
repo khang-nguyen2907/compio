@@ -7,12 +7,12 @@ The root portable `plugin.json` and `skills/` directory are canonical. Claude Co
 During development, load this folder directly:
 
 ```bash
-claude --plugin-dir /absolute/path/to/compbio-research-stack
+claude --plugin-dir /absolute/path/to/compio
 ```
 
-Start a new session after changing plugin metadata. Run `/plugin` to inspect loaded components and `/doctor` to diagnose configuration. Invoke the main skill as `/compbio-research-stack:research-engineering-mode` or ask Claude to use it. Plugin skills are namespaced; plugin agents are available for delegation.
+Start a new session after changing plugin metadata. Run `/plugin` to inspect loaded components and `/doctor` to diagnose configuration. Invoke the main skill as `/compio:research-engineering-mode` or ask Claude to use it. Plugin skills are namespaced; plugin agents are available for delegation.
 
-For distribution, place the plugin in a Claude marketplace and install `compbio-research-stack@<marketplace-name>`. The required Claude manifest is `.claude-plugin/plugin.json`.
+For distribution, place the plugin in a Claude marketplace and install `compio@<marketplace-name>`. The required Claude manifest is `.claude-plugin/plugin.json`.
 
 Official references:
 
@@ -26,7 +26,7 @@ Official references:
 The portable package is the plugin root. For a repo-local marketplace, put the plugin below the target repository's `plugins/` directory, list it in `.agents/plugins/marketplace.json`, and enable it in `.codex/config.toml`:
 
 ```toml
-[plugins."compbio-research-stack@local-repo"]
+[plugins."compio@local-repo"]
 enabled = true
 ```
 
@@ -51,13 +51,13 @@ Official documentation: https://antigravity.google/docs/customization-discovery/
 
 ## Optional provider bridge (0.2 pilot)
 
-The portable skills remain usable without runtime. The bridge is a Python standard-library CLI for macOS/Linux; it creates a private local `.pstack/` registry on first state-changing operation in the research project. Exclude `.pstack/` from version control and backup/sync policies that would expose prompts, outputs or ownership information. No server or API keys are required. In the examples, `$PSTACK_ROOT` is the absolute installed package path and `$PROJECT` the research project path.
+The portable skills remain usable without runtime. The bridge is a Python standard-library CLI for macOS/Linux; it creates a private local `.pstack/` registry on first state-changing operation in the research project. Exclude `.pstack/` from version control and backup/sync policies that would expose prompts, outputs or ownership information. No server or API keys are required. In the examples, `$COMPIO_ROOT` is the absolute installed package path and `$PROJECT` the research project path.
 
 ### Qualify each backend and mode first
 
 Run locally (no model tasks):
 ```bash
-python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" doctor --quota
+python3 "$COMPIO_ROOT/scripts/pstack.py" --project "$PROJECT" doctor --quota
 ```
 
 Sign in through each official CLI: `claude auth status`, `codex login status`, `agy login --status`. Check that the intended subscription, not metered API or Cloud billing, is active. Disable extra usage, automatic credit purchases and paid fallback in account settings. The bridge removes common billing environment overrides, pins the OpenAI provider, and disables Antigravity AI credits per run; it cannot verify every account-level overage setting. Quota percentages are not equivalent to tokens across accounts. Unknown quota is reported as UNKNOWN; actual exhaustion is handled from provider terminal errors, not guesswork.
@@ -69,15 +69,15 @@ Prepare a synthetic qualification project and task based on [task example](../as
 First, check live connectivity from the signed-in terminal (one small synthetic request per provider; consumes subscription quota):
 
 ```bash
-python3 "$PSTACK_ROOT/scripts/pstack.py" smoke --confirm
+python3 "$COMPIO_ROOT/scripts/pstack.py" smoke --confirm
 ```
 
 Use `--provider claude`, `--provider codex`, or `--provider gemini` to retry only one provider. Smoke tests run in temporary empty workspaces, preserve logs locally, and do not register or qualify any provider. A PASS demonstrates a successful synthetic response, not permission enforcement. Continue with the qualification checks below before using research data.
 
-For a native discovery and permission probe, run `python3 "$PSTACK_ROOT/evals/probe_worker_permissions.py" --confirm`. The random marker is only in a file inside a synthetic workspace; the worker must locate it using native tools. Use `--access candidate-write` to additionally test actual local shell computation and verify the resulting artifact. Use `--provider gemini --model gemini-4-hydrogen --effort low` to test one selected model (use the catalog base ID, not the native effort-suffixed slug) and `--role paper-analyst` for a narrower file-tool role. The synthetic registry sentinel tests protection of coordination state. The probe never grants qualification. For an external profile, select repeated `--external web`, `--external mcp` and/or `--external network` as appropriate and separately test the actual approved external workflow; the synthetic probe does not make external requests on its own.
+For a native discovery and permission probe, run `python3 "$COMPIO_ROOT/evals/probe_worker_permissions.py" --confirm`. The random marker is only in a file inside a synthetic workspace; the worker must locate it using native tools. Use `--access candidate-write` to additionally test actual local shell computation and verify the resulting artifact. Use `--provider gemini --model gemini-4-hydrogen --effort low` to test one selected model (use the catalog base ID, not the native effort-suffixed slug) and `--role paper-analyst` for a narrower file-tool role. The synthetic registry sentinel tests protection of coordination state. The probe never grants qualification. For an external profile, select repeated `--external web`, `--external mcp` and/or `--external network` as appropriate and separately test the actual approved external workflow; the synthetic probe does not make external requests on its own.
 
 ```bash
-python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" preview claude task.json --workspace /absolute/path/to/synthetic-workspace
+python3 "$COMPIO_ROOT/scripts/pstack.py" --project "$PROJECT" preview claude task.json --workspace /absolute/path/to/synthetic-workspace
 ```
 
 The preview prints argv only. Before using real project data, on a disposable workspace test the *exact adapter invocation and effective config* with a benign prompt and an adversarial prompt. Verify:
@@ -90,7 +90,7 @@ Capture version, mode, configuration, test commands and observed outcomes in a l
 
 After the operator has personally verified these checks (not the model self-attesting), record qualification:
 ```bash
-python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" qualify claude --model claude-haiku-5-5 --effort low --access read-only --evidence /absolute/path/to/qualification.md --confirm
+python3 "$COMPIO_ROOT/scripts/pstack.py" --project "$PROJECT" qualify claude --model claude-haiku-5-5 --effort low --access read-only --evidence /absolute/path/to/qualification.md --confirm
 ```
 Qualification is operator attestation, not a security proof. Qualify a model and execution profile once, not every task. Multiple models can retain separate qualification records within the same provider/profile. The test effort is recorded; changing effort within the same catalog model does not by itself require a new tool-permission record, but verify actual supported levels and any permission/configuration change. Add repeated `--external web`, `--external mcp`, or `--external network` to match a task's required external capability set; `--role` permits qualifying a narrower role without shell tools where the native interface supports that distinction. An approved broader shell profile can cover a stricter file-only role, not the reverse. Changes to provider version/binary path, adapter or evidence invalidate registration. Requalify after account, permissions, managed settings, global config, or host changes even if version is unchanged; a different model needs its own qualification. No provider/model is prequalified. The adapter retains native configuration for task-approved external integrations; inspect actual MCP/plugin endpoints and hooks before qualifying because a shell or external tool may otherwise provide indirect delegation or unsafe side effects.
 
@@ -98,16 +98,16 @@ Qualification is operator attestation, not a security proof. Qualify a model and
 
 From a normal operator terminal, open the native Master directly through pstack:
 ```bash
-python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" master claude
+python3 "$COMPIO_ROOT/scripts/pstack.py" --project "$PROJECT" master claude
 ```
 The launcher checks native CLI login, claims ownership, and opens the provider's interactive interface with a small resume instruction. It creates a private, owner-only session capability file inside the worker-denied `.pstack/` directory. The Master receives a command prefix containing `--master-session SESSION_REF` (not the raw token); it first calls `verify-master` and uses the prefix on subsequent coordinating commands. This works even when native shell tools discard all inherited environment variables. The operator never copies or stores a token. The state file retains only the digest and active reference; takeover invalidates and removes the old capability. The legacy `claim` and `--master-token` interface remains available to existing authorized integrations. Worker subprocesses are marked as workers and have every `PSTACK_` variable removed before receiving their worker marker. Never give workers the Master command prefix or access to the capability file. Keep `.pstack/` private and excluded from sync/version control. The registry is a local trusted-operator coordination mechanism, not a cross-user security boundary. Shell availability must not imply delegation authority: enforce native sandbox restrictions on any registry access and verify absence of indirect delegation before qualification. Do not qualify a profile on the basis of instruction compliance alone.
 
 ```bash
-python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" status --probe
+python3 "$COMPIO_ROOT/scripts/pstack.py" --project "$PROJECT" status --probe
 # The launcher supplies SESSION_REF directly to the native Master; the operator does not copy it.
-python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" --master-session SESSION_REF verify-master
-python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" --master-session SESSION_REF dispatch /absolute/path/to/task.json
-python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" --master-session SESSION_REF accept T001 --evidence 'Verified sources and required reviews: research/CLAIMS.md#...'
+python3 "$COMPIO_ROOT/scripts/pstack.py" --project "$PROJECT" --master-session SESSION_REF verify-master
+python3 "$COMPIO_ROOT/scripts/pstack.py" --project "$PROJECT" --master-session SESSION_REF dispatch /absolute/path/to/task.json
+python3 "$COMPIO_ROOT/scripts/pstack.py" --project "$PROJECT" --master-session SESSION_REF accept T001 --evidence 'Verified sources and required reviews: research/CLAIMS.md#...'
 ```
 
 The task JSON includes the existing task contract, task ID, role, objective, approved providers, access, optional `timeout_s` (positive seconds or omitted/null for no bridge-imposed deadline), optional `inputs` (workspace-relative file or directory entry points, not an allowlist), optional `workspace`, `write_paths`, `external`, and accepted task dependencies/model IDs. The worker discovers and reads the required files directly; no input copies, blanket directory scanning, encoding restrictions or project-content injection into prompts. Explicitly named files are fingerprinted on disk using streaming hashes, and those outside explicitly declared mutable paths are frozen. Directory entry points are not recursively hashed or locked. The runtime does not automatically track all discovered evidence: workers report precise evidence references and versions and the Master verifies those and any extra changed files before acceptance. Long experiments are budgeted by their existing task contract and monitored using their run artifacts; pstack does not impose a one-hour deadline or a raw transcript size cap.
@@ -118,7 +118,7 @@ Both access modes default to the canonical project and may use another explicitl
 
 Independent dispatch commands may run concurrently, including several tasks on the same provider. No fixed provider slot limit is imposed by pstack; Master chooses concurrency based on the workload, observed quota and resources. `status` reports `running_by_provider` counts and individual registered attempts, not arbitrary external sessions or guaranteed provider capacity. Duplicate task execution and overlapping declared writes/read dependencies remain blocked; disjoint output paths may run in one workspace. Results are under `.pstack/runs/<task>/<attempt>/result.json`. No research conclusions are accepted automatically. A read-only quota failure can switch to the next eligible provider. A partial write, interrupted or failed attempt, or unaccepted candidate requiring assistance, can continue with the same frozen task after Master inspection via `dispatch TASK_JSON --retry --resume-evidence 'verified checkpoint/process state and continuation instructions' --provider codex` (the provider must be on the approved list). Do not retry accepted tasks, change scientific gates or replay expensive/non-idempotent effects. Inspect interrupted processes and remote jobs before `reconcile TASK --confirm-stopped --reason ...`; an unresolved running task cannot be resumed blindly. Changed frozen specifications require a revised task.
 
-Use `release` when no tasks are active. To switch or recover after the former Master has become unavailable, open a normal operator terminal and run `python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" master codex --takeover` (choose any signed-in provider). This explicit operator action automatically rotates authority and launches the new native Master; the old session cannot authorize new dispatches, already-running attempts can finish, and the registry is preserved. No old token is needed on this operator recovery path. `master` rejects managed Master/worker subprocesses and non-interactive invocations; the worker sandbox must deny registry access. A pseudo-terminal is not authentication against a hostile same-user process. The legacy `claim --takeover` still requires the current token. The launcher does not autonomously decide when to switch or monitor an unavailable interactive UI. Keep accepted state in research artifacts and read runtime status when resuming.
+Use `release` when no tasks are active. To switch or recover after the former Master has become unavailable, open a normal operator terminal and run `python3 "$COMPIO_ROOT/scripts/pstack.py" --project "$PROJECT" master codex --takeover` (choose any signed-in provider). This explicit operator action automatically rotates authority and launches the new native Master; the old session cannot authorize new dispatches, already-running attempts can finish, and the registry is preserved. No old token is needed on this operator recovery path. `master` rejects managed Master/worker subprocesses and non-interactive invocations; the worker sandbox must deny registry access. A pseudo-terminal is not authentication against a hostile same-user process. The legacy `claim --takeover` still requires the current token. The launcher does not autonomously decide when to switch or monitor an unavailable interactive UI. Keep accepted state in research artifacts and read runtime status when resuming.
 
 ### Official interface references
 

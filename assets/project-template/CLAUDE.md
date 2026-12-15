@@ -1,6 +1,6 @@
 # Research project guidance
 
-Read `RESEARCH.md` before project work. Use the installed `compbio-research-stack:research-engineering-mode` skill for non-trivial research or engineering tasks. Treat baseline and registered reference-source paths as immutable.
+Read `RESEARCH.md` before project work. Use the installed `compio:research-engineering-mode` skill for non-trivial research or engineering tasks. Treat baseline and registered reference-source paths as immutable.
 
 An explicit worker/reviewer assignment remains a worker/reviewer even in a root CLI session. Follow the assigned role and worker contract. Never spawn agents, dispatch tasks, transfer Master ownership or accept your own results. Request additional assistance through the Master.
 

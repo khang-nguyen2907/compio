@@ -1,4 +1,4 @@
-# CompBio Research Stack user guide
+# Compio user guide
 
 ## 1. Mental model
 

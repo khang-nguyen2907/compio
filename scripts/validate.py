@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic, dependency-free validation for CompBio Research Stack."""
+"""Deterministic, dependency-free validation for Compio."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def frontmatter(path: Path) -> dict[str, object]:
 
 def validate_manifest() -> None:
     portable = load_json(ROOT / "plugin.json")
-    if portable.get("name") != "compbio-research-stack":
+    if portable.get("name") != "compio":
         fail(ROOT / "plugin.json", "unexpected plugin name")
     if portable.get("$schema") != "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json":
         fail(ROOT / "plugin.json", "portable Agent Plugins schema is missing")

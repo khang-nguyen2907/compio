@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "compbio-research-stack",
+  "name": "compio",
   "version": "0.2.0",
   "description": "Evidence-grounded research engineering for computational biology, bioinformatics, and ML experiments.",
   "author": {
@@ -17,7 +17,7 @@
     "com.openai": {
       "onboardingSkill": "./skills/research-setup/SKILL.md",
       "interface": {
-        "displayName": "CompBio Research Stack",
+        "displayName": "Compio",
         "shortDescription": "Evidence-grounded research engineering",
         "longDescription": "A research collaborator and orchestration framework for baseline investigation, reproduction, literature review, experiment design, reviewed implementation, and long-running computational biology work.",
         "developerName": "Khang",

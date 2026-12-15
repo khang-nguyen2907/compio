@@ -1,4 +1,4 @@
-# CompBio Research Stack
+# Compio
 
 A provider-agnostic research collaborator and orchestration framework for computational biology, bioinformatics, and AI-driven biological research.
 
@@ -6,38 +6,38 @@ The Master discusses science with the operator, routes work, challenges assumpti
 
 ## Quick start
 
-### 1. Make `pstack` available in your terminal
+### 1. Make `compio` available in your terminal
 
-Clone the pstack repository to any convenient local path. The same committed skills, roles, model policy and runtime are used on every machine. Install Python 3 and sign in to the native CLIs you want to use: Claude Code, Codex, and Antigravity CLI. Use your existing subscriptions and disable paid overage. The local bridge targets macOS and Linux; native Windows is not currently supported, and WSL has not been verified.
+Clone the Compio repository to any convenient local path. The same committed skills, roles, model policy and runtime are used on every machine. Install Python 3 and sign in to the native CLIs you want to use: Claude Code, Codex, and Antigravity CLI. Use your existing subscriptions and disable paid overage. The local bridge targets macOS and Linux; native Windows is not currently supported, and WSL has not been verified.
 
 ```bash
-git clone <repository-url> pstack
-cd pstack
+git clone <repository-url> compio
+cd compio
 python3 scripts/validate.py
 ```
 
 Cloning transfers the framework, not subscription credentials, CLI installations, machine-specific qualification records, active Master sessions, or research project state. Set up the local CLIs and review/register the relevant qualifications on each machine and project. Do not copy `.pstack/` or any local credentials into GitHub.
 
-From the pstack package directory:
+From the Compio package directory:
 
 ```bash
-export PSTACK_ROOT="$PWD"
-alias pstack='python3 "$PSTACK_ROOT/scripts/pstack.py"'
+export COMPIO_ROOT="$PWD"
+alias compio='python3 "$COMPIO_ROOT/scripts/pstack.py"'
 ```
 
 To keep the command across terminal sessions, add the export (with the absolute package path) and alias to `~/.zshrc`. For alternative native plugin installation and standalone skill usage, see [installation](docs/INSTALLATION.md).
 
 ### 2. Open your research project
 
-Move to the **research project**, not the pstack package directory. Choose the provider that will be your Master:
+Move to the **research project**, not the Compio package directory. Choose the provider that will be your Master:
 
 ```bash
 cd /path/to/research-project
-pstack master claude
-# Alternatively: pstack master codex or pstack master gemini
+compio master claude
+# Alternatively: compio master codex or compio master gemini
 ```
 
-pstack opens the provider's native interactive CLI, grants Master authority, verifies it, and reconstructs the relevant project context. No manual token transfer, task JSON authoring, or separate worker sessions are required from the operator. The launcher loads the canonical Master instructions by reference; see the installation guide if you also want native plugin/skill discovery.
+Compio opens the provider's native interactive CLI, grants Master authority, verifies it, and reconstructs the relevant project context. No manual token transfer, task JSON authoring, or separate worker sessions are required from the operator. The launcher loads the canonical Master instructions by reference; see the installation guide if you also want native plugin/skill discovery.
 
 ### 3. Initialize a new project once
 
@@ -52,7 +52,7 @@ The Master locates the baseline paper, code and data, confirms immutable sources
 Provider availability and worker qualification are different. The initial live tests used a disposable synthetic project; its qualification records do not automatically authorize a real research project. Before delegating, review the account, effective permissions, approved data scope and evidence for each provider, model and access profile you intend to use. Register the applicable qualification once per project/profile, and renew it only when relevant conditions change. An example, after reviewing suitable qualification evidence for the selected project:
 
 ```bash
-pstack qualify codex --model gpt-6.2-sol --effort medium \
+compio qualify codex --model gpt-6.2-sol --effort medium \
   --access candidate-write --evidence /absolute/path/to/qualification.md --confirm
 ```
 
@@ -64,7 +64,7 @@ Repeat only for the provider/model/profile combinations you need. Do not reuse s
 
 Start by describing your objective; you do not need to remember all the skill names or manually select a provider for every task.
 
-| Example request | How pstack helps |
+| Example request | How Compio helps |
 |---|---|
 | Explain the model's biological mechanism. | Master explains and consults relevant evidence. |
 | Investigate the dataset for leakage. | Master may delegate a bounded data investigation. |
@@ -79,11 +79,11 @@ The Master chooses when delegation, parallelism and cross-provider verification 
 From a normal terminal in the same research project:
 
 ```bash
-pstack master codex --takeover
-# Or: pstack master claude --takeover
-# Or: pstack master gemini --takeover
+compio master codex --takeover
+# Or: compio master claude --takeover
+# Or: compio master gemini --takeover
 
-pstack status
+compio status
 ```
 
 Use `--takeover` to resume or switch when an active Master is already recorded, including after its previous native session has closed. The runtime rotates authority and preserves tasks, results and project state; the new Master does not have to repeat completed tasks or receive a manually copied token. `status` shows registered task states and running attempts. The operator chooses the destination Master; the launcher does not autonomously replace an unavailable provider.
