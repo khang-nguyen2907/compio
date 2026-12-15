@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "families": [
+    {
+      "family": "control-plane",
+      "skills": ["research-engineering-mode", "research-setup", "research-help", "customize-research-mode"],
+      "positive": "A user asks to start, route, explain, or customize a non-trivial research workflow.",
+      "negative": "A user asks one small factual question that needs no project state, setup, or workflow."
+    },
+    {
+      "family": "explanation",
+      "skills": ["research-how", "research-why", "research-teach", "research-plain-language", "research-in-your-own-words", "research-recall", "research-reframe", "research-catchup", "research-sharpen"],
+      "positive": "The request names the desired explanation operation and requires evidence-linked understanding at a controlled depth.",
+      "negative": "The request asks for implementation, a literature search, or a review verdict rather than explanation."
+    },
+    {
+      "family": "scientific-investigation",
+      "skills": ["research-data-audit", "research-claim-audit", "research-evaluation-audit", "research-reproduce", "research-paper-study", "research-literature-review", "research-hypothesis-design", "research-experiment-design", "research-interpretability", "research-error-analysis", "research-model-improvement", "research-run-experiment", "research-metric-audit"],
+      "positive": "The request clearly names the investigation object and asks for its matching evidence or experiment workflow.",
+      "negative": "The protocol is missing or the request asks to execute a different stage; route or block instead of silently combining stages."
+    },
+    {
+      "family": "design-and-challenge",
+      "skills": ["research-architect", "research-arena", "research-swarm", "research-interrogate", "research-red-team", "research-blast-radius", "research-figure-it-out", "research-protocol-statechart"],
+      "positive": "A consequential design, comparison, ambiguity, state protocol, or change-impact question needs structured challenge.",
+      "negative": "A locked, bounded implementation task has no unresolved design decision."
+    },
+    {
+      "family": "review",
+      "skills": ["research-code-review", "research-scope-review", "research-biology-review", "research-evaluation-review", "research-reproducibility-review", "research-constraint-review"],
+      "positive": "An independent candidate and acceptance contract exist for the named review dimension.",
+      "negative": "The same worker asks to approve its own work or no reviewable artifact and contract exist."
+    },
+    {
+      "family": "verification-and-correction",
+      "skills": ["research-tdd", "create-research-verification", "maintain-research-verification", "create-invariant-verification", "maintain-invariant-verification", "research-correct", "research-reflect", "research-decision-log"],
+      "positive": "The user asks to create, maintain, diagnose, record, or structurally encode a specific repeatable behavior or correction.",
+      "negative": "The request is a one-off scientific result whose uncertainty cannot be reduced to a deterministic software invariant."
+    },
+    {
+      "family": "writing",
+      "skills": ["research-technical-writing", "research-unslop"],
+      "positive": "A research artifact or final prose needs a concrete technical structure or cleanup without changing evidence.",
+      "negative": "Evidence is missing; writing cleanup must not invent findings, certainty, or references."
+    },
+    {
+      "family": "core-principles",
+      "skills": ["principle-evidence-grounding", "principle-progressive-disclosure", "principle-guard-the-budget", "principle-minimal-change", "principle-foundational-thinking", "principle-attack-the-premise", "principle-subtract-before-you-add", "principle-minimize-reader-load", "principle-usefulness-first", "principle-exhaust-the-design-space", "principle-build-the-lever", "principle-encode-lessons-in-structure"],
+      "positive": "The parent workflow reaches the principle's stated trigger.",
+      "negative": "The trigger is absent; do not preload or restate the leaf."
+    },
+    {
+      "family": "research-principles",
+      "skills": ["principle-trace-representation-state", "principle-explain-the-number", "principle-protocol-before-results", "principle-controlled-comparison", "principle-scientific-claim-boundary", "principle-model-the-domain", "principle-boundary-discipline"],
+      "positive": "A representation, number, protocol, comparison, claim, domain entity, or external boundary is decision-relevant.",
+      "negative": "The response can be complete without that research boundary; keep the leaf unloaded."
+    },
+    {
+      "family": "execution-principles",
+      "skills": ["principle-stage-verification", "principle-fix-root-causes", "principle-prove-the-artifact", "principle-sequence-verifiable-units", "principle-test-behavior-not-implementation", "principle-idempotent-operations", "principle-separate-shared-state", "principle-outcome-oriented-execution", "principle-redesign-from-first-principles", "principle-migrate-then-delete", "principle-type-discipline", "principle-never-block-on-the-human"],
+      "positive": "An executable task reaches the leaf's verification, dependency, state, migration, or authority trigger.",
+      "negative": "The workflow is still exploratory discussion and has not accepted executable work."
+    }
+  ]
+}

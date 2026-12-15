@@ -1,0 +1,97 @@
+# CompBio Research Stack
+
+A provider-agnostic research collaborator and orchestration framework for computational biology, bioinformatics, and AI-driven biological research.
+
+The Master discusses science with the operator, routes work, challenges assumptions, and accepts evidence. Specialized workers perform technical execution; independent reviewers judge code, scope, biology, evaluation, and reproducibility.
+
+## Quick start
+
+### 1. Make `pstack` available in your terminal
+
+Clone the pstack repository to any convenient local path. The same committed skills, roles, model policy and runtime are used on every machine. Install Python 3 and sign in to the native CLIs you want to use: Claude Code, Codex, and Antigravity CLI. Use your existing subscriptions and disable paid overage. The local bridge targets macOS and Linux; native Windows is not currently supported, and WSL has not been verified.
+
+```bash
+git clone <repository-url> pstack
+cd pstack
+python3 scripts/validate.py
+```
+
+Cloning transfers the framework, not subscription credentials, CLI installations, machine-specific qualification records, active Master sessions, or research project state. Set up the local CLIs and review/register the relevant qualifications on each machine and project. Do not copy `.pstack/` or any local credentials into GitHub.
+
+From the pstack package directory:
+
+```bash
+export PSTACK_ROOT="$PWD"
+alias pstack='python3 "$PSTACK_ROOT/scripts/pstack.py"'
+```
+
+To keep the command across terminal sessions, add the export (with the absolute package path) and alias to `~/.zshrc`. For alternative native plugin installation and standalone skill usage, see [installation](docs/INSTALLATION.md).
+
+### 2. Open your research project
+
+Move to the **research project**, not the pstack package directory. Choose the provider that will be your Master:
+
+```bash
+cd /path/to/research-project
+pstack master claude
+# Alternatively: pstack master codex or pstack master gemini
+```
+
+pstack opens the provider's native interactive CLI, grants Master authority, verifies it, and reconstructs the relevant project context. No manual token transfer, task JSON authoring, or separate worker sessions are required from the operator. The launcher loads the canonical Master instructions by reference; see the installation guide if you also want native plugin/skill discovery.
+
+### 3. Initialize a new project once
+
+Tell the Master:
+
+> Use research-setup to initialize this research project.
+
+The Master locates the baseline paper, code and data, confirms immutable sources, and creates only missing project artifacts. The project entry point is `RESEARCH.md`; the framework entry point is `research-engineering-mode`. Do not repeat setup on an existing project unless something actually needs to change.
+
+### 4. Enable cross-provider workers
+
+Provider availability and worker qualification are different. The initial live tests used a disposable synthetic project; its qualification records do not automatically authorize a real research project. Before delegating, review the account, effective permissions, approved data scope and evidence for each provider, model and access profile you intend to use. Register the applicable qualification once per project/profile, and renew it only when relevant conditions change. An example, after reviewing suitable qualification evidence for the selected project:
+
+```bash
+pstack qualify codex --model gpt-6.2-sol --effort medium \
+  --access candidate-write --evidence /absolute/path/to/qualification.md --confirm
+```
+
+Repeat only for the provider/model/profile combinations you need. Do not reuse synthetic-only evidence as blanket approval for private or real research data, other models, or external services. See [qualification and bridge usage](docs/INSTALLATION.md) for the exact procedure. Keep `.pstack/` private and out of version control and shared backups. Until a suitable worker is qualified, the Master can still discuss research and perform permitted targeted checks, but the bridge blocks that worker route.
+
+**One, two, or three providers all work.** Install and qualify only the providers you intend to use; the runtime does not require all three. A single provider can serve as Master and run multiple independent workers; two providers can collaborate and cross-check each other. The Master routes tasks only to approved, available and qualified routes. When alternatives are unavailable, independent same-provider reasoning and deterministic verification remain useful, but do not claim that cross-provider review occurred. If no eligible route can satisfy the task's acceptance criteria, leave the task blocked or incomplete rather than lowering the criteria.
+
+### 5. Research in natural language
+
+Start by describing your objective; you do not need to remember all the skill names or manually select a provider for every task.
+
+| Example request | How pstack helps |
+|---|---|
+| Explain the model's biological mechanism. | Master explains and consults relevant evidence. |
+| Investigate the dataset for leakage. | Master may delegate a bounded data investigation. |
+| Plan a baseline reproduction. Do not run training yet. | Master establishes the plan and acceptance criteria. |
+| Implement the approved change and verify it independently. | Master selects execution and review roles and qualified routes. |
+| Challenge my hypothesis and identify alternative explanations. | Master applies the appropriate research and red-team skills. |
+
+The Master chooses when delegation, parallelism and cross-provider verification add value. Workers inspect project files using native tools and report evidence; they do not delegate recursively. Scientific integrity and the task's acceptance criteria take precedence over resource savings. See the [user guide](docs/USER_GUIDE.md) for the full workflow and skill catalog.
+
+### 6. Switch Master or inspect progress
+
+From a normal terminal in the same research project:
+
+```bash
+pstack master codex --takeover
+# Or: pstack master claude --takeover
+# Or: pstack master gemini --takeover
+
+pstack status
+```
+
+Use `--takeover` to resume or switch when an active Master is already recorded, including after its previous native session has closed. The runtime rotates authority and preserves tasks, results and project state; the new Master does not have to repeat completed tasks or receive a manually copied token. `status` shows registered task states and running attempts. The operator chooses the destination Master; the launcher does not autonomously replace an unavailable provider.
+
+## Project and development notes
+
+The immutable baseline remains outside generated research artifacts. Project evidence, plans, decisions, and experiment contracts live under `research/`.
+
+Run `python3 scripts/validate.py` before packaging or installing a revision.
+
+Version 0.2 introduces an optional local provider bridge for Claude Code, Codex and Antigravity. The standalone skills remain usable. Live synthetic pilot results and remaining verification limits are documented in the [verification report](docs/VERIFICATION_REPORT.md).

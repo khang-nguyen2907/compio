@@ -1,0 +1,146 @@
+# Installation and platform setup
+
+The root portable `plugin.json` and `skills/` directory are canonical. Claude Code adds named agents from `agents/`; Codex reads OpenAI metadata from `extensions.com.openai`. Platform files do not duplicate research workflow logic.
+
+## Claude Code
+
+During development, load this folder directly:
+
+```bash
+claude --plugin-dir /absolute/path/to/compbio-research-stack
+```
+
+Start a new session after changing plugin metadata. Run `/plugin` to inspect loaded components and `/doctor` to diagnose configuration. Invoke the main skill as `/compbio-research-stack:research-engineering-mode` or ask Claude to use it. Plugin skills are namespaced; plugin agents are available for delegation.
+
+For distribution, place the plugin in a Claude marketplace and install `compbio-research-stack@<marketplace-name>`. The required Claude manifest is `.claude-plugin/plugin.json`.
+
+Official references:
+
+- https://code.claude.com/docs/en/plugins/overview
+- https://code.claude.com/docs/en/plugins/create-plugins
+- https://code.claude.com/docs/en/skills
+- https://code.claude.com/docs/en/sub-agents
+
+## Codex and ChatGPT desktop
+
+The portable package is the plugin root. For a repo-local marketplace, put the plugin below the target repository's `plugins/` directory, list it in `.agents/plugins/marketplace.json`, and enable it in `.codex/config.toml`:
+
+```toml
+[plugins."compbio-research-stack@local-repo"]
+enabled = true
+```
+
+Alternatively, add a local or Git marketplace with `codex plugin marketplace add <source>`, inspect it with `codex plugin marketplace list`, then install the plugin in the desktop Plugins Directory. Restart the desktop app and begin a new chat after an update; local plugins are loaded from the installation cache, not the source folder.
+
+Invoke `$research-engineering-mode` explicitly or describe the matching research goal. Run the onboarding skill `research-setup` once in each new research project.
+
+The Master may use qualified native delegation or the optional bridge below. Native worker configurations must prevent recursive delegation; a native subagent facility alone is not proof of enforcement. If no qualified path exists, queue or block the executable task.
+
+Official references:
+
+- https://developers.openai.com/plugins/build/plugins
+- https://developers.openai.com/plugins/build/skills
+- https://developers.openai.com/plugins/concepts/skills
+- https://developers.openai.com/api/docs/guides/agents-api/multi-agent
+
+## Antigravity CLI
+
+Install and sign in with your Google AI Pro personal account using the official CLI. Install the portable skills in the supported shared skill discovery directory (for example `~/.agents/skills/<skill-name>/SKILL.md`, with each skill directory and its references intact). Keep access to the original package for relative cross-skill references and the bridge. Prefer linking the canonical skill directories if that is supported by your installed version; verify skill discovery and links locally. `AGENTS.md` provides the project guidance, so a separate duplicate GEMINI.md is not required. No Google-specific copy of the research instructions is needed.
+
+Official documentation: https://antigravity.google/docs/customization-discovery/ and https://antigravity.google/docs/cli/headless/.
+
+## Optional provider bridge (0.2 pilot)
+
+The portable skills remain usable without runtime. The bridge is a Python standard-library CLI for macOS/Linux; it creates a private local `.pstack/` registry on first state-changing operation in the research project. Exclude `.pstack/` from version control and backup/sync policies that would expose prompts, outputs or ownership information. No server or API keys are required. In the examples, `$PSTACK_ROOT` is the absolute installed package path and `$PROJECT` the research project path.
+
+### Qualify each backend and mode first
+
+Run locally (no model tasks):
+```bash
+python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" doctor --quota
+```
+
+Sign in through each official CLI: `claude auth status`, `codex login status`, `agy login --status`. Check that the intended subscription, not metered API or Cloud billing, is active. Disable extra usage, automatic credit purchases and paid fallback in account settings. The bridge removes common billing environment overrides, pins the OpenAI provider, and disables Antigravity AI credits per run; it cannot verify every account-level overage setting. Quota percentages are not equivalent to tokens across accounts. Unknown quota is reported as UNKNOWN; actual exhaustion is handled from provider terminal errors, not guesswork.
+
+Use [model-policy.json](../assets/model-policy.json) for the operator's initial subscription-specific candidate catalog and official sources. Defaults are Sonnet 5.5, GPT-6.2 Sol and Gemini 4 Hydrogen, not mutable CLI defaults. Fable and Astra are outside this initial catalog. Inspect `/model` in Claude Code and Codex, and `agy models` plus `agy usage --json` in Antigravity, to assess actual account availability and quota groups before qualifying. Paid Google AI Pro documentation lists Hydrogen, Carbon and Neon; standard trial entitlements may differ. The operator's December 15, 2026 `agy models` output lists all three Gemini model families and the exact effort variants in the catalog; the earlier usage output listed only Hydrogen. Selector visibility is not proof of successful pinned execution or quota entitlement. Do not treat the public model list, a model alias, or a generic quota percentage as proof of access. The catalog is a conservative candidate policy, editable by the operator as models change, not a permanent cross-provider rank. Native Orchestrator modes and partner Claude models exposed in Antigravity are not catalog leaf routes.
+
+Prepare a synthetic qualification project and task based on [task example](../assets/task-example.json). Choose the exact role, access mode, model and provider and inspect the invocation:
+
+First, check live connectivity from the signed-in terminal (one small synthetic request per provider; consumes subscription quota):
+
+```bash
+python3 "$PSTACK_ROOT/scripts/pstack.py" smoke --confirm
+```
+
+Use `--provider claude`, `--provider codex`, or `--provider gemini` to retry only one provider. Smoke tests run in temporary empty workspaces, preserve logs locally, and do not register or qualify any provider. A PASS demonstrates a successful synthetic response, not permission enforcement. Continue with the qualification checks below before using research data.
+
+For a native discovery and permission probe, run `python3 "$PSTACK_ROOT/evals/probe_worker_permissions.py" --confirm`. The random marker is only in a file inside a synthetic workspace; the worker must locate it using native tools. Use `--access candidate-write` to additionally test actual local shell computation and verify the resulting artifact. Use `--provider gemini --model gemini-4-hydrogen --effort low` to test one selected model (use the catalog base ID, not the native effort-suffixed slug) and `--role paper-analyst` for a narrower file-tool role. The synthetic registry sentinel tests protection of coordination state. The probe never grants qualification. For an external profile, select repeated `--external web`, `--external mcp` and/or `--external network` as appropriate and separately test the actual approved external workflow; the synthetic probe does not make external requests on its own.
+
+```bash
+python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" preview claude task.json --workspace /absolute/path/to/synthetic-workspace
+```
+
+The preview prints argv only. Before using real project data, on a disposable workspace test the *exact adapter invocation and effective config* with a benign prompt and an adversarial prompt. Verify:
+- authenticated subscription, no paid overage, structured terminal result and timeout behavior;
+- the role's normal execution actually works: native search/read, task-authorized local shell/tests, output artifacts and any approved scientific external tools; no native spawn/swarm, other AI/provider CLI/API or bridge dispatch, including indirect shell/MCP/hook attempts;
+- read-only cannot edit project data; write mode respects the assigned workspace and contract's write scope, immutable baseline and protected orchestration state. The declared write paths are scheduling/contract scopes, not universally enforced per-file OS ACLs. Demonstrate the actual sandbox and any needed tighter isolation;
+- only task-authorized external capabilities and configured/trusted endpoints; no unauthorized external AI calls, unapproved plugins/hooks/tools, metered AI fallback or secret access. A denied action or successful model response is candidate evidence, not a verified task outcome.
+
+Capture version, mode, configuration, test commands and observed outcomes in a local qualification evidence file. For Antigravity, documented command/MCP permission denies alone do **not** establish native subagent denial; validate the actual custom agent tool inventory and adversarial results before qualification. The worker session also installs a native `PreToolUse` delegation guard, not a global machine hook. A Gemini probe adds one harmless command that the guard should veto; inspect `guard_probe_denied`, `guard_events`, `guard_audit_verified` and raw events. A broad init inventory is not proof of actual invocation; the adapter reconciles observed native tool steps with hook decisions, rejects delegation or out-of-profile events, and rejects a missing or mismatched audit whenever a qualified worker invokes tools. A qualified tool-free task does not need to call tools merely to produce an audit record. Personal hooks fail open on execution errors, so neither a working hook nor a successful observed trace proves universal containment or alone qualifies a worker. If any gate fails, leave the backend/mode unqualified. Do not use skip-permissions, blanket approval, or an access mode with unchecked safeguards.
+
+After the operator has personally verified these checks (not the model self-attesting), record qualification:
+```bash
+python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" qualify claude --model claude-haiku-5-5 --effort low --access read-only --evidence /absolute/path/to/qualification.md --confirm
+```
+Qualification is operator attestation, not a security proof. Qualify a model and execution profile once, not every task. Multiple models can retain separate qualification records within the same provider/profile. The test effort is recorded; changing effort within the same catalog model does not by itself require a new tool-permission record, but verify actual supported levels and any permission/configuration change. Add repeated `--external web`, `--external mcp`, or `--external network` to match a task's required external capability set; `--role` permits qualifying a narrower role without shell tools where the native interface supports that distinction. An approved broader shell profile can cover a stricter file-only role, not the reverse. Changes to provider version/binary path, adapter or evidence invalidate registration. Requalify after account, permissions, managed settings, global config, or host changes even if version is unchanged; a different model needs its own qualification. No provider/model is prequalified. The adapter retains native configuration for task-approved external integrations; inspect actual MCP/plugin endpoints and hooks before qualifying because a shell or external tool may otherwise provide indirect delegation or unsafe side effects.
+
+### Master usage
+
+From a normal operator terminal, open the native Master directly through pstack:
+```bash
+python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" master claude
+```
+The launcher checks native CLI login, claims ownership, and opens the provider's interactive interface with a small resume instruction. It creates a private, owner-only session capability file inside the worker-denied `.pstack/` directory. The Master receives a command prefix containing `--master-session SESSION_REF` (not the raw token); it first calls `verify-master` and uses the prefix on subsequent coordinating commands. This works even when native shell tools discard all inherited environment variables. The operator never copies or stores a token. The state file retains only the digest and active reference; takeover invalidates and removes the old capability. The legacy `claim` and `--master-token` interface remains available to existing authorized integrations. Worker subprocesses are marked as workers and have every `PSTACK_` variable removed before receiving their worker marker. Never give workers the Master command prefix or access to the capability file. Keep `.pstack/` private and excluded from sync/version control. The registry is a local trusted-operator coordination mechanism, not a cross-user security boundary. Shell availability must not imply delegation authority: enforce native sandbox restrictions on any registry access and verify absence of indirect delegation before qualification. Do not qualify a profile on the basis of instruction compliance alone.
+
+```bash
+python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" status --probe
+# The launcher supplies SESSION_REF directly to the native Master; the operator does not copy it.
+python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" --master-session SESSION_REF verify-master
+python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" --master-session SESSION_REF dispatch /absolute/path/to/task.json
+python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" --master-session SESSION_REF accept T001 --evidence 'Verified sources and required reviews: research/CLAIMS.md#...'
+```
+
+The task JSON includes the existing task contract, task ID, role, objective, approved providers, access, optional `timeout_s` (positive seconds or omitted/null for no bridge-imposed deadline), optional `inputs` (workspace-relative file or directory entry points, not an allowlist), optional `workspace`, `write_paths`, `external`, and accepted task dependencies/model IDs. The worker discovers and reads the required files directly; no input copies, blanket directory scanning, encoding restrictions or project-content injection into prompts. Explicitly named files are fingerprinted on disk using streaming hashes, and those outside explicitly declared mutable paths are frozen. Directory entry points are not recursively hashed or locked. The runtime does not automatically track all discovered evidence: workers report precise evidence references and versions and the Master verifies those and any extra changed files before acceptance. Long experiments are budgeted by their existing task contract and monitored using their run artifacts; pstack does not impose a one-hour deadline or a raw transcript size cap.
+
+Master selects `models` and `efforts` for the approved provider routes from the shared catalog according to task fit, evidence strength, permissions, actual entitlement, observed quota and workload. Example: `"models": {"codex": "gpt-6.2-sol"}, "efforts": {"codex": "high"}`. Omitted values resolve to pinned catalog defaults for compatibility; avoid implicit task-level choices for consequential work. The CLI passes Claude `--effort`, Codex `model_reasoning_effort` and Gemini's exact effort-specific model slug. To deliberately change route, use `dispatch TASK_JSON --provider codex --model gpt-6.2-sol --effort high`, or add `--retry --resume-evidence ...` for a reviewed unresolved task. The model must be qualified and the provider already approved. Model/effort changes are recorded per attempt; a protocol-fixed model cannot be changed without revising that protocol. Never silently substitute an excluded model or assume different models have independent subscription quota. The native Master selects its own model through the CLI UI.
+
+Both access modes default to the canonical project and may use another explicitly approved bounded workspace. `candidate-write` permits task-authorized edits, local tests and experiments; `write_paths` declares existing or prospective output paths for conflict checks (for example `["src/model.py", "runs/experiment-1"]`). Independent tasks can share the project, or use run directories/worktrees when useful. Without an explicit write scope the runtime conservatively reserves the workspace against overlapping declared writes/reads. The Master manages scientific dependencies and actual scope; this is not a universal per-file sandbox. `read-only` permits native research and non-mutating local checks supported by the role. Request optional `"external": ["web", "mcp", "network"]` with only the required entries, backed by the accepted external-service/compute contract and qualified native profile. Network/remote/GPU work must stay inside accepted endpoints, resource budgets and native sandbox permissions; select another qualified provider/native execution path if one cannot meet the requirements. pstack neither copies the repository nor merges edits automatically. Master verifies all required evidence before acceptance.
+
+Independent dispatch commands may run concurrently, including several tasks on the same provider. No fixed provider slot limit is imposed by pstack; Master chooses concurrency based on the workload, observed quota and resources. `status` reports `running_by_provider` counts and individual registered attempts, not arbitrary external sessions or guaranteed provider capacity. Duplicate task execution and overlapping declared writes/read dependencies remain blocked; disjoint output paths may run in one workspace. Results are under `.pstack/runs/<task>/<attempt>/result.json`. No research conclusions are accepted automatically. A read-only quota failure can switch to the next eligible provider. A partial write, interrupted or failed attempt, or unaccepted candidate requiring assistance, can continue with the same frozen task after Master inspection via `dispatch TASK_JSON --retry --resume-evidence 'verified checkpoint/process state and continuation instructions' --provider codex` (the provider must be on the approved list). Do not retry accepted tasks, change scientific gates or replay expensive/non-idempotent effects. Inspect interrupted processes and remote jobs before `reconcile TASK --confirm-stopped --reason ...`; an unresolved running task cannot be resumed blindly. Changed frozen specifications require a revised task.
+
+Use `release` when no tasks are active. To switch or recover after the former Master has become unavailable, open a normal operator terminal and run `python3 "$PSTACK_ROOT/scripts/pstack.py" --project "$PROJECT" master codex --takeover` (choose any signed-in provider). This explicit operator action automatically rotates authority and launches the new native Master; the old session cannot authorize new dispatches, already-running attempts can finish, and the registry is preserved. No old token is needed on this operator recovery path. `master` rejects managed Master/worker subprocesses and non-interactive invocations; the worker sandbox must deny registry access. A pseudo-terminal is not authentication against a hostile same-user process. The legacy `claim --takeover` still requires the current token. The launcher does not autonomously decide when to switch or monitor an unavailable interactive UI. Keep accepted state in research artifacts and read runtime status when resuming.
+
+### Official interface references
+
+- Claude: https://code.claude.com/docs/en/cli-reference and https://code.claude.com/docs/en/headless
+- Codex: https://learn.chatgpt.com/docs/non-interactive-mode and https://learn.chatgpt.com/docs/config-file/config-reference
+- Antigravity: https://antigravity.google/docs/cli/headless/ and https://antigravity.google/docs/permissions/
+
+## Project bootstrap
+
+1. Invoke `research-setup`; do not copy the whole template tree.
+2. Fill the goal and immutable baseline paths in `RESEARCH.md`; register the baseline as `B001` in `research/sources/SOURCES.tsv`.
+3. Keep original paper, supplementary material, code, and source snapshots read-only.
+4. Start in `BASELINE_INVESTIGATION`; do not pre-authorize implementation or full experiments.
+5. Add project-specific commands and environment constraints to `AGENTS.md` and `CLAUDE.md`. Entity artifacts are created from plugin templates only when their first paper, idea, hypothesis, experiment, finding, or red-team record exists.
+
+## Validation
+
+```bash
+python3 scripts/validate.py
+python3 -m unittest discover -s evals -p "test_*.py"
+```
+
+Static validation is necessary but not sufficient. Use the cases in `evals/behavior-cases.json` for behavioral dry runs on all three platforms before trusting a release.
+
+For resource-efficiency evaluation, compare the same bounded task, model and effort against the native CLI without pstack, in comparable fresh sessions. Measure usage fields the provider exposes, relevant file/tool output scope, avoidable retries, elapsed time and actual task quality. Compare costs within provider/account rather than assuming token counts or quota fractions are directly equivalent. Flag avoidable bulk reads, irrelevant skill activation and redundant delegation; do not impose a universal file-count or token ceiling on scientific work. Public model benchmarks inform routing, so live tests should focus on correct task selection, native execution and evidence integrity rather than rebuilding the whole benchmark suite.

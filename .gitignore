@@ -1,0 +1,21 @@
+# Private runtime session authority, task records, prompts, and execution logs
+.pstack/
+
+# Local credentials/configuration
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.claude/.cc-writes/
+*.log
+
+# Python environments and generated caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# OS metadata
+.DS_Store

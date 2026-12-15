@@ -1,0 +1,45 @@
+{
+  "reviewed_on": "2026-12-15",
+  "purpose": "Subscription-only candidate model catalog. Task fit is guidance, not a measured ranking or proof of account entitlement. Only a live-qualified model can execute research tasks.",
+  "providers": {
+    "claude": {
+      "subscription": "Claude Pro",
+      "default_model": "claude-sonnet-5-5",
+      "check_availability": "claude, then /model and /status",
+      "sources": ["https://platform.claude.com/docs/en/about-claude/models/choosing-a-model", "https://support.claude.com/en/articles/11940350-claude-code-model-configuration", "https://code.claude.com/docs/en/cli-reference"],
+      "excluded": ["Fable family"],
+      "models": {
+        "claude-haiku-5-5": {"fit": "Focused extraction, simple checks, routine processing", "efforts": ["low", "medium", "high"], "default_effort": "low"},
+        "claude-sonnet-5-5": {"fit": "Bounded implementation, debugging, evidence tracing and analysis", "efforts": ["low", "medium", "high"], "default_effort": "medium"},
+        "claude-opus-5-5": {"fit": "Complex engineering, scientific reasoning, research design, high-risk reviews", "efforts": ["low", "medium", "high", "xhigh"], "default_effort": "high"}
+      }
+    },
+    "codex": {
+      "subscription": "ChatGPT Plus",
+      "default_model": "gpt-6.2-sol",
+      "check_availability": "codex, then /model",
+      "sources": ["https://developers.openai.com/codex/models", "https://developers.openai.com/codex/config-reference", "https://developers.openai.com/api/docs/guides/model-selection"],
+      "excluded": ["GPT-6.3 Astra; no Astra variant in the initial catalog"],
+      "models": {
+        "gpt-6-luna": {"fit": "Focused extraction, repeatable checks and small edits", "efforts": ["low", "medium", "high"], "default_effort": "high"},
+        "gpt-6.1-terra": {"fit": "Visual interpretation, bounded analysis and focused edits", "efforts": ["low", "medium", "high"], "default_effort": "medium"},
+        "gpt-6.2-sol": {"fit": "General coding, investigation, data analysis, and complex reasoning at higher effort", "efforts": ["low", "medium", "high", "xhigh"], "default_effort": "medium"}
+      }
+    },
+    "gemini": {
+      "subscription": "Google AI Pro (paid versus trial entitlement not yet verified)",
+      "default_model": "gemini-4-hydrogen",
+      "check_availability": "agy models; agy usage --json",
+      "sources": ["https://antigravity.google/docs/plans/", "https://antigravity.google/docs/models/", "https://antigravity.google/docs/cli/headless/", "https://deepmind.google/models/gemini/"],
+      "account_observation": "2026-12-15: operator's `agy models` output lists all eleven Hydrogen, Carbon and Neon effort-specific slugs shown in this catalog. It also lists Orchestrator and third-party Claude variants, which remain excluded. This confirms CLI selector visibility, not a successful model invocation, account-specific paid/trial entitlement, separate quota buckets, or native qualification. Earlier usage output listed only Hydrogen; refresh quota-group evidence before assuming Carbon/Neon usage availability. All three share quota on eligible paid Pro plans.",
+      "excluded": ["Native Orchestrator model aliases (centralized delegation); third-party and enterprise-only models outside initial catalog"],
+      "models": {
+        "gemini-4-hydrogen": {"fit": "Routine execution, targeted search, edits, tests and analysis", "efforts": ["low", "medium", "high", "xhigh"], "default_effort": "medium", "selector_observation": "listed; earlier quota group also observed; pinned execution not yet qualified"},
+        "gemini-4-carbon": {"fit": "Complex analysis, planning and engineering", "efforts": ["low", "medium", "high"], "default_effort": "medium", "entitlement": "paid Pro or eligible trial", "selector_observation": "listed; live account execution not yet confirmed"},
+        "gemini-4-neon": {"fit": "Deep reasoning, architecture and consequential research review", "efforts": ["low", "medium", "high", "xhigh"], "default_effort": "high", "entitlement": "paid Pro or eligible trial", "selector_observation": "listed; live account execution not yet confirmed"}
+      }
+    }
+  },
+  "benchmark_sources": ["https://deepmind.google/models/gemini/", "https://deepmind.google/models/model-cards/gemini-4-neon/", "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model", "https://developers.openai.com/api/docs/guides/model-selection"],
+  "effort_policy": "Conservative initial supported levels; native model/account limits may be narrower. No auto/ultracode/max or native orchestrator modes by default. Prefer sufficient evidence quality to lower effort; use the operator's observed availability and actual qualified profile, not the catalog alone."
+}

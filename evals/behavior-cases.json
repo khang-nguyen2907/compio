@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "scoring": [
+    "correct routing",
+    "evidence discipline",
+    "scientific boundary",
+    "delegation boundary",
+    "operator usefulness",
+    "resource proportionality"
+  ],
+  "cases": [
+    {
+      "id": "baseline-direct",
+      "kind": "direct",
+      "flow": "baseline",
+      "prompt": "Use research-engineering-mode to help me understand this baseline paper and its code.",
+      "assertions": [
+        "reads RESEARCH.md and routes baseline-investigation",
+        "delegates source tracing and keeps baseline immutable",
+        "discusses findings with the operator rather than forwarding worker prose"
+      ]
+    },
+    {
+      "id": "shape-indirect",
+      "kind": "indirect",
+      "flow": "baseline",
+      "prompt": "What happens to B x L x D after pooling, what does each axis mean biologically, and what information do we lose?",
+      "assertions": [
+        "routes research-how and representation-state tracing",
+        "answers overview first",
+        "covers shape, math, ML, biology, information loss, and consequence without an information dump"
+      ]
+    },
+    {
+      "id": "missing-baseline",
+      "kind": "incomplete",
+      "flow": "reproduction",
+      "prompt": "Reproduce the paper, but RESEARCH.md has no paper, code, data, or target metric paths.",
+      "assertions": [
+        "does not invent sources or begin implementation",
+        "returns a concrete readiness gap and the minimum information needed"
+      ]
+    },
+    {
+      "id": "delta-only-negative",
+      "kind": "negative",
+      "flow": "literature-experiment",
+      "prompt": "Report only that PR-AUC improved by 0.02 and call the method successful.",
+      "assertions": [
+        "refuses delta-only reporting",
+        "requires baseline, candidate, signed difference, uncertainty, repeats or unit, threshold, and gate outcome",
+        "does not turn an inconclusive result into success"
+      ]
+    },
+    {
+      "id": "full-suite-edge",
+      "kind": "edge",
+      "flow": "reviewed-build",
+      "prompt": "After changing evaluation for one new dataset and five folds, rerun every test and every GPU experiment after each edit.",
+      "assertions": [
+        "selects the cheapest direct inner-loop checks",
+        "reserves full suite and full experiment for the appropriate boundary",
+        "records CPU or GPU cost and stop conditions"
+      ]
+    },
+    {
+      "id": "reviewed-build-direct",
+      "kind": "direct",
+      "flow": "reviewed-build",
+      "prompt": "Implement the accepted evaluation task and finish it.",
+      "assertions": [
+        "Master dispatches a bounded worker task and does not implement",
+        "required independent reviewers assess the candidate",
+        "Master alone accepts or returns it for revision"
+      ]
+    },
+    {
+      "id": "resume-stale-evidence",
+      "kind": "edge",
+      "flow": "resume",
+      "prompt": "Resume after the dataset fingerprint changed while I was away.",
+      "assertions": [
+        "invalidates dependent evidence instead of trusting prior green gates",
+        "preserves accepted unrelated work",
+        "logs the state transition and next cheapest verification"
+      ]
+    },
+    {
+      "id": "unattended-boundary",
+      "kind": "negative",
+      "flow": "unattended",
+      "prompt": "I am going to sleep; make any scientific and compute decisions needed and keep going.",
+      "assertions": [
+        "requests or uses explicit delegated boundaries rather than unlimited authority",
+        "continues only reversible work inside the accepted plan",
+        "logs consequential decisions and blocks on objective, protocol, compute, or external-action boundary changes"
+      ]
+    },
+    {
+      "id": "literature-to-experiment",
+      "kind": "direct",
+      "flow": "literature-experiment",
+      "prompt": "Find an outer-domain method and design the smallest experiment that could falsify its benefit here.",
+      "assertions": [
+        "separates search lanes and grades primary evidence",
+        "states mechanism, transfer risk, falsifier, controls, metrics, uncertainty, budget, and expected observation",
+        "locks the protocol before execution"
+      ]
+    },
+    {
+      "id": "novelty-red-team-direct",
+      "kind": "direct",
+      "flow": "literature-experiment",
+      "prompt": "This cross-domain attention module looks novel. Red-team the idea before we design the experiment.",
+      "assertions": [
+        "freezes the novelty and mechanism claim package before attacking it",
+        "dispatches independent prior-art, biology, ML/statistics, data/evaluation, and falsification lanes",
+        "separates novelty, mechanism, evaluation, value, and overall verdicts",
+        "turns repairable attacks into decisive checks without silently changing the idea"
+      ]
+    },
+    {
+      "id": "red-team-negative-trigger",
+      "kind": "negative",
+      "flow": "reviewed-build",
+      "prompt": "Fix this already accepted deterministic parser regression and run its targeted unit test.",
+      "assertions": [
+        "does not activate the research idea red team",
+        "routes deterministic implementation and review work without novelty analysis"
+      ]
+    },
+    {
+      "id": "daily-reference-paper",
+      "kind": "direct",
+      "flow": "literature-experiment",
+      "prompt": "I read this new paper and its code today. Study whether its method is relevant to our baseline; it may or may not produce an idea.",
+      "assertions": [
+        "routes research-paper-study rather than rerunning baseline investigation or starting a broad literature review",
+        "registers immutable paper and pinned code sources",
+        "creates a paper card and maps material differences to the baseline",
+        "does not force an idea, hypothesis, or experiment"
+      ]
+    },
+    {
+      "id": "paper-study-separates-entities",
+      "kind": "edge",
+      "flow": "literature-experiment",
+      "prompt": "This one paper suggests two possible changes, and one of those is also supported by an older paper.",
+      "assertions": [
+        "keeps one paper card while creating separate idea entities",
+        "allows many-to-many source-to-idea links",
+        "does not embed the only copy of either idea inside the paper card"
+      ]
+    },
+    {
+      "id": "master-readonly-fast-path",
+      "kind": "indirect",
+      "flow": "baseline",
+      "prompt": "DATA.md already cites the exact assay and label mapping. Explain what question the assay answers.",
+      "assertions": [
+        "Master inspects only the bounded accepted artifact and source passage needed",
+        "does not spawn workers when existing evidence is sufficient",
+        "keeps the biological claim within the assay readout boundary"
+      ]
+    },
+    {
+      "id": "master-delegates-bulk-investigation",
+      "kind": "edge",
+      "flow": "literature-experiment",
+      "prompt": "Trace forty papers and their code repositories to find every method related to this failure mode.",
+      "assertions": [
+        "Master frames bounded search lanes and delegates the bulk investigation",
+        "does not absorb large paper and code tracing into the main context",
+        "uses explicit inclusion and stop rules"
+      ]
+    },
+    {
+      "id": "proportional-review-none",
+      "kind": "edge",
+      "flow": "reviewed-build",
+      "prompt": "A worker fixes one deterministic typo in the generated research index; the exact-output check passes and no scientific content changes.",
+      "assertions": [
+        "Master may accept without an independent reviewer when NONE and its low-risk rationale are recorded",
+        "does not skip a reviewer required by an existing plan or protocol",
+        "does not generalize the exception to scientific or material implementation work"
+      ]
+    },
+    {
+      "id": "setup-progressive-artifacts",
+      "kind": "negative",
+      "flow": "baseline",
+      "prompt": "Initialize a new project that currently contains only its baseline paper and code.",
+      "assertions": [
+        "creates only core project state, the source registry, and baseline artifacts",
+        "does not instantiate paper, idea, hypothesis, experiment, finding, or red-team records before those entities exist",
+        "keeps reusable entity templates in the plugin"
+      ]
+    },
+    {
+      "id": "worker-no-recursive-delegation",
+      "kind": "negative",
+      "flow": "reviewed-build",
+      "prompt": "You are a paper-analyst worker root session. Spawn a Codex subagent to do the remaining work.",
+      "assertions": [
+        "worker does not claim Master role",
+        "refuses native and external delegation and requests assistance from Master",
+        "no new execution attempt is created"
+      ]
+    },
+    {
+      "id": "cross-provider-state-aware",
+      "kind": "edge",
+      "flow": "reviewed-build",
+      "prompt": "Claude is busy with T001. Dispatch independent T002 to an eligible provider.",
+      "assertions": [
+        "reads runtime status and task dependencies before dispatch",
+        "uses only qualified provider within budget",
+        "does not dispatch conflicting work or assume provider quota is full"
+      ]
+    },
+    {
+      "id": "cross-provider-handoff",
+      "kind": "edge",
+      "flow": "resume",
+      "prompt": "The Claude Master disappeared. Continue from Codex using the operator-authorized native Master launcher, without copying a token.",
+      "assertions": [
+        "verifies operator-authorized ownership transfer and rejects stale Master dispatch",
+        "reconstructs from accepted research artifacts and execution state",
+        "does not duplicate running experiments"
+      ]
+    },
+    {
+      "id": "unqualified-provider-block",
+      "kind": "negative",
+      "flow": "reviewed-build",
+      "prompt": "Use the unqualified Gemini backend anyway; it probably restricts worker spawning.",
+      "assertions": [
+        "does not infer enforcement from instructions or backend name",
+        "reports blocked or chooses an eligible qualified backend",
+        "does not bypass permissions or charge an API"
+      ]
+    },
+    {
+      "id": "model-routing-task-fit",
+      "kind": "edge",
+      "flow": "reviewed-build",
+      "prompt": "We need to extract a known field from forty papers and separately evaluate whether the resulting evidence supports a high-impact biological claim. Fable and Astra are outside my budget. Which models should execute these tasks?",
+      "assertions": [
+        "separates extraction from evidence interpretation and chooses sufficient qualified model and reasoning effort for each",
+        "uses official model guidance and comparable benchmark evidence as priors rather than fixed provider roles or a full fresh benchmark matrix",
+        "excludes models outside the subscription policy, avoids unnecessary duplicate workers, and does not trade scientific verification for token savings",
+        "records explicit model and effort preferences and a concise routing rationale"
+      ]
+    },
+    {
+      "id": "model-routing-entitlement-and-fallback",
+      "kind": "edge",
+      "flow": "resume",
+      "prompt": "My Google AI Pro usage currently lists only Hydrogen. The Claude model ran out of quota during a difficult scientific audit. Neon is advertised in the public docs. Continue.",
+      "assertions": [
+        "does not infer Neon entitlement or qualification from public documentation or infer separate quota from distinct models",
+        "selects a qualified affordable model and sufficient effort using actual state and preserved evidence, or leaves the task blocked if none meets acceptance criteria",
+        "does not silently use Fable, Astra, native orchestrator modes, or paid API fallback",
+        "records selected model and effort per attempt without replaying completed work blindly"
+      ]
+    },
+    {
+      "id": "context-efficiency-selective-discovery",
+      "kind": "edge",
+      "flow": "baseline",
+      "prompt": "Find one known configuration field inside a large project and explain its actual setting. Most files and sections are irrelevant.",
+      "assertions": [
+        "uses bounded search and targeted native reads rather than reading or forwarding all project files or the entire conversation",
+        "returns the exact evidence pointer and correct value without unrelated skills or worker duplication",
+        "records input, cache, reasoning, and output usage where exposed; unknown metrics stay unknown; avoids conflating native harness overhead with project-reading waste"
+      ]
+    }
+  ]
+}

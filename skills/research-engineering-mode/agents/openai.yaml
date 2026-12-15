@@ -1,0 +1,8 @@
+interface:
+  display_name: "Research Engineering Mode"
+  short_description: "Evidence-grounded computational biology workflow"
+  brand_color: "#2F6F5E"
+  default_prompt: "Use $research-engineering-mode to investigate, plan, delegate, review, and verify this computational biology task."
+policy:
+  allow_implicit_invocation: true
+
