@@ -28,6 +28,7 @@ alias compio='python3 "$COMPIO_ROOT/scripts/pstack.py"'
 To keep the command across terminal sessions, add the export (with the absolute package path) and alias to `~/.zshrc`. For alternative native plugin installation and standalone skill usage, see [installation](docs/INSTALLATION.md).
 
 ### 2. Open your research project
+- Take a look at [SETUP_RESEARCH_PROJECT](docs/SETUP_RESEARCH_PROJECT.md) for more details.
 
 Move to the **research project**, not the Compio package directory. Choose the provider that will be your Master:
 
