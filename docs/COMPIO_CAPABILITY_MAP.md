@@ -1,10 +1,10 @@
-# Pstack capability map
+# Compio capability map
 
-This map prevents silent omissions. `Port` keeps the capability. `Adapt` changes its evidence or execution model for research. `Replace` uses a research-specific workflow. `Omit` requires a reason.
+Compio adapts capabilities from the original pstack project. `Port` keeps the capability. `Adapt` changes its evidence or execution model for research. `Replace` uses a research-specific workflow. `Omit` requires a reason.
 
 ## Entry points and understanding
 
-| Pstack capability | Disposition | Research-stack target |
+| Pstack capability | Disposition | Compio target |
 |---|---|---|
 | `poteto-mode` | Adapt | `research-engineering-mode` |
 | `poteto-help` | Adapt | `research-help` |
@@ -22,7 +22,7 @@ This map prevents silent omissions. `Port` keeps the capability. `Adapt` changes
 
 ## Design, parallel work, and review
 
-| Pstack capability | Disposition | Research-stack target |
+| Pstack capability | Disposition | Compio target |
 |---|---|---|
 | `architect` | Adapt | `research-architect` |
 | `arena` | Adapt | `research-arena` |
@@ -35,7 +35,7 @@ This map prevents silent omissions. `Port` keeps the capability. `Adapt` changes
 
 ## Building, correction, and verification
 
-| Pstack capability | Disposition | Research-stack target |
+| Pstack capability | Disposition | Compio target |
 |---|---|---|
 | `tdd` | Adapt | `research-tdd` for cheap deterministic contracts only |
 | `benchmark-checklist` | Replace | `research-metric-audit` |
@@ -51,7 +51,7 @@ This map prevents silent omissions. `Port` keeps the capability. `Adapt` changes
 
 ## Writing and auditability
 
-| Pstack capability | Disposition | Research-stack target |
+| Pstack capability | Disposition | Compio target |
 |---|---|---|
 | `unslop` | Adapt | `research-unslop` |
 | `technical-writing` | Adapt | `research-technical-writing` |
@@ -92,14 +92,14 @@ This map prevents silent omissions. `Port` keeps the capability. `Adapt` changes
 
 ## Agents
 
-| Pstack agent | Disposition | Research-stack target |
+| Pstack agent | Disposition | Compio target |
 |---|---|---|
 | `poteto-agent` | Replace | Master mode plus specialized workers |
 | `Comment Sicko` | Replace | code, scope, biology, evaluation, reproducibility, and novelty reviewers |
 
 ## Principles
 
-| Pstack principle | Disposition | Research-stack target |
+| Pstack principle | Disposition | Compio target |
 |---|---|---|
 | `principle-attack-the-premise` | Port | same name |
 | `principle-boundary-discipline` | Adapt | same name, for data, configs, checkpoints, and external systems |

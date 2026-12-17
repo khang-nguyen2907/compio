@@ -4,6 +4,8 @@ A provider-agnostic research collaborator and orchestration framework for comput
 
 The Master discusses science with the operator, routes work, challenges assumptions, and accepts evidence. Specialized workers perform technical execution; independent reviewers judge code, scope, biology, evaluation, and reproducibility.
 
+Compio adapts workflows and principles from the original **pstack** project. See the [Compio capability map](docs/COMPIO_CAPABILITY_MAP.md) for how those capabilities were carried forward.
+
 ## Quick start
 
 ### 1. Make `compio` available in your terminal
@@ -16,16 +18,18 @@ cd compio
 python3 scripts/validate.py
 ```
 
-Cloning transfers the framework, not subscription credentials, CLI installations, machine-specific qualification records, active Master sessions, or research project state. Set up the local CLIs and review/register the relevant qualifications on each machine and project. Do not copy `.pstack/` or any local credentials into GitHub.
+Cloning transfers the framework, not subscription credentials, CLI installations, machine-specific qualification records, active Master sessions, or research project state. Set up the local CLIs and review/register the relevant qualifications on each machine and project. Do not copy `.compio/` or any local credentials into GitHub.
 
 From the Compio package directory:
 
 ```bash
 export COMPIO_ROOT="$PWD"
-alias compio='python3 "$COMPIO_ROOT/scripts/pstack.py"'
+alias compio='python3 "$COMPIO_ROOT/scripts/compio.py"'
 ```
 
 To keep the command across terminal sessions, add the export (with the absolute package path) and alias to `~/.zshrc`. For alternative native plugin installation and standalone skill usage, see [installation](docs/INSTALLATION.md).
+
+For an existing project, see [upgrading the local registry](docs/INSTALLATION.md#upgrading-the-local-registry).
 
 ### 2. Open your research project
 - Take a look at [SETUP_RESEARCH_PROJECT](docs/SETUP_RESEARCH_PROJECT.md) for more details.
@@ -57,7 +61,7 @@ compio qualify codex --model gpt-6.2-sol --effort medium \
   --access candidate-write --evidence /absolute/path/to/qualification.md --confirm
 ```
 
-Repeat only for the provider/model/profile combinations you need. Do not reuse synthetic-only evidence as blanket approval for private or real research data, other models, or external services. See [qualification and bridge usage](docs/INSTALLATION.md) for the exact procedure. Keep `.pstack/` private and out of version control and shared backups. Until a suitable worker is qualified, the Master can still discuss research and perform permitted targeted checks, but the bridge blocks that worker route.
+Repeat only for the provider/model/profile combinations you need. Do not reuse synthetic-only evidence as blanket approval for private or real research data, other models, or external services. See [qualification and bridge usage](docs/INSTALLATION.md) for the exact procedure. Keep `.compio/` private and out of version control and shared backups. Until a suitable worker is qualified, the Master can still discuss research and perform permitted targeted checks, but the bridge blocks that worker route.
 
 **One, two, or three providers all work.** Install and qualify only the providers you intend to use; the runtime does not require all three. A single provider can serve as Master and run multiple independent workers; two providers can collaborate and cross-check each other. The Master routes tasks only to approved, available and qualified routes. When alternatives are unavailable, independent same-provider reasoning and deterministic verification remain useful, but do not claim that cross-provider review occurred. If no eligible route can satisfy the task's acceptance criteria, leave the task blocked or incomplete rather than lowering the criteria.
 

@@ -1,4 +1,4 @@
-# Research stack implementation plan
+# Compio implementation plan
 
 Status: phases 0-8 implemented as the research-core foundation. Version 0.2 adds an optional local multi-provider bridge; live provider qualification remains a release gate.
 
@@ -19,7 +19,7 @@ Build a portable research-engineering plugin for computational biology and bioin
 
 Deliverables:
 
-- pstack capability map with `port`, `adapt`, `replace`, or `omit` decisions.
+- [Compio capability map](docs/COMPIO_CAPABILITY_MAP.md) of upstream pstack features with `port`, `adapt`, `replace`, or `omit` decisions.
 - Portable plugin layout.
 - Naming and dependency rules.
 

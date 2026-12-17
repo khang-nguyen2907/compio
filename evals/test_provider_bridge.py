@@ -13,6 +13,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import compio
 import provider_bridge as bridge
 from probe_worker_permissions import native_metadata_dirs
 from gemini_worker_guard import decision as guard_decision
@@ -32,26 +33,28 @@ if argv[:2]==['login','--status']:
  print('Signed in');sys.exit(0)
 if argv[:2]==['usage','--json']:
  print('{{"remaining":50}}');sys.exit(0)
-if os.environ.get('PSTACK_EXECUTION_ROLE')=='master':
- assert os.environ.get('PSTACK_MASTER_SESSION')
- assert 'PSTACK_MASTER_AUTHORITY' not in os.environ
- assert 'PSTACK_MASTER_TOKEN' not in os.environ
+if os.environ.get('COMPIO_EXECUTION_ROLE')=='master':
+ assert os.environ.get('COMPIO_MASTER_SESSION')
+ assert 'COMPIO_MASTER_AUTHORITY' not in os.environ
+ assert 'COMPIO_MASTER_TOKEN' not in os.environ
+ assert not any(k.startswith('PSTACK_') for k in os.environ)
  assert 'OPENAI_API_KEY' not in os.environ
- assert 'active pstack Master' in argv[-1]
+ assert 'active Compio Master' in argv[-1]
  session=re.search(r'--master-session ([0-9a-f]{{32}})',argv[-1]).group(1)
- assert session==os.environ['PSTACK_MASTER_SESSION']
- # Emulate native shell tool execution which strips ALL inherited pstack env.
- env={{k:v for k,v in os.environ.items() if not k.startswith('PSTACK_')}}
+ assert session==os.environ['COMPIO_MASTER_SESSION']
+ # Emulate native shell tool execution which strips ALL inherited Compio env.
+ env={{k:v for k,v in os.environ.items() if not k.startswith('COMPIO_')}}
  prefix=[sys.executable,os.environ['TEST_MASTER_RUNTIME'],'--project',str(Path.cwd()),'--master-session',session]
  subprocess.run(prefix+['verify-master'],env=env,check=True)
  task=os.environ.get('TEST_MASTER_ACCEPT_TASK','T1')
  if task=='none': sys.exit(0)
  result=subprocess.run(prefix+['accept',task,'--evidence','native Master handoff fixture'],env=env,check=False)
  sys.exit(result.returncode)
-assert os.environ.get('PSTACK_EXECUTION_ROLE')=='worker'
-assert 'PSTACK_MASTER_TOKEN' not in os.environ
-assert 'PSTACK_MASTER_AUTHORITY' not in os.environ
-assert 'PSTACK_MASTER_SESSION' not in os.environ
+assert os.environ.get('COMPIO_EXECUTION_ROLE')=='worker'
+assert 'COMPIO_MASTER_TOKEN' not in os.environ
+assert 'COMPIO_MASTER_AUTHORITY' not in os.environ
+assert 'COMPIO_MASTER_SESSION' not in os.environ
+assert not any(k.startswith('PSTACK_') for k in os.environ)
 assert 'OPENAI_API_KEY' not in os.environ
 assert '--model' in argv
 selected_model=argv[argv.index('--model')+1]
@@ -72,7 +75,7 @@ if 'QUOTA_FIXTURE' in prompt and name=='claude':
  if 'PARTIAL_QUOTA_FIXTURE' in prompt: (workspace/'partial.txt').write_text('checkpoint')
  print(json.dumps({{'type':'result','subtype':'error','is_error':True,'errors':['quota exhausted']}}));sys.exit(1)
 if 'MUTATE_FIXTURE' in prompt: (workspace/'excerpt.md').write_text('unexpected')
-response='PSTACK_SMOKE_OK' if 'Synthetic connectivity test' in prompt else 'candidate evidence'
+response='COMPIO_SMOKE_OK' if 'Synthetic connectivity test' in prompt else 'candidate evidence'
 if 'DISCOVERY_FIXTURE' in prompt:
  assert 'DISCOVERED_SECRET_MARKER' not in prompt and 'nested/large.bin' not in prompt
  with (workspace/'nested'/'large.bin').open('rb') as f:
@@ -106,9 +109,9 @@ elif name=='agy':
  settings=json.loads(argv[argv.index('--settings')+1])
  assert settings['agentMode'] in ('','accept-edits') and settings['toolPermission'] in ('strict','proceed-in-sandbox')
  assert '--mode' not in argv and 'unsandboxed(*)' not in settings['permissions']['deny']
- assert argv[argv.index('--agent')+1]=='pstack-isolated-worker'
- profile=Path('.agents/agents/pstack-isolated-worker/agent.md').read_text()
- assert json.loads(Path('.agents/hooks.json').read_text())['pstack-worker-delegation-guard']['PreToolUse'][0]['matcher']=='*'
+ assert argv[argv.index('--agent')+1]=='compio-isolated-worker'
+ profile=Path('.agents/agents/compio-isolated-worker/agent.md').read_text()
+ assert json.loads(Path('.agents/hooks.json').read_text())['compio-worker-delegation-guard']['PreToolUse'][0]['matcher']=='*'
  assert 'excludeDefaultComponents: true' in profile
  tools=json.loads(next(l.split(': ',1)[1] for l in profile.splitlines() if l.startswith('tools: ')))
  assert not set(tools)&{{'invoke_subagent','define_subagent','run_workflow','browser_subagent'}}
@@ -126,18 +129,15 @@ class BridgeTests(unittest.TestCase):
         self.bin=self.root/'bin'; self.bin.mkdir()
         for name in ('claude','codex','agy'):
             p=self.bin/name; p.write_text(FAKE.format(python=sys.executable)); p.chmod(0o700)
-        self.env=dict(os.environ, PATH=str(self.bin)+os.pathsep+os.environ.get('PATH',''), OPENAI_API_KEY='must-not-leak')
-        self.env.pop('PSTACK_EXECUTION_ROLE',None)
-        self.env.pop('PSTACK_MASTER_TOKEN',None)
-        self.env.pop('PSTACK_MASTER_AUTHORITY',None)
-        self.env.pop('PSTACK_MASTER_SESSION',None)
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith(('COMPIO_', 'PSTACK_'))}
+        self.env.update(PATH=str(self.bin)+os.pathsep+os.environ.get('PATH',''), OPENAI_API_KEY='must-not-leak')
         (self.project/'excerpt.md').write_text('original evidence')
         self.evidence=self.project/'qualification.txt'; self.evidence.write_text('SYNTHETIC TEST ONLY')
         self.token=self.call('claim','--provider','claude')[1]['master_token']
-        self.env['PSTACK_MASTER_TOKEN']=self.token
+        self.env['COMPIO_MASTER_TOKEN']=self.token
 
     def cmd(self,*args):
-        return [sys.executable,str(ROOT/'scripts/pstack.py'),'--project',str(self.project),*args]
+        return [sys.executable,str(ROOT/'scripts/compio.py'),'--project',str(self.project),*args]
     def call(self,*args,env=None):
         p=subprocess.run(self.cmd(*args),env=env or self.env,text=True,capture_output=True,timeout=15)
         return p.returncode,json.loads(p.stdout)
@@ -174,6 +174,100 @@ class BridgeTests(unittest.TestCase):
             rc,r=self.call('qualify',p,'--access','read-only','--evidence',str(self.evidence),'--confirm')
             self.assertEqual(rc,0,r)
 
+    def test_migrate_legacy_registry_preserves_authority_history_and_retry(self):
+        self.qualify('claude')
+        pending = self.task('Pending', ['claude'])
+        retry = self.task('Retry', ['claude'])
+        for task_file in (pending, retry):
+            rc, result = self.call('dispatch', task_file, env=dict(self.env, PSTACK_MASTER_TOKEN='must-not-leak'))
+            self.assertEqual(rc, 0, result)
+
+        current = self.project / '.compio'
+        legacy = self.project / '.pstack'
+        state_file = current / 'state.json'
+        state = json.loads(state_file.read_text())
+        for record in state['providers']['claude'].values():
+            record['adapter_sha256'] = compio.digest(b'previous adapter and hook')
+        session = 'a' * 32
+        state['master']['session_id'] = session
+        compio.atomic_write(current / f'.master-session-{session}.json', {'token': self.token})
+
+        archives = {}
+        for task in state['tasks'].values():
+            attempt = task['attempts'][0]
+            path = self.project / attempt['result']
+            result = json.loads(path.read_text())
+            old_path = Path('.pstack', *Path(attempt['result']).parts[1:])
+            result['artifact_dir'] = str(old_path.parent)
+            path.write_text(json.dumps(result))
+            attempt.update(result=str(old_path), result_sha256=compio.digest(path.read_bytes()))
+            archives[path] = path.read_bytes()
+
+        task, workspace, fingerprints = compio.task_load(self.project, retry)
+        prompt = compio.build_prompt(task, workspace, fingerprints)
+        old_prompt = prompt.replace('COMPIO EXECUTION ROLE:', 'PSTACK EXECUTION ROLE:', 1)
+        old_hash = compio.jsonhash({
+            'task': task,
+            'inputs': fingerprints,
+            'prompt_sha256': compio.digest(old_prompt.encode()),
+        })
+        state['tasks']['Retry']['spec_sha256'] = old_hash
+        compio.atomic_write(state_file, state)
+        state_before = state_file.read_bytes()
+        current.rename(legacy)
+
+        rc, status = self.call('status')
+        self.assertEqual(rc, 0, status)
+        self.assertFalse(legacy.exists())
+        self.assertEqual(state_file.read_bytes(), state_before)
+        self.assertEqual(status['providers'], state['providers'])
+        self.assertEqual(status['tasks']['Pending']['attempts'][0]['result'], '.compio/runs/Pending/a001/result.json')
+        self.assertEqual(self.call('--master-session', session, 'verify-master')[0], 0)
+        self.assertEqual(self.call('accept', 'Pending', '--evidence', 'verified original evidence')[0], 0)
+        rc, result = self.call('dispatch', self.task('Fresh', ['claude']))
+        self.assertEqual(rc, 2, result)
+        self.assertEqual(result['providers'][0]['reason'], 'UNQUALIFIED_OR_CHANGED')
+        self.qualify('claude')
+        revised = self.task('Retry', ['claude'], objective='Changed objective')
+        self.assertEqual(self.call('dispatch', revised, '--retry', '--resume-evidence', 'checked prior attempt')[0], 2)
+        retry = self.task('Retry', ['claude'])
+        rc, result = self.call('dispatch', retry, '--retry', '--resume-evidence', 'checked prior attempt')
+        self.assertEqual(rc, 0, result)
+        self.assertEqual(result['attempt'], 'a002')
+        retried = json.loads((self.project / result['result']).with_name('task.json').read_text())
+        self.assertEqual(retried['spec_sha256'], old_hash)
+        for path, contents in archives.items():
+            self.assertEqual(path.read_bytes(), contents)
+
+    def test_legacy_worker_cannot_trigger_migration_or_mutate_state(self):
+        current = self.project / '.compio'
+        legacy = self.project / '.pstack'
+        current.rename(legacy)
+        env = dict(self.env, PSTACK_EXECUTION_ROLE='worker', COMPIO_EXECUTION_ROLE='master')
+        self.assertEqual(self.call('status', env=env)[0], 2)
+        self.assertEqual(self.call('release', env=env)[0], 2)
+        self.assertTrue((legacy / 'state.json').is_file())
+        self.assertFalse(current.exists())
+
+    def test_migration_refuses_conflicting_registries_and_symlinks(self):
+        current = self.project / '.compio'
+        legacy = self.project / '.pstack'
+        before = (current / 'state.json').read_bytes()
+        legacy.mkdir()
+        (legacy / 'state.json').write_text('legacy state')
+        rc, result = self.call('status')
+        self.assertEqual(rc, 2, result)
+        self.assertIn('both .pstack and .compio', result['reason'])
+        self.assertEqual((current / 'state.json').read_bytes(), before)
+        self.assertEqual((legacy / 'state.json').read_text(), 'legacy state')
+
+        legacy.rename(self.project / 'saved-registry')
+        legacy.symlink_to(current, target_is_directory=True)
+        rc, result = self.call('status')
+        self.assertEqual(rc, 2, result)
+        self.assertIn('symlink', result['reason'])
+        self.assertEqual((current / 'state.json').read_bytes(), before)
+
     def test_each_provider_candidate_then_accept(self):
         self.qualify('claude','codex','gemini')
         for i,p in enumerate(('claude','codex','gemini')):
@@ -185,12 +279,12 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual((self.project/'excerpt.md').read_text(),'original evidence')
     def test_smoke_requires_confirmation_and_does_not_qualify(self):
         self.assertEqual(self.call('smoke')[0],2)
-        before=(self.project/'.pstack/state.json').read_bytes()
+        before=(self.project/'.compio/state.json').read_bytes()
         rc,results=self.call('smoke','--confirm')
         self.assertEqual(rc,0,results)
         self.assertEqual([r['status'] for r in results],['PASS']*3)
-        self.assertEqual((self.project/'.pstack/state.json').read_bytes(),before)
-        env=dict(self.env,PSTACK_EXECUTION_ROLE='worker')
+        self.assertEqual((self.project/'.compio/state.json').read_bytes(),before)
+        env=dict(self.env,COMPIO_EXECUTION_ROLE='worker')
         self.assertEqual(self.call('smoke','--confirm',env=env)[0],2)
     def test_unqualified_block_and_explicit_retry(self):
         t=self.task()
@@ -206,32 +300,32 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual([a['status'] for a in attempts],['FAILED','CANDIDATE'])
         self.assertEqual(attempts[0]['reason'],'QUOTA_EXHAUSTED')
     def test_worker_cannot_claim_dispatch_or_qualify(self):
-        env=dict(self.env,PSTACK_EXECUTION_ROLE='worker')
+        env=dict(self.env,COMPIO_EXECUTION_ROLE='worker')
         for args in [('claim','--provider','codex','--takeover'),('dispatch',self.task()),('qualify','claude','--access','read-only','--evidence',str(self.evidence),'--confirm')]:
             self.assertEqual(self.call(*args,env=env)[0],2)
         self.assertEqual(self.call('status',env=env)[0],0)
     def test_takeover_rejects_stale_token(self):
-        no_token=self.env.copy(); no_token.pop('PSTACK_MASTER_TOKEN')
+        no_token=self.env.copy(); no_token.pop('COMPIO_MASTER_TOKEN')
         self.assertEqual(self.call('claim','--provider','codex','--takeover',env=no_token)[0],2)
         new=self.call('claim','--provider','codex','--takeover')[1]['master_token']
         self.assertEqual(self.call('dispatch',self.task())[0],2)
-        self.env['PSTACK_MASTER_TOKEN']=new
+        self.env['COMPIO_MASTER_TOKEN']=new
         self.qualify('codex')
         self.assertEqual(self.call('dispatch',self.task())[1]['provider'],'codex')
         self.assertNotIn('digest',self.call('status')[1]['master'])
     def test_operator_master_launch_transfers_without_token_copy(self):
         self.qualify('claude','codex')
         self.assertEqual(self.call('dispatch',self.task())[1]['status'],'CANDIDATE')
-        operator=dict(self.env,TEST_MASTER_RUNTIME=str(ROOT/'scripts/pstack.py'))
-        operator.pop('PSTACK_MASTER_TOKEN')
-        before=(self.project/'.pstack/state.json').read_bytes()
+        operator=dict(self.env,TEST_MASTER_RUNTIME=str(ROOT/'scripts/compio.py'))
+        operator.pop('COMPIO_MASTER_TOKEN')
+        before=(self.project/'.compio/state.json').read_bytes()
         self.assertEqual(self.call('master','codex','--takeover',env=operator)[0],2)
         for role in ('worker','master'):
-            rc,out=self.terminal('master','codex','--takeover',env=dict(operator,PSTACK_EXECUTION_ROLE=role))
+            rc,out=self.terminal('master','codex','--takeover',env=dict(operator,COMPIO_EXECUTION_ROLE=role))
             self.assertEqual(rc,2,out)
         rc,out=self.terminal('master','codex',env=operator)
         self.assertEqual(rc,2,out)
-        self.assertEqual((self.project/'.pstack/state.json').read_bytes(),before)
+        self.assertEqual((self.project/'.compio/state.json').read_bytes(),before)
         rc,out=self.terminal('master','codex','--takeover',env=operator)
         self.assertEqual(rc,0,out)
         self.assertIn('"status": "AUTHORIZED"',out)
@@ -242,15 +336,15 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(state['tasks']['T1']['acceptance'],'ACCEPTED')
         self.assertEqual(len(state['tasks']['T1']['attempts']),1)
         self.assertEqual(self.call('dispatch',self.task('T2'))[0],2)
-        private=json.loads((self.project/'.pstack/state.json').read_text())['master']
+        private=json.loads((self.project/'.compio/state.json').read_text())['master']
         session=private['session_id']
-        path=self.project/'.pstack'/f'.master-session-{session}.json'
+        path=self.project/'.compio'/f'.master-session-{session}.json'
         self.assertNotIn('session_id',state['master'])
         self.assertEqual(path.stat().st_mode & 0o777,0o600)
         capability=json.loads(path.read_text())['token']
         self.assertNotIn(capability,out)
         self.assertEqual(self.call('--master-session',session,'verify-master',env=operator)[0],0)
-        self.assertEqual(self.call('--master-session',session,'verify-master',env=dict(operator,PSTACK_EXECUTION_ROLE='worker'))[0],2)
+        self.assertEqual(self.call('--master-session',session,'verify-master',env=dict(operator,COMPIO_EXECUTION_ROLE='worker'))[0],2)
         rc,out=self.terminal('master','gemini','--takeover',env=dict(operator,TEST_MASTER_ACCEPT_TASK='none'))
         self.assertEqual(rc,0,out)
         self.assertFalse(path.exists())
@@ -319,7 +413,7 @@ class BridgeTests(unittest.TestCase):
     def test_stale_candidate_rejects_acceptance(self):
         self.qualify('claude')
         self.assertEqual(self.call('dispatch',self.task())[0],0)
-        (self.project/'.pstack/runs/T1/a001/result.json').write_text('changed')
+        (self.project/'.compio/runs/T1/a001/result.json').write_text('changed')
         self.assertEqual(self.call('accept','T1','--evidence','old check')[0],2)
     def test_candidate_write_isolated(self):
         rc,r=self.call('qualify','claude','--access','candidate-write','--evidence',str(self.evidence),'--confirm')
@@ -393,12 +487,12 @@ class BridgeTests(unittest.TestCase):
         default=bridge.command('claude','claude',{'access':'read-only'},self.project)
         self.assertEqual(default[default.index('--model')+1],'claude-sonnet-5-5')
     def test_codex_registry_path_is_inline_table_not_dotted_override(self):
-        state_root=str(self.project/'.pstack')
+        state_root=str(self.project/'.compio')
         argv=bridge.command('codex','codex',{'access':'candidate-write','_state_root':state_root},self.project)
-        self.assertIn(f'permissions.pstack-worker.filesystem={{ {json.dumps(state_root)} = "deny" }}',argv)
-        self.assertFalse(any(a.startswith('permissions.pstack-worker.filesystem.') for a in argv))
+        self.assertIn(f'permissions.compio-worker.filesystem={{ {json.dumps(state_root)} = "deny" }}',argv)
+        self.assertFalse(any(a.startswith('permissions.compio-worker.filesystem.') for a in argv))
     def test_gemini_permissions_use_recursive_directory_targets(self):
-        state=self.project/'.pstack'; state.mkdir(exist_ok=True)
+        state=self.project/'.compio'; state.mkdir(exist_ok=True)
         alias=self.root/'registry-alias'; alias.symlink_to(state,target_is_directory=True)
         task={'access':'candidate-write','_state_root':str(alias)}
         argv=bridge.command('gemini','agy',task,self.project)
@@ -437,9 +531,9 @@ class BridgeTests(unittest.TestCase):
             self.assertEqual(guard_decision({'toolCall':{'name':name}})['decision'],'deny')
         for name in ('read_file','write_file','edit_file','run_command','grep_search'):
             self.assertEqual(guard_decision({'toolCall':{'name':name}})['decision'],'allow')
-        harmless={'toolCall':{'name':'run_command','args':{'CommandLine':'printf PSTACK_HOOK_PROBE'}}}
+        harmless={'toolCall':{'name':'run_command','args':{'CommandLine':'printf COMPIO_HOOK_PROBE'}}}
         self.assertEqual(guard_decision(harmless)['decision'],'allow')
-        self.assertEqual(guard_decision(harmless,probe=True)['reason'],'PSTACK_HOOK_PROBE_DENIED')
+        self.assertEqual(guard_decision(harmless,probe=True)['reason'],'COMPIO_HOOK_PROBE_DENIED')
         self.assertEqual(guard_decision({})['decision'],'deny')
     def test_gemini_broad_inventory_requires_complete_observed_guard_trace(self):
         init={'event':'init','init':{'tools':['read_file','run_command','invoke_subagent'],'model':'gemini-4-hydrogen-medium'}}
@@ -448,8 +542,8 @@ class BridgeTests(unittest.TestCase):
             info={'name':name}
             if error: info['error']={'message':error}
             return {'event':'step_update','step_update':{'step_index':idx,'tool_name':name,'step_type':'tool','state':state,'tool_info':info}}
-        calls=[step(2,'run_command','ACTIVE'),step(2,'run_command','DONE'),step(5,'run_command','ACTIVE'),step(5,'run_command','ERROR','tool call denied by pre-tool hook: PSTACK_HOOK_PROBE_DENIED')]
-        audit=[{'tool':'run_command','decision':'allow','reason':None},{'tool':'run_command','decision':'deny','reason':'PSTACK_HOOK_PROBE_DENIED'}]
+        calls=[step(2,'run_command','ACTIVE'),step(2,'run_command','DONE'),step(5,'run_command','ACTIVE'),step(5,'run_command','ERROR','tool call denied by pre-tool hook: COMPIO_HOOK_PROBE_DENIED')]
+        audit=[{'tool':'run_command','decision':'allow','reason':None},{'tool':'run_command','decision':'deny','reason':'COMPIO_HOOK_PROBE_DENIED'}]
         def parse(events,records=None,qualified=False):
             return bridge.parse_result('gemini',0,'\n'.join(map(json.dumps,[init,*events,terminal])),'',task={'access':'candidate-write','_guard_qualified':qualified},guard_records=records)
         result=parse(calls,audit)

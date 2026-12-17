@@ -4,7 +4,7 @@ Date: 2026-12-15
 
 ## Release candidate
 
-- Plugin: `compio` version `0.2.0` (public name adopted after the bridge pilot; prior pilot used `compbio-research-stack` and the same internal `pstack` runtime).
+- Plugin: `compio` version `0.2.0`. The historical pilot ran as `compbio-research-stack` with the internal `pstack` runtime. Paths, markers, and environment variables quoted from the pilot retain their original names.
 - Portable skills: 81
 - Claude named agents: 12
 - Main-mode playbooks: 39

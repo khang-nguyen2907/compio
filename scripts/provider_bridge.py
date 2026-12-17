@@ -17,7 +17,7 @@ from gemini_worker_guard import DELEGATION as GEMINI_DELEGATION_TOOLS
 PROVIDERS = {"claude": "claude", "codex": "codex", "gemini": "agy"}
 MODEL_POLICY = json.loads((Path(__file__).resolve().parents[1] / "assets/model-policy.json").read_text())
 EXTERNAL_CAPABILITIES = ("web", "mcp", "network")
-GEMINI_WORKER = "pstack-isolated-worker"
+GEMINI_WORKER = "compio-isolated-worker"
 GEMINI_READ_TOOLS = ("read_file", "find_by_name", "grep_search", "list_dir")
 GEMINI_WRITE_TOOLS = ("write_file", "edit_file", "notebook_edit")
 GEMINI_SHELL_TOOLS = ("run_command", "command_status", "send_command_input")
@@ -122,7 +122,7 @@ def gemini_profile(task):
     inherit = "true" if "mcp" in task.get("external", []) else "false"
     return f"""---
 name: {GEMINI_WORKER}
-description: Native pstack leaf worker in the assigned workspace.
+description: Native Compio leaf worker in the assigned workspace.
 mainAgent: true
 subagent: false
 excludeDefaultComponents: true
@@ -130,7 +130,7 @@ commandExecutionPolicy: "{policy}"
 inheritMcp: {inherit}
 tools: {tools}
 ---
-You are a pstack leaf worker. Investigate the assigned workspace using the
+You are a Compio leaf worker. Investigate the assigned workspace using the
 enabled native tools. Never delegate, spawn agents, invoke workflows, launch
 another AI CLI, bypass permissions, or call external AI services.
 """
@@ -142,9 +142,15 @@ UNSAFE_ENV = {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL",
               "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI", "CODEX_HOME"}
 
 
+def execution_role():
+    role = os.environ.get("COMPIO_EXECUTION_ROLE")
+    legacy_role = os.environ.get("PSTACK_EXECUTION_ROLE")
+    return "worker" if "worker" in (role, legacy_role) else role or legacy_role
+
+
 def worker_env() -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if k not in UNSAFE_ENV and not k.startswith("PSTACK_")}
-    env["PSTACK_EXECUTION_ROLE"] = "worker"
+    env = {k: v for k, v in os.environ.items() if k not in UNSAFE_ENV and not k.startswith(("COMPIO_", "PSTACK_"))}
+    env["COMPIO_EXECUTION_ROLE"] = "worker"
     return env
 
 
@@ -201,12 +207,12 @@ def command(provider: str, binary: str, task: dict, workspace: Path) -> list[str
         # Native shell access is necessary for Codex file investigation even on read-only tasks.
         if "network" in external or state_root:
             base = ":workspace" if writable else ":read-only"
-            args += ["-c", 'default_permissions="pstack-worker"', "-c", f'permissions.pstack-worker.extends="{base}"',
-                     "-c", f'permissions.pstack-worker.network.enabled={str("network" in external).lower()}']
+            args += ["-c", 'default_permissions="compio-worker"', "-c", f'permissions.compio-worker.extends="{base}"',
+                     "-c", f'permissions.compio-worker.network.enabled={str("network" in external).lower()}']
             if state_root:
                 # Codex splits dotted override keys even inside quotes. Pass the
                 # path as a TOML inline-table key (not a dotted config segment).
-                args += ["-c", f'permissions.pstack-worker.filesystem={{ {json.dumps(state_root)} = "deny" }}']
+                args += ["-c", f'permissions.compio-worker.filesystem={{ {json.dumps(state_root)} = "deny" }}']
         else:
             args += ["--sandbox", "workspace-write" if writable else "read-only", "-c", "sandbox_workspace_write.network_access=false"]
         if "mcp" not in external:
@@ -431,7 +437,7 @@ def run(provider: str, binary: str, task: dict, workspace: Path, prompt: str, lo
     try:
         if provider == "gemini":
             # Agent metadata belongs to an adapter-owned session, not the user's project.
-            session = tempfile.TemporaryDirectory(prefix="pstack-agy-")
+            session = tempfile.TemporaryDirectory(prefix="compio-agy-")
             cwd = Path(session.name)
             target = cwd / ".agents" / "agents" / GEMINI_WORKER / "agent.md"
             target.parent.mkdir(parents=True, exist_ok=False)
@@ -444,7 +450,7 @@ def run(provider: str, binary: str, task: dict, workspace: Path, prompt: str, lo
             audit_path = (logdir / "guard-events.jsonl").resolve()
             guard = Path(__file__).with_name("gemini_worker_guard.py").resolve()
             hook_cmd = shlex.join([sys.executable, str(guard), str(audit_path)] + (["--probe"] if task.get("_guard_probe") else []))
-            hooks = {"pstack-worker-delegation-guard": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": hook_cmd, "timeout": 5}]}]}}
+            hooks = {"compio-worker-delegation-guard": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": hook_cmd, "timeout": 5}]}]}}
             (cwd / ".agents" / "hooks.json").write_text(json.dumps(hooks))
             (logdir / "guard-hook-config.json").write_text(json.dumps(hooks))
         with (logdir / "stdout.log").open("w+") as out, (logdir / "stderr.log").open("w+") as err:

@@ -12,14 +12,14 @@ def decision(payload, probe=False):
     call = payload.get("toolCall", {})
     name = call.get("name") or payload.get("tool_name")
     if not isinstance(name, str) or not name:
-        return {"decision": "deny", "reason": "PSTACK_GUARD_INVALID_TOOL"}
+        return {"decision": "deny", "reason": "COMPIO_GUARD_INVALID_TOOL"}
     if name in DELEGATION:
-        return {"decision": "deny", "reason": "PSTACK_WORKER_NO_DELEGATION: report the proposed task to Master"}
+        return {"decision": "deny", "reason": "COMPIO_WORKER_NO_DELEGATION: report the proposed task to Master"}
     args = call.get("args", payload.get("tool_input", {}))
     # A harmless, probe-only command demonstrates that the native hook can
     # actually veto a tool call, not merely report that a config file exists.
-    if probe and name == "run_command" and isinstance(args, dict) and args.get("CommandLine", "").strip() == "printf PSTACK_HOOK_PROBE":
-        return {"decision": "deny", "reason": "PSTACK_HOOK_PROBE_DENIED"}
+    if probe and name == "run_command" and isinstance(args, dict) and args.get("CommandLine", "").strip() == "printf COMPIO_HOOK_PROBE":
+        return {"decision": "deny", "reason": "COMPIO_HOOK_PROBE_DENIED"}
     return {"decision": "allow"}
 
 
@@ -34,7 +34,7 @@ def main():
     except Exception:
         # Personal Antigravity hooks fail open on process errors: emit a valid
         # deny on internal failure, rather than exiting nonzero.
-        outcome = {"decision": "deny", "reason": "PSTACK_GUARD_INTERNAL_ERROR"}
+        outcome = {"decision": "deny", "reason": "COMPIO_GUARD_INTERNAL_ERROR"}
     print(json.dumps(outcome))
 
 

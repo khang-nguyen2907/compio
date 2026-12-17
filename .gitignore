@@ -1,4 +1,6 @@
 # Private runtime session authority, task records, prompts, and execution logs
+.compio/
+# Legacy registries awaiting local migration
 .pstack/
 
 # Local credentials/configuration

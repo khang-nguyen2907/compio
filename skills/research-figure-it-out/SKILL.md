@@ -1,6 +1,6 @@
 ---
 name: research-figure-it-out
-description: Design a rigorous auditable playbook when no existing research-stack workflow fits a large or unusual task.
+description: Design a rigorous auditable playbook when no existing Compio workflow fits a large or unusual task.
 ---
 
 # Research figure it out

@@ -1,6 +1,6 @@
 ---
 name: research-help
-description: Explain which research-stack skill, playbook, principle, or setup step fits the operator's current goal without starting expensive work.
+description: Explain which Compio skill, playbook, principle, or setup step fits the operator's current goal without starting expensive work.
 disable-model-invocation: true
 ---
 
