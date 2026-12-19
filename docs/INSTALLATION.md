@@ -1,6 +1,6 @@
 # Installation and platform setup
 
-The root portable `plugin.json` and `skills/` directory are canonical. Claude Code adds named agents from `agents/`; Codex reads OpenAI metadata from `extensions.com.openai`. Platform files do not duplicate research workflow logic.
+Compio shares one `skills/` directory across Claude Code, Codex, and Antigravity. Each host can load the plugin on its own. The `spec`, `plan`, and `build` skills are packaged inside the Compio plugin across all three hosts (avoiding flat-directory name collisions with host `/plan` commands; check for collisions only if copying individual skills into an un-namespaced directory). The provider bridge is optional and adds cross-provider dispatch to an active Master session.
 
 ## Claude Code
 
@@ -23,16 +23,17 @@ Official references:
 
 ## Codex and ChatGPT desktop
 
-The portable package is the plugin root. For a repo-local marketplace, put the plugin below the target repository's `plugins/` directory, list it in `.agents/plugins/marketplace.json`, and enable it in `.codex/config.toml`:
+The portable manifest supplies OpenAI metadata. [The Codex compatibility manifest](../.codex-plugin/plugin.json) points to the same `skills/`. From the Compio checkout, stage a local package and register its marketplace:
 
-```toml
-[plugins."compio@local-repo"]
-enabled = true
+```bash
+python3 scripts/stage_plugin.py .compio/plugin-dev
+codex plugin marketplace add .compio/plugin-dev
+codex plugin add compio@compio-local
 ```
 
-Alternatively, add a local or Git marketplace with `codex plugin marketplace add <source>`, inspect it with `codex plugin marketplace list`, then install the plugin in the desktop Plugins Directory. Restart the desktop app and begin a new chat after an update; local plugins are loaded from the installation cache, not the source folder.
+Staging copies only packaged files. Choose a new staging directory for a new snapshot. If your Codex CLI lacks `plugin add`, install Compio from the `compio-local` source in the desktop Plugins Directory. Start a new session after installing or updating. The installed plugin loads from Codex's cache.
 
-Invoke `$research-engineering-mode` explicitly or describe the matching research goal. Run the onboarding skill `research-setup` once in each new research project.
+Use the Compio `spec`, `plan`, and `build` skills for general software work, including work on Compio itself. Invoke `research-engineering-mode` for the broader research workflow and run `research-setup` for a new research project.
 
 The Master may use qualified native delegation or the optional bridge below. Native worker configurations must prevent recursive delegation; a native subagent facility alone is not proof of enforcement. If no qualified path exists, queue or block the executable task.
 
@@ -45,9 +46,14 @@ Official references:
 
 ## Antigravity CLI
 
-Install and sign in with your Google AI Pro personal account using the official CLI. Install the portable skills in the supported shared skill discovery directory (for example `~/.agents/skills/<skill-name>/SKILL.md`, with each skill directory and its references intact). Keep access to the original package for relative cross-skill references and the bridge. Prefer linking the canonical skill directories if that is supported by your installed version; verify skill discovery and links locally. `AGENTS.md` provides the project guidance, so a separate duplicate GEMINI.md is not required. No Google-specific copy of the research instructions is needed.
+The Gemini route in Compio uses Antigravity CLI (`agy`). For native use, install the staged portable package:
 
-Official documentation: https://antigravity.google/docs/customization-discovery/ and https://antigravity.google/docs/cli/headless/.
+```bash
+agy plugin validate --strict .compio/plugin-dev
+agy plugin install .compio/plugin-dev
+```
+
+The root portable manifest exposes the shared skills. Use `agy plugin list` to verify discovery. [Antigravity plugin documentation](https://antigravity.google/docs/plugins/)
 
 ## Optional provider bridge (0.2 pilot)
 
@@ -112,7 +118,7 @@ python3 "$COMPIO_ROOT/scripts/compio.py" --project "$PROJECT" master claude
 ```
 The launcher checks native CLI login, claims ownership, and opens the provider's interactive interface with a small resume instruction. It creates a private, owner-only session capability file inside the worker-denied `.compio/` directory. The Master receives a command prefix containing `--master-session SESSION_REF` (not the raw token); it first calls `verify-master` and uses the prefix on subsequent coordinating commands. This works even when native shell tools discard all inherited environment variables. The operator never copies or stores a token. The state file retains only the digest and active reference; takeover invalidates and removes the old capability. The legacy `claim` and `--master-token` interface remains available to existing authorized integrations. Worker subprocesses are marked as workers and have every `COMPIO_` variable removed before receiving their worker marker. Never give workers the Master command prefix or access to the capability file. Keep `.compio/` private and excluded from sync/version control. The registry is a local trusted-operator coordination mechanism, not a cross-user security boundary. Shell availability must not imply delegation authority: enforce native sandbox restrictions on any registry access and verify absence of indirect delegation before qualification. Do not qualify a profile on the basis of instruction compliance alone.
 
-For Claude, the launcher appends the canonical Master skill file to the system prompt and prints its path and SHA-256 at startup. A session-local `PreToolUse` hook restricts Master shell calls to single Compio coordination commands and file writes to the project index, plan, decision log, and task JSON in `research/tasks/`. It directs shell, web, and bulk discovery to workers. Bounded reads and delegation remain available. The hook defers native subagent calls to their own tool configuration. Use the existing worker qualification rules for native and bridge execution.
+For Claude, `compio master claude` passes `--plugin-dir` alongside a session-local `PreToolUse` guard, appends the canonical Master skill file to the system prompt, and prints its path and SHA-256 at startup. The guard restricts Master shell calls to single Compio coordination commands and file writes to the project index, plan, decision log, task JSON in `research/tasks/`, and bootstrap files such as `CLAUDE.md`, `AGENTS.md`, and `research/sources/SOURCES.tsv` during setup. It directs shell, web, and bulk discovery to workers, while bounded reads and delegation remain available and native subagent calls defer to their own tool configuration. For Gemini, `compio master gemini` adds Compio's `skills/` and `agents/` via `--add-dir` for skill and role discovery. Codex and Gemini Masters currently rely on workflow instructions rather than a Master tool hook. Use the existing worker qualification rules for native and bridge execution.
 
 ```bash
 python3 "$COMPIO_ROOT/scripts/compio.py" --project "$PROJECT" status --summary --probe

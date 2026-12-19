@@ -1,0 +1,16 @@
+{
+  "name": "compio",
+  "version": "0.2.0",
+  "description": "Spec-driven software and research engineering with reviewed execution.",
+  "author": {
+    "name": "Khang"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Compio",
+    "shortDescription": "Spec-driven software and research engineering",
+    "longDescription": "Plan and build software with independent review, or run research to its next experiment checkpoint.",
+    "developerName": "Khang",
+    "category": "Developer Tools"
+  }
+}

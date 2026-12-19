@@ -48,6 +48,8 @@ Executable work requires a task contract with the objective, dependencies, resou
 
 For spec-driven implementation, the Master uses the [worker dispatch prompt](../skills/research-engineering-mode/references/task-contract.md#worker-dispatch-prompt) to point one worker to one task in the accepted plan. It quotes the gate verbatim and owns the review and next-task decision. Implementation waits for an accepted plan entry.
 
+Use `spec`, then `plan`, then `build` in the active Master session. Approve the spec and plan before build. Software mode runs the approved task graph. Research mode runs through the current train, eval, and reviewed report, then pauses. After discussion, the operator approves continuation from a separate terminal. [Research checkpoints](../skills/research-engineering-mode/references/research-checkpoints.md)
+
 > Create a reviewed plan to reproduce the baseline. Separate CPU and GPU tasks, define pass/fail/inconclusive gates, and do not run training yet.
 
 Discussion, brainstorming, or a proposed idea does not authorize implementation or an experiment.
@@ -68,6 +70,9 @@ These skills may be invoked directly. When `research-engineering-mode` is active
 | `research-setup` | Creates core project state and source boundaries; entity artifacts appear only when real entities exist | Once at the start of a project |
 | `research-help` | Identifies the appropriate skill, playbook, principle, or setup step without starting expensive work | When you do not know what to call |
 | `customize-research-mode` | Encodes durable workflow preferences and repeated corrections into the framework | When your working style or framework rules change |
+| `spec` | Turns a request into an approved software or research specification | Before planning non-trivial software or research work |
+| `plan` | Breaks an approved spec into verifiable tasks, reviewers, resource classes, and research checkpoints | After spec approval, before building |
+| `build` | Dispatches approved plan tasks to workers and independent reviewers, stopping at research checkpoints | Execute an operator-approved plan |
 
 ### Understanding and communication
 
@@ -151,7 +156,7 @@ Review depth follows the consequence of the task. Routine candidates receive a t
 
 ## 4. Internal principles
 
-Principles are not phases. The Master loads a principle only when its trigger applies.
+Principles are internal reference documents under `skills/research-engineering-mode/principles/` (not top-level skills) and are not phases. The Master loads a principle only when its trigger applies.
 
 ### Core reasoning principles
 

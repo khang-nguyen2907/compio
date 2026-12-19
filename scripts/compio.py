@@ -150,8 +150,9 @@ class Store:
 
     def read(self):
         if not self.file.exists():
-            return {"master": None, "providers": {}, "tasks": {}}
+            return {"master": None, "providers": {}, "tasks": {}, "checkpoints": {}}
         state = json.loads(self.file.read_text())
+        state.setdefault("checkpoints", {})
         for task in state["tasks"].values():
             for attempt in task["attempts"]:
                 result = attempt.get("result")
@@ -195,9 +196,10 @@ def guide_path(entry):
     parts = filename.split("/")
     is_skill = (len(parts) == 3 and parts[0] == "skills" and ID.fullmatch(parts[1])
                 and parts[1] != "research-engineering-mode" and parts[2] == "SKILL.md")
-    is_playbook = (len(parts) == 4 and parts[:3] == ["skills", "research-engineering-mode", "playbooks"]
-                   and parts[3].endswith(".md") and ID.fullmatch(parts[3][:-3]))
-    require(is_skill or is_playbook, f"guide must name a Compio skill or playbook for the assigned task: {entry}")
+    is_internal_doc = (len(parts) == 4 and parts[:2] == ["skills", "research-engineering-mode"]
+                       and parts[2] in {"playbooks", "principles"}
+                       and parts[3].endswith(".md") and ID.fullmatch(parts[3][:-3]))
+    require(is_skill or is_internal_doc, f"guide must name a Compio skill, playbook, or principle for the assigned task: {entry}")
     path = ROOT / filename
     require(path.is_file() and path.resolve() == path, f"guide is missing or is not a canonical file: {entry}")
     return path
@@ -248,6 +250,9 @@ def task_load(project, path):
     require(isinstance(task["external"], list) and all(isinstance(x, str) and x in bridge.EXTERNAL_CAPABILITIES for x in task["external"]) and len(set(task["external"])) == len(task["external"]), "external must list approved web, mcp and/or network capabilities")
     task["external"] = sorted(task["external"])
     require(isinstance(task["providers"], list) and task["providers"] and all(isinstance(p,str) and p in bridge.PROVIDERS for p in task["providers"]) and len(set(task["providers"])) == len(task["providers"]), "providers must be an ordered, unique list of allowed providers")
+    if task.get("model_profile") is not None:
+        require(isinstance(task["model_profile"], str) and task["model_profile"] in bridge.TASK_MODEL_PROFILES,
+                "model_profile must be one of: " + ", ".join(bridge.TASK_MODEL_PROFILES))
     for field in ("models", "efforts"):
         require(isinstance(task.get(field, {}), dict) and all(k in task["providers"] and isinstance(v,str) and v.strip() for k,v in task.get(field,{}).items()), f"invalid {field} preferences")
     # Resolve safe, pinned catalog defaults for legacy task files. The Master
@@ -256,6 +261,9 @@ def task_load(project, path):
     task["models"] = {p: selection[0] for p, selection in selections.items()}
     task["efforts"] = {p: selection[1] for p, selection in selections.items()}
     require(isinstance(task.get("dependencies", []), list) and all(isinstance(x,str) and ID.fullmatch(x) and x != task["id"] for x in task.get("dependencies", [])), "invalid dependencies")
+    checkpoints = task.get("after_checkpoints", [])
+    require(isinstance(checkpoints, list) and all(isinstance(item, str) and ID.fullmatch(item) for item in checkpoints)
+            and len(set(checkpoints)) == len(checkpoints), "after_checkpoints must list distinct checkpoint IDs")
     task.setdefault("inputs", [])
     require(isinstance(task["inputs"], list) and all(isinstance(x,str) for x in task["inputs"]), "inputs must list optional workspace-relative entry points")
     require(len(set(task["inputs"])) == len(task["inputs"]), "duplicate inputs")
@@ -345,6 +353,7 @@ def qualification_valid(record, obs, model=None):
 def assert_current(store, task):
     """Check the source and candidate fingerprints, not the scientific conclusion."""
     workspace = Path(task["task"].get("workspace", str(store.project)))
+    require(not symlink_workspace(workspace), "symlink output is forbidden: .")
     require(check_fingerprints(workspace, task["inputs"]) == task["inputs"], "stale frozen input; revise task and reverify")
     if task["status"] == "CANDIDATE":
         result_path = store.project / task["attempts"][-1]["result"]
@@ -352,7 +361,23 @@ def assert_current(store, task):
         result = json.loads(result_path.read_text())
         require(result.get("workspace") == str(workspace), "legacy or mismatched workspace; reverify")
         expected = result["output_fingerprints"]
+        linked = symlink_output(workspace, set(expected) | set(task["task"].get("write_paths", [])))
+        require(linked is None, f"symlink output is forbidden: {linked}")
         require(check_fingerprints(workspace, expected) == expected, "candidate evidence changed since execution; reverify")
+
+
+def symlink_workspace(workspace):
+    return any(path.is_symlink() for path in (workspace, *workspace.parents))
+
+
+def symlink_output(workspace, paths):
+    for relative in sorted(paths):
+        path = workspace / relative
+        while path != workspace and path.is_relative_to(workspace):
+            if path.is_symlink():
+                return relative
+            path = path.parent
+    return None
 
 
 def check_fingerprints(workspace, paths):
@@ -362,6 +387,60 @@ def check_fingerprints(workspace, paths):
         path = workspace / rel
         result[rel] = file_digest(path) if path.resolve() == path and path.is_file() else None
     return result
+
+
+def require_ready_inputs(store, state, task):
+    tasks = state["tasks"]
+    checked = set()
+    active = set()
+
+    def prerequisites(spec):
+        yield from spec.get("dependencies", [])
+        for checkpoint_id in spec.get("after_checkpoints", []):
+            checkpoint = state.get("checkpoints", {}).get(checkpoint_id, {})
+            require(checkpoint.get("approved_by") == "operator", f"waiting for research checkpoint: {checkpoint_id}")
+            yield checkpoint["report_task"]
+
+    pending = [(dep, False) for dep in prerequisites(task)]
+    while pending:
+        dep, leaving = pending.pop()
+        if leaving:
+            active.remove(dep)
+            checked.add(dep)
+        elif dep not in checked:
+            require(dep not in active, "cyclic task dependencies")
+            upstream = tasks.get(dep)
+            require(upstream and upstream.get("acceptance") == "ACCEPTED", "dependencies not accepted")
+            assert_current(store, upstream)
+            active.add(dep)
+            pending.append((dep, True))
+            pending.extend((child, False) for child in prerequisites(upstream["task"]))
+
+
+def record_checkpoint(store, state, args):
+    require(ID.fullmatch(args.checkpoint_id) and args.decision.strip(), "checkpoint ID and continuation decision required")
+    checkpoints = state.setdefault("checkpoints", {})
+    previous = checkpoints.get(args.checkpoint_id, {})
+    require(previous.get("approved_by") != "operator", "checkpoint already recorded; use a new ID for a revised decision")
+    report = state["tasks"].get(args.after)
+    require(report and report["acceptance"] == "ACCEPTED", "checkpoint requires an accepted report task")
+    assert_current(store, report)
+    require_ready_inputs(store, state, report["task"])
+    record = {"report_task": args.after, "decision": args.decision.strip(), "approved_by": "operator", "at": now()}
+    checkpoints[args.checkpoint_id] = record
+    return {"status": "CONTINUATION_RECORDED", "checkpoint": args.checkpoint_id, **record}
+
+
+def require_checkpoint_operator(args):
+    coordination_env = (
+        f"{prefix}_{name}" for prefix in ("COMPIO", "PSTACK")
+        for name in ("MASTER_SESSION", "MASTER_TOKEN", "MASTER_AUTHORITY")
+    )
+    managed = (bridge.execution_role() or args.master_token is not None or args.master_session is not None
+               or any(key in os.environ for key in coordination_env))
+    require(not managed and sys.stdin.isatty() and sys.stdout.isatty(),
+            "open an interactive operator terminal to approve a research checkpoint")
+
 
 def dispatch(store, token, task_path, retry=False, resume_evidence=None, selected_provider=None, selected_model=None, selected_effort=None):
     require(bridge.execution_role() != "worker", "workers cannot dispatch")
@@ -393,19 +472,21 @@ def dispatch(store, token, task_path, retry=False, resume_evidence=None, selecte
     with store.tx() as s:
         store.master(s, token)
         existing = s["tasks"].get(tid)
-        require(all(s["tasks"].get(dep, {}).get("acceptance") == "ACCEPTED" for dep in task.get("dependencies", [])), "dependencies not accepted")
-        for dep in task.get("dependencies", []):
-            assert_current(store, s["tasks"][dep])
+        require_ready_inputs(store, s, task)
         if existing:
-            if retry and existing["spec_sha256"] != spec_hash:
-                # Compare the exact pre-rename prompt so workflow edits still invalidate a retry.
-                legacy_prompt = LEGACY_WORKER_PROMPT_PREFIX + prompt[len(WORKER_PROMPT_PREFIX):]
-                spec_hash = jsonhash(dict(spec, prompt_sha256=digest(legacy_prompt.encode())))
-            require(retry and existing["spec_sha256"] == spec_hash and existing["status"] in {"BLOCKED", "INTERRUPTED", "FAILED", "CANDIDATE"}
-                    and existing["acceptance"] == "UNREVIEWED", "retry requires unchanged task/frozen inputs and an unresolved non-running execution")
-            if existing["attempts"] and (task["access"] == "candidate-write" or existing["status"] in {"FAILED", "INTERRUPTED", "CANDIDATE"}):
-                require(resume_evidence and resume_evidence.strip(), "Master must inspect prior artifacts/processes and supply --resume-evidence before resuming")
-            existing["status"] = "READY"
+            if existing["status"] == "BLOCKED" and not existing["attempts"]:
+                s["tasks"][tid] = {"id":tid,"role":task["role"],"spec_sha256":spec_hash,"inputs":frozen,
+                                   "task":task,"status":"READY","acceptance":"UNREVIEWED","attempts":[],"created":existing.get("created", now())}
+            else:
+                if retry and existing["spec_sha256"] != spec_hash:
+                    # Compare the exact pre-rename prompt so workflow edits still invalidate a retry.
+                    legacy_prompt = LEGACY_WORKER_PROMPT_PREFIX + prompt[len(WORKER_PROMPT_PREFIX):]
+                    spec_hash = jsonhash(dict(spec, prompt_sha256=digest(legacy_prompt.encode())))
+                require(retry and existing["spec_sha256"] == spec_hash and existing["status"] in {"BLOCKED", "INTERRUPTED", "FAILED", "CANDIDATE"}
+                        and existing["acceptance"] == "UNREVIEWED", "retry requires unchanged task/frozen inputs and an unresolved non-running execution")
+                if existing["attempts"] and (task["access"] == "candidate-write" or existing["status"] in {"FAILED", "INTERRUPTED", "CANDIDATE"}):
+                    require(resume_evidence and resume_evidence.strip(), "Master must inspect prior artifacts/processes and supply --resume-evidence before resuming")
+                existing["status"] = "READY"
         else:
             require(not retry, "unknown task cannot be retried")
             s["tasks"][tid] = {"id":tid,"role":task["role"],"spec_sha256":spec_hash,"inputs":frozen,
@@ -428,6 +509,14 @@ def dispatch(store, token, task_path, retry=False, resume_evidence=None, selecte
             if busy_workspace or not qualified:
                 blocked.append({"provider":provider,"model_requested":model,"effort_requested":effort,"reason":"WORKSPACE_BUSY" if busy_workspace else ("UNQUALIFIED_OR_CHANGED" if obs["available"] else obs["reason"])})
                 continue
+            # Evidence can change while the provider probe runs.
+            try:
+                require_ready_inputs(store, s, task)
+                require(not symlink_workspace(workspace), "symlink output is forbidden: .")
+            except (Blocked, OSError, ValueError, TypeError, KeyError) as exc:
+                reason = str(exc)
+                record.update(status="BLOCKED", blocked=[{"provider": provider, "reason": reason}])
+                return {"task": tid, "status": "BLOCKED", "reason": reason}
             aid = f"a{len(record['attempts'])+1:03d}"
             record["attempts"].append({"id":aid,"provider":provider,"status":"RUNNING","started":now(),"version":obs["version"],"model_requested":model,"effort_requested":effort,"supervisor_pid":os.getpid()})
             if resume_evidence:
@@ -442,11 +531,16 @@ def dispatch(store, token, task_path, retry=False, resume_evidence=None, selecte
         result.update(provider=provider, model_requested=model, effort_requested=effort)
         result["artifact_dir"] = str(attempt_dir.relative_to(store.project))
         result["workspace"] = str(workspace)
-        output_paths = set(fp) | {p for p in task.get("write_paths", []) if (workspace / p).is_file()}
-        output_fingerprints = check_fingerprints(workspace, output_paths)
-        result["output_fingerprints"] = output_fingerprints
+        named_writes = set(task.get("write_paths", []))
+        linked = "." if symlink_workspace(workspace) else symlink_output(workspace, named_writes | (set(fp) - set(frozen)))
+        if linked is not None:
+            result.update(status="FAILED", reason="SYMLINK_OUTPUT_FORBIDDEN", symlink_output=linked)
+            result["output_fingerprints"] = {}
+        else:
+            output_paths = set(fp) | {p for p in named_writes if (workspace / p).is_file()}
+            result["output_fingerprints"] = check_fingerprints(workspace, output_paths)
         result["fingerprint_scope"] = "explicitly named files only; Master must verify discovered evidence and any additional changed files"
-        if check_fingerprints(workspace, frozen) != frozen:
+        if linked is None and check_fingerprints(workspace, frozen) != frozen:
             result.update(status="FAILED", reason="SOURCE_CHANGED_DURING_READ_ONLY_TASK" if task["access"] == "read-only" else "FROZEN_INPUT_CHANGED")
         atomic_write(attempt_dir / "result.json", result)
         with store.tx() as s:
@@ -517,6 +611,7 @@ def summarize_status(state):
         "providers": {provider: sorted(records) for provider, records in state["providers"].items()},
         "running_by_provider": state["running_by_provider"],
         "accepted_task_count": len(state["tasks"]) - len(tasks),
+        "checkpoints": state.get("checkpoints", {}),
         "tasks": tasks,
     }
 
@@ -555,10 +650,16 @@ def launch_master(store, provider, takeover):
     command_prefix = shlex.join(prefix)
     role_ids = sorted(path.stem for path in (ROOT / "agents").glob("*.md") if ID.fullmatch(path.stem))
     write_roles = [role for role in role_ids if not WRITE_TOOLS.intersection(role_denied_tools(role))]
+    role_defaults_summary = ", ".join(
+        f"{profile}={model} ({effort})"
+        for profile in bridge.ROLE_PROFILES
+        for model, effort in [bridge.role_selection(provider, profile)]
+    )
     prompt = (f"You are the active Compio Master ({provider}) in {store.project}. "
               + (f"The canonical Master policy from {instructions} is in your system prompt. "
                  if provider == "claude" else f"Read the existing Master instructions at {instructions}. ")
               + f"Use the provider orchestration reference when relevant. For every Compio command use this exact command prefix: `{command_prefix}`. "
+              f"Preferred {provider} role model/effort defaults: {role_defaults_summary}. "
               f"Use only these canonical role IDs in bridge task JSON: {', '.join(role_ids)}. "
               f"Only these roles are eligible for candidate-write: {', '.join(write_roles)}. "
               f"Read the selected role's file in {ROOT / 'agents'} if needed. "
@@ -573,12 +674,18 @@ def launch_master(store, provider, takeover):
             "type": "command", "command": shlex.join([sys.executable, str(guard), *prefix]), "timeout": 5,
         }]}]}}
         coordination = (
-            "Use Bash for single Compio coordination commands. Write task JSON with the file tool in research/tasks/. "
+            "Use Bash for single Compio coordination commands. Write task JSON with the file tool in tasks/dispatch/ or research/tasks/. "
             "Use bounded Read for coordination and evidence."
         )
-        argv[1:1] = ["--append-system-prompt-file", str(instructions),
+        argv[1:1] = ["--plugin-dir", str(ROOT), "--append-system-prompt-file", str(instructions),
                      "--append-system-prompt", coordination, "--settings", json.dumps(settings)]
         print(f"compio: Claude Master policy {instructions} (sha256 {instructions_digest}); coordination hook configured.", flush=True)
+    elif provider == "gemini":
+        extra_dirs = []
+        for directory in (ROOT / "skills", ROOT / "agents"):
+            if directory.exists() and not directory.is_relative_to(store.project) and not store.project.is_relative_to(directory):
+                extra_dirs += ["--add-dir", str(directory)]
+        argv[1:1] = extra_dirs
     print(f"compio: {provider} Master authorized; opening native session. No token copy needed.", flush=True)
     os.chdir(store.project)
     os.execve(obs["binary"], argv, env)
@@ -600,11 +707,23 @@ def main():
     c = sub.add_parser("smoke", help="synthetic connectivity only; consumes subscription quota"); c.add_argument("--provider", choices=bridge.PROVIDERS); c.add_argument("--confirm", action="store_true")
     c = sub.add_parser("qualify"); c.add_argument("provider", choices=bridge.PROVIDERS); c.add_argument("--access", choices=["read-only","candidate-write"], required=True); c.add_argument("--external", choices=bridge.EXTERNAL_CAPABILITIES, action="append", default=[]); c.add_argument("--role", help="optional narrower role tool profile"); c.add_argument("--evidence", required=True); c.add_argument("--model"); c.add_argument("--effort", help="reasoning effort used in qualification evidence"); c.add_argument("--confirm", action="store_true")
     c = sub.add_parser("dispatch"); c.add_argument("task_file"); c.add_argument("--retry", action="store_true"); c.add_argument("--resume-evidence", help="Master-reviewed process/partial artifact state and safe continuation rationale"); c.add_argument("--provider", choices=bridge.PROVIDERS, help="select an approved provider explicitly"); c.add_argument("--model", help="override the selected provider's model with another qualified catalog model"); c.add_argument("--effort", help="override the selected provider's reasoning effort")
+    c = sub.add_parser("review-loop", help="run a code-mediated bounded worker/reviewer revise loop without auto-accepting")
+    c.add_argument("--worker-task", required=True, help="path to worker task JSON")
+    c.add_argument("--reviewer-task", action="append", required=True, dest="reviewer_tasks", help="path to reviewer task JSON (repeatable for parallel specialist reviewers)")
+    c.add_argument("--check-cmd", action="append", default=[], dest="check_cmds", help="deterministic shell check command run in worker workspace before reviewers (repeatable)")
+    c.add_argument("--max-revises", type=int, default=2, help="maximum revise rounds (0..2, default 2)")
+    c.add_argument("--reverify-all", action="store_true", help="re-run all reviewers on revise rounds instead of only non-PASS reviewers")
     c = sub.add_parser("preview"); c.add_argument("provider", choices=bridge.PROVIDERS); c.add_argument("task_file"); c.add_argument("--workspace", required=True)
     c = sub.add_parser("accept"); c.add_argument("task_id"); c.add_argument("--evidence", required=True, help="Master's verified evidence/review reference and decision rationale")
+    c = sub.add_parser("checkpoint", help="record the operator's decision to continue after an accepted research report")
+    c.add_argument("checkpoint_id")
+    c.add_argument("--after", required=True, metavar="REPORT_TASK")
+    c.add_argument("--decision", required=True, help="operator-approved continuation and its scope")
     c = sub.add_parser("reconcile"); c.add_argument("task_id"); c.add_argument("--confirm-stopped", action="store_true"); c.add_argument("--reason", required=True)
     args = parser.parse_args()
     try:
+        if args.cmd == "checkpoint":
+            require_checkpoint_operator(args)
         store = Store(args.project)
         if args.cmd not in {"status","doctor","preview"}:
             require(bridge.execution_role() != "worker", "workers have no orchestration authority")
@@ -612,7 +731,11 @@ def main():
             store.migrate_legacy()
         if args.cmd == "master":
             launch_master(store, args.provider, args.takeover); return 0
-        if args.master_session and args.cmd in {"claim", "dispatch", "accept", "release", "reconcile", "verify-master"}:
+        if args.cmd == "checkpoint":
+            with store.tx() as s:
+                result = record_checkpoint(store, s, args)
+            emit(result); return 0
+        if args.master_session and args.cmd in {"claim", "dispatch", "review-loop", "accept", "release", "reconcile", "verify-master"}:
             args.master_token = store.session_token(args.master_session)
         if args.cmd == "verify-master":
             s = store.read(); store.master(s,args.master_token)
@@ -660,6 +783,20 @@ def main():
             emit(qualify(store,args)); return 0
         if args.cmd == "dispatch":
             result = dispatch(store,args.master_token,args.task_file,args.retry,args.resume_evidence,args.provider,args.model,args.effort); emit(result); return 0 if result["status"] == "CANDIDATE" else 2
+        if args.cmd == "review-loop":
+            import review_loop
+            result = review_loop.run_loop(
+                store,
+                args.master_token,
+                args.worker_task,
+                args.reviewer_tasks,
+                check_cmds=args.check_cmds,
+                max_revises=args.max_revises,
+                reverify_all=args.reverify_all,
+                runtime=sys.modules[__name__],
+            )
+            emit(result)
+            return 0 if result["status"] == "READY_FOR_MASTER_ACCEPTANCE" else 2
         with store.tx() as s:
             store.master(s,args.master_token)
             previous = None
@@ -671,8 +808,7 @@ def main():
                 task = s["tasks"].get(args.task_id); require(task and task["status"] == "CANDIDATE" and task["acceptance"] == "UNREVIEWED", "only unreviewed candidate can be accepted")
                 require(args.evidence.strip(), "verification evidence required")
                 assert_current(store, task)
-                for dep in task["task"].get("dependencies", []):
-                    assert_current(store, s["tasks"][dep])
+                require_ready_inputs(store, s, task["task"])
                 task.update(acceptance="ACCEPTED",decision={"evidence":args.evidence,"at":now()}); result={"task":args.task_id,"acceptance":"ACCEPTED"}
             else:
                 require(args.confirm_stopped and args.reason.strip(), "confirm only after verifying CLI and any descendant/external jobs stopped")

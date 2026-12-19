@@ -8,10 +8,13 @@ from pathlib import Path
 
 
 COORDINATION_COMMANDS = {
-    "verify-master", "status", "doctor", "dispatch", "accept", "reconcile", "release",
+    "verify-master", "status", "doctor", "dispatch", "review-loop", "accept", "reconcile", "release",
 }
 COORDINATION_FILES = {
-    "RESEARCH.md", "research/PLAN.md", "research/decisions/DECISIONS.tsv",
+    "CLAUDE.md", "AGENTS.md",
+    "RESEARCH.md", "SPEC.md", "research/SPEC.md", "research/PLAN.md",
+    "tasks/plan.md", "tasks/todo.md", "research/decisions/DECISIONS.tsv",
+    "research/sources/SOURCES.tsv",
 }
 # Literal shell words only. Reject operators and expansion in unquoted or
 # double-quoted text while allowing harmless differences in quoting.
@@ -27,13 +30,28 @@ def denial(event, prefix):
     inputs = event["tool_input"]
     if tool == "Bash":
         command = inputs.get("command", "")
-        try:
-            argv = shlex.split(command)
-        except ValueError:
+        if not isinstance(command, str):
+            return ("Master Bash is for the exact Compio coordination command only. "
+                    "Delegate shell checks and project execution to workers.")
+        trimmed = command.strip(" \t")
+        trimmed = trimmed[:-1].strip(" \t") if trimmed.endswith("\n") else trimmed
+        if "\r" in trimmed or "\n" in trimmed:
             argv = []
+        else:
+            try:
+                argv = shlex.split(trimmed)
+            except ValueError:
+                argv = []
         if (argv[:len(prefix)] == prefix and len(argv) > len(prefix)
                 and (argv[len(prefix)] in COORDINATION_COMMANDS or argv[len(prefix):] == ["--help"])
-                and (shlex.join(argv) == command or LITERAL_COMMAND.fullmatch(command))):
+                and (shlex.join(argv) == trimmed or LITERAL_COMMAND.fullmatch(trimmed))):
+            if argv[len(prefix)] == "review-loop":
+                rest = argv[len(prefix) + 1:]
+                for arg in rest:
+                    opt = arg.split("=", 1)[0]
+                    if len(opt) > 2 and "--check-cmd".startswith(opt):
+                        return ("Master Bash cannot pass --check-cmd to review-loop; "
+                                "delegate shell checks to sandboxed workers.")
             return None
         return ("Master Bash is for the exact Compio coordination command only. "
                 "Delegate shell checks and project execution to workers.")
@@ -45,7 +63,9 @@ def denial(event, prefix):
             relative = path.relative_to(project)
             if relative.as_posix() in COORDINATION_FILES:
                 return None
-            if relative.parent == Path("research/tasks") and relative.suffix == ".json":
+            if relative.parent == Path("tasks") and re.fullmatch(r"todo-[A-Za-z0-9_-]+\.md", relative.name):
+                return None
+            if relative.parent in {Path("research/tasks"), Path("tasks/dispatch")} and relative.suffix == ".json":
                 return None
         return "Master edits only coordination files and task contracts. Delegate project file changes."
     if tool in {"Glob", "Grep", "WebSearch", "WebFetch", "PowerShell"} or tool.startswith("mcp__"):

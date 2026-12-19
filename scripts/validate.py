@@ -85,6 +85,19 @@ def validate_manifest() -> None:
     if claude.get("version") != portable.get("version"):
         fail(ROOT / ".claude-plugin" / "plugin.json", "Claude and portable versions differ")
 
+    codex_path = ROOT / ".codex-plugin" / "plugin.json"
+    codex = load_json(codex_path)
+    if (codex.get("name"), codex.get("version")) != (portable.get("name"), portable.get("version")):
+        fail(codex_path, "Codex and portable identities differ")
+    if codex.get("skills") != "./skills/":
+        fail(codex_path, "Codex must use the shared skills directory")
+
+    marketplace_path = ROOT / ".claude-plugin" / "marketplace.json"
+    marketplace = load_json(marketplace_path)
+    if not any(isinstance(entry, dict) and entry.get("name") == portable.get("name")
+               and entry.get("source") == "./" for entry in marketplace.get("plugins", [])):
+        fail(marketplace_path, "local marketplace must expose the shared Compio package")
+
 
 def validate_skills() -> set[str]:
     names: set[str] = set()
@@ -107,6 +120,22 @@ def validate_skills() -> set[str]:
     if not names:
         fail(ROOT / "skills", "no skills discovered")
     return names
+
+
+def validate_principles() -> None:
+    principles_dir = ROOT / "skills" / "research-engineering-mode" / "principles"
+    principles = sorted(principles_dir.glob("*.md"))
+    if len(principles) != 31:
+        fail(principles_dir, f"expected 31 internal principle docs, found {len(principles)}")
+    index = (ROOT / "skills/research-engineering-mode/SKILL.md").read_text(encoding="utf-8")
+    for path in principles:
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", path.stem):
+            fail(path, "principle filename must be kebab-case")
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if not lines or not lines[0].startswith("# ") or not lines[0][2:].strip():
+            fail(path, "principle document must begin with a '# ' title")
+        if f"(principles/{path.name})" not in index:
+            fail(path, "principle is not linked from skills/research-engineering-mode/SKILL.md")
 
 
 def validate_agents(skill_names: set[str]) -> None:
@@ -136,7 +165,7 @@ def validate_agents(skill_names: set[str]) -> None:
 def validate_links() -> None:
     pattern = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
     for path in sorted(ROOT.rglob("*.md")):
-        if ".git" in path.parts:
+        if {".git", ".compio", ".pstack"}.intersection(path.parts):
             continue
         text = path.read_text(encoding="utf-8")
         for raw_target in pattern.findall(text):
@@ -187,18 +216,20 @@ def validate_required_text() -> None:
         if "No recursive delegation" not in agent.read_text():
             fail(agent, "canonical role lacks no-recursive-delegation boundary")
 
-    metric = (ROOT / "skills/principle-explain-the-number/SKILL.md").read_text(encoding="utf-8")
+    metric_path = ROOT / "skills/research-engineering-mode/principles/explain-the-number.md"
+    metric = metric_path.read_text(encoding="utf-8")
     for needle in ("baseline", "candidate", "difference", "uncertainty", "threshold"):
         if needle not in metric.lower():
-            fail(ROOT / "skills/principle-explain-the-number/SKILL.md", f"metric contract lacks {needle}")
+            fail(metric_path, f"metric contract lacks {needle}")
 
     task_contract = (ROOT / "skills/research-engineering-mode/references/task-contract.md").read_text(encoding="utf-8")
     if "operator-approved `NONE` with a recorded rationale" not in task_contract:
         fail(ROOT / "skills/research-engineering-mode/references/task-contract.md", "review exception lacks operator authority or a recorded rationale")
 
-    budget = (ROOT / "skills/principle-guard-the-budget/SKILL.md").read_text(encoding="utf-8")
+    budget_path = ROOT / "skills/research-engineering-mode/principles/guard-the-budget.md"
+    budget = budget_path.read_text(encoding="utf-8")
     if "Never use it to lower the evidence bar" not in budget:
-        fail(ROOT / "skills/principle-guard-the-budget/SKILL.md", "80/20 evidence boundary is missing")
+        fail(budget_path, "80/20 evidence boundary is missing")
 
     setup = (ROOT / "skills/research-setup/SKILL.md").read_text(encoding="utf-8")
     for needle in ("Copy only the missing core", "only when the first real entity exists"):
@@ -292,13 +323,73 @@ def validate_skill_coverage(skill_names: set[str]) -> None:
         fail(path, f"coverage references unknown skills: {sorted(extra)}")
 
 
+def validate_model_policy() -> None:
+    path = ROOT / "assets" / "model-policy.json"
+    data = load_json(path)
+    providers = data.get("providers")
+    if not isinstance(providers, dict):
+        fail(path, "providers must be an object")
+        return
+    required_roles = (
+        "master",
+        "complex_implementation",
+        "simple_implementation",
+        "routine_review",
+        "complex_review",
+        "review",
+    )
+    for provider in ("claude", "codex", "gemini"):
+        policy = providers.get(provider)
+        if not isinstance(policy, dict):
+            fail(path, f"missing or invalid provider policy: {provider}")
+            continue
+        models = policy.get("models")
+        if not isinstance(models, dict) or not models:
+            fail(path, f"provider {provider} must define a non-empty models catalog")
+            continue
+        for model_name, entry in models.items():
+            if not isinstance(model_name, str) or not model_name.strip() or not isinstance(entry, dict):
+                fail(path, f"provider {provider} has invalid model entry: {model_name!r}")
+                continue
+            efforts = entry.get("efforts")
+            if not isinstance(efforts, list) or not efforts or not all(isinstance(e, str) and e.strip() for e in efforts):
+                fail(path, f"provider {provider} model {model_name} must define a non-empty list of string efforts")
+                continue
+            default_effort = entry.get("default_effort")
+            if not isinstance(default_effort, str) or default_effort not in efforts:
+                fail(path, f"provider {provider} model {model_name} default_effort {default_effort!r} is not in efforts")
+        default_model = policy.get("default_model")
+        if not isinstance(default_model, str) or default_model not in models:
+            fail(path, f"provider {provider} default_model {default_model!r} is not in models")
+        role_defaults = policy.get("role_defaults")
+        if not isinstance(role_defaults, dict):
+            fail(path, f"provider {provider} must define role_defaults")
+            continue
+        for role in required_roles:
+            spec = role_defaults.get(role)
+            if not isinstance(spec, dict):
+                fail(path, f"provider {provider} role_defaults missing or invalid role: {role}")
+                continue
+            role_model = spec.get("model")
+            role_effort = spec.get("effort")
+            if not isinstance(role_model, str) or role_model not in models:
+                fail(path, f"provider {provider} role_defaults.{role} model {role_model!r} is not in models")
+                continue
+            entry = models[role_model]
+            efforts = entry.get("efforts") if isinstance(entry, dict) else None
+            if not isinstance(efforts, list) or not isinstance(role_effort, str) or role_effort not in efforts:
+                fail(path, f"provider {provider} role_defaults.{role} effort {role_effort!r} is not in {role_model} efforts")
+
+
 def main() -> int:
     validate_manifest()
     skills = validate_skills()
+    validate_principles()
     validate_agents(skills)
     validate_links()
     validate_required_text()
     validate_project_template()
+    validate_model_policy()
     validate_evals()
     validate_skill_coverage(skills)
     if ERRORS:

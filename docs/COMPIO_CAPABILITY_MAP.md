@@ -99,6 +99,8 @@ Compio adapts capabilities from the original pstack project. `Port` keeps the ca
 
 ## Principles
 
+Compio stores its 31 internal principles as reference documents under `skills/research-engineering-mode/principles/<slug>.md` rather than top-level skills.
+
 | Pstack principle | Disposition | Compio target |
 |---|---|---|
 | `principle-attack-the-premise` | Port | same name |

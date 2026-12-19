@@ -15,7 +15,16 @@ Report FAIL or INCONCLUSIVE if the gate does not pass.
 Do not choose the next lever.
 ```
 
-For bridge tasks, list the task file in `inputs` so the bridge fingerprints it. Give independent reviewers the original task ID, quoted gates, and candidate evidence pointers.
+For bridge tasks, list the task file in `inputs` so the bridge fingerprints it. Give independent reviewers a **Review Packet** containing the original task ID, task contract, biological/scientific claim, quoted verbatim gates, `git diff`, worker evidence, and targeted blast-radius pointers (callers, interfaces, manifests, or configs).
+
+## Review efficiency, profiles, and bounded revise loop
+
+- **Diff-first, NOT diff-only:** reviewers start from the Review Packet and batch targeted reads in parallel, tracing callers, module boundaries, and silent ML/math/bio/architectural failure modes outside the diff.
+- **Review model profiles (`assets/model-policy.json`):**
+  - `routine_review`: docs, skill prose, simple scope checks, and small mechanical re-verifications (target `4–6` tool steps).
+  - `complex_review`: ML/math/tensor/training code, `biology-reviewer`, `evaluation-reviewer`, `reproducibility-reviewer`, and security or architecture changes (target `8–12` tool steps; full blast-radius tracing).
+- **Fail-closed budget:** if a reviewer exhausts its turn budget before verifying required evidence, it must return `VERDICT: INCONCLUSIVE` (`REVIEW_BUDGET_EXCEEDED`) listing checked vs unchecked items—never relax standards or emit `PASS`.
+- **Bounded code-mediated revise loop:** mechanical fixes within a locked contract and write scope may run up to `<= 2` `REVISE` rounds before escalating; escalate immediately to Master on `BLOCK`, `INCONCLUSIVE`, protocol/architecture/hypothesis issues, or max rounds. Master always owns final acceptance.
 
 ## Guidance for subagents
 
@@ -56,5 +65,7 @@ Select review by consequence. Use code and scope for material changes, biology f
 ## Provider-independent execution
 
 Keep the same role, task ID, specification, and frozen inputs across provider attempts. Changing an objective, frozen input, gate, or protocol requires a revised task. A model switch changes the specification only when the protocol fixes the model.
+
+Within the active provider, match each task to its `role_defaults` tier in `assets/model-policy.json` (`complex_implementation`, `simple_implementation`, `review`, `routine_review`, or `complex_review`) rather than letting lighter subagents inherit the Master's heavier model/effort. Bridge tasks can pass optional `model_profile` in the task JSON (overridable by explicit `models` or `efforts`), and the Master should verify effective subagent model/effort on quota-sensitive runs.
 
 Use the existing [bridge reference](provider-orchestration.md) for routing, scopes, and retries. Keep scientific claims, evidence, and decisions in the project artifacts.

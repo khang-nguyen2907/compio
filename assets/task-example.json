@@ -4,7 +4,7 @@
   "objective": "Extract the bounded reported claims and evidence from the supplied excerpt.",
   "contract": "Owner: paper-analyst; resource: CPU; scope: excerpt only; no external calls; output: candidate evidence report with precise pointers; pass: every reported claim has a source pointer and limitations; fail: unsupported claims; inconclusive: insufficient excerpt; tier: T0; reviewer: scope-reviewer checks source pointers and limitations against the excerpt; budget: one attempt per eligible provider, 120 seconds each; authority: no changes, no delegation; invalidation: source fingerprint changes.",
   "inputs": ["research/DOMAIN.md"],
-  "guides": ["skills/principle-progressive-disclosure/SKILL.md"],
+  "guides": ["skills/research-engineering-mode/principles/progressive-disclosure.md"],
   "providers": ["claude", "codex", "gemini"],
   "models": {"claude": "claude-haiku-5-5", "codex": "gpt-6-luna", "gemini": "gemini-4-hydrogen"},
   "efforts": {"claude": "low", "codex": "high", "gemini": "low"},

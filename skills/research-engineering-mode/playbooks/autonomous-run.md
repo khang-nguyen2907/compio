@@ -8,3 +8,5 @@
 6. Stop for authority, scientific-objective, locked-protocol, material-budget, external-action, or irreversible boundaries.
 7. Finish with current state, accepted evidence, failed or inconclusive work, decisions, blockers, and exact resume point.
 
+For spec-driven research, stop at the next [reviewed experiment checkpoint](../references/research-checkpoints.md) before starting a later round.
+

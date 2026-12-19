@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -17,6 +18,7 @@ import compio
 import provider_bridge as bridge
 from probe_worker_permissions import native_metadata_dirs
 from gemini_worker_guard import decision as guard_decision
+import claude_master_guard
 
 FAKE = """#!{python}
 import json,os,sys,time,subprocess,re
@@ -58,6 +60,8 @@ if os.environ.get('COMPIO_EXECUTION_ROLE')=='master':
    output=subprocess.check_output(hook,shell=True,input=json.dumps(event),text=True)
    return json.loads(output)['hookSpecificOutput']['permissionDecision'] if output else None
   assert decision('Bash',dict(command=command)) is None
+  prefix=command.removesuffix(' verify-master')
+  assert decision('Bash',dict(command=prefix+" checkpoint R1 --after REPORT --decision 'Proceed with approved R2'"))=='deny'
   accept=command.removesuffix(' verify-master')+' accept T1 --evidence '
   assert decision('Bash',dict(command=accept+'"reviewer PASS: A && B checked"')) is None
   assert decision('Bash',dict(command=accept+'"$(git status)"'))=='deny'
@@ -68,6 +72,10 @@ if os.environ.get('COMPIO_EXECUTION_ROLE')=='master':
   assert decision('Bash',dict(command='git status --short'),agent_id='worker-fixture') is None
   assert decision('Write',dict(file_path='.gitignore'))=='deny'
   assert decision('Write',dict(file_path='research/tasks/T1.json')) is None
+  assert decision('Write',dict(file_path='SPEC.md')) is None
+  assert decision('Write',dict(file_path='tasks/plan.md')) is None
+  assert decision('Write',dict(file_path='tasks/todo-v2.md')) is None
+  assert decision('Write',dict(file_path='tasks/dispatch/T1.json')) is None
   assert decision('WebFetch',dict(url='https://example.com'))=='deny'
   assert decision('Agent',dict(prompt='Inspect repository')) is None
  # Emulate native shell tool execution which strips ALL inherited Compio env.
@@ -113,16 +121,20 @@ if 'DISCOVERY_FIXTURE' in prompt:
   f.seek(-24,2); response=f.read().decode()
 if 'GUIDANCE_FIXTURE' in prompt:
  assert 'Role source:' in prompt and '/agents/paper-analyst.md' in prompt
- assert 'When a claim needs a source pointer, use [evidence grounding]' in prompt
- assert any(line.startswith('Default role skill source: ') and line.endswith('/skills/principle-evidence-grounding/SKILL.md') for line in prompt.splitlines())
- assert '# Evidence grounding' in prompt
- assert 'Task guidance pointer:' in prompt and '/skills/principle-progressive-disclosure/SKILL.md' in prompt
+ assert 'When a claim needs a source pointer, use [evidence grounding](../skills/research-engineering-mode/principles/evidence-grounding.md)' in prompt
+ assert 'Default role skill source:' not in prompt
+ assert 'Task guidance pointer:' in prompt and '/skills/research-engineering-mode/principles/progressive-disclosure.md' in prompt
  assert '/playbooks/environment-setup.md#verify-the-runtime' in prompt
  assert '# Environment setup' not in prompt and '# Progressive disclosure' not in prompt
 if 'LOCAL_COMPUTE_FIXTURE' in prompt:
  target=json.loads(next(l.split(': ',1)[1] for l in prompt.splitlines() if l.startswith('Approved write paths: ')))[0]
  subprocess.run([sys.executable,'-c',"from pathlib import Path; import sys; Path(sys.argv[1]).write_text(str(sum([1,2,3])))",str(workspace/target)],check=True)
  response='computed 6'
+if 'SYMLINK_OUTPUT_FIXTURE' in prompt:
+ output=workspace/'linked-output.txt'
+ output.symlink_to('missing.txt' if 'DANGLING_OUTPUT_FIXTURE' in prompt else 'target.txt')
+if 'SYMLINK_PARENT_FIXTURE' in prompt:
+ (workspace/'linked-dir').symlink_to('target-dir',target_is_directory=True)
 if 'PARTIAL_QUOTA_FIXTURE' in prompt and name!='claude':
  assert 'Master-reviewed resume instructions' in prompt
  assert (workspace/'partial.txt').read_text()=='checkpoint'
@@ -312,7 +324,7 @@ class BridgeTests(unittest.TestCase):
         for i,p in enumerate(('claude','codex','gemini')):
             tid=f'T{i}'
             rc,r=self.call('dispatch',self.task(tid,[p],objective='GUIDANCE_FIXTURE',guides=[
-                'skills/principle-progressive-disclosure/SKILL.md',
+                'skills/research-engineering-mode/principles/progressive-disclosure.md',
                 'skills/research-engineering-mode/playbooks/environment-setup.md#verify-the-runtime',
             ]))
             self.assertEqual(rc,0,r); self.assertEqual(r['status'],'CANDIDATE')
@@ -426,6 +438,10 @@ class BridgeTests(unittest.TestCase):
         self.assertNotIn(capability,out)
         self.assertEqual(self.call('--master-session',session,'verify-master',env=operator)[0],0)
         self.assertEqual(self.call('--master-session',session,'verify-master',env=dict(operator,COMPIO_EXECUTION_ROLE='worker'))[0],2)
+        rc,out=self.terminal('--master-session',session,'checkpoint','R1','--after','T1',
+                             '--decision','Continuation requested by Master',env=operator)
+        self.assertEqual(rc,2,out)
+        self.assertNotIn('R1',self.call('status','--summary')[1]['checkpoints'])
         rc,out=self.terminal('master','gemini','--takeover',env=dict(operator,TEST_MASTER_ACCEPT_TASK='none'))
         self.assertEqual(rc,0,out)
         self.assertFalse(path.exists())
@@ -493,6 +509,117 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.call('dispatch',self.task(inputs=['../escape']))[0],2)
         self.assertEqual(self.call('dispatch',self.task(guides=['../escape']))[0],2)
         self.assertEqual(self.call('dispatch',self.task(guides=['skills/research-engineering-mode/SKILL.md']))[0],2)
+        self.assertEqual(self.call('dispatch',self.task(guides=['skills/research-engineering-mode/principles/../SKILL.md']))[0],2)
+        self.assertEqual(self.call('dispatch',self.task(guides=['skills/research-engineering-mode/principles/nonexistent.md']))[0],2)
+        self.assertEqual(self.call('dispatch',self.task('G1',['claude'],guides=['skills/research-engineering-mode/principles/progressive-disclosure.md']))[0],0)
+        reviewer_prompt = compio.role_prompt('code-reviewer')
+        self.assertIn('Default role skill source:', reviewer_prompt)
+        self.assertIn('/skills/research-code-review/SKILL.md', reviewer_prompt)
+        worker_prompt = compio.role_prompt('code-worker')
+        self.assertNotIn('Default role skill source:', worker_prompt)
+        self.assertIn('../skills/research-engineering-mode/principles/stage-verification.md', worker_prompt)
+    def test_research_checkpoint_blocks_until_accepted_report_and_operator_decision(self):
+        self.qualify('claude')
+        operator = {key: value for key, value in self.env.items() if key != 'COMPIO_MASTER_TOKEN'}
+        later = self.task('R2', ['claude'], after_checkpoints=['R1'])
+        checkpoint = ('checkpoint', 'R1', '--after', 'R1-REPORT',
+                      '--decision', 'Operator approved the unchanged R2 plan after discussion.')
+        self.assertIn('waiting for research checkpoint: R1', self.call('dispatch', later)[1]['reason'])
+        self.assertNotIn('R2', self.call('status')[1]['tasks'])
+        self.assertEqual(self.terminal(*checkpoint, env=operator)[0], 2)
+
+        report = self.task('R1-REPORT', ['claude'], inputs=['excerpt.md'])
+        self.assertEqual(self.call('dispatch', report)[1]['status'], 'CANDIDATE')
+        self.assertEqual(self.terminal(*checkpoint, env=operator)[0], 2)
+        self.assertEqual(self.call('accept', 'R1-REPORT', '--evidence', 'Reviewed report')[0], 0)
+        self.assertEqual(self.call('dispatch', later)[0], 2)
+        self.assertEqual(self.call(*checkpoint, env=operator)[0], 2)
+        self.assertEqual(self.terminal(*checkpoint, env=self.env)[0], 2)
+        for role in ('master', 'worker'):
+            with self.subTest(role=role):
+                self.assertEqual(self.terminal(*checkpoint, env=dict(operator, COMPIO_EXECUTION_ROLE=role))[0], 2)
+        self.assertEqual(self.call('dispatch', later)[0], 2)
+
+        state_file = self.project / '.compio/state.json'
+        state = json.loads(state_file.read_text())
+        state['checkpoints'] = {'R1': {'report_task': 'R1-REPORT', 'decision': 'Legacy decision'}}
+        state_file.write_text(json.dumps(state))
+        self.assertEqual(self.call('dispatch', later)[0], 2)
+        rc, out = self.terminal(*checkpoint, env=operator)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(json.loads(out)['status'], 'CONTINUATION_RECORDED')
+        self.assertEqual(self.call('status', '--summary')[1]['checkpoints']['R1']['report_task'], 'R1-REPORT')
+        self.assertEqual(self.call('status', '--summary')[1]['checkpoints']['R1']['approved_by'], 'operator')
+        self.assertEqual(self.terminal(*checkpoint, env=operator)[0], 2)
+
+        source = self.project / 'excerpt.md'
+        source.write_text('changed report evidence')
+        self.assertIn('stale', self.call('dispatch', later)[1]['reason'])
+        source.write_text('original evidence')
+        self.assertEqual(self.call('dispatch', later)[1]['status'], 'CANDIDATE')
+        source.write_text('changed during review')
+        self.assertIn('stale', self.call('accept', 'R2', '--evidence', 'Reviewed R2')[1]['reason'])
+    def test_checkpoint_rechecks_transitive_evidence(self):
+        self.qualify('claude')
+        operator = {key: value for key, value in self.env.items() if key != 'COMPIO_MASTER_TOKEN'}
+        train_input = self.project / 'train.md'
+        train_input.write_text('frozen training input')
+        chain = (
+            self.task('R1-TRAIN', ['claude'], inputs=['train.md']),
+            self.task('R1-EVAL', ['claude'], dependencies=['R1-TRAIN']),
+            self.task('R1-REPORT', ['claude'], dependencies=['R1-EVAL']),
+        )
+        for task_path in chain:
+            outcome = self.call('dispatch', task_path)[1]
+            self.assertEqual(outcome['status'], 'CANDIDATE', outcome)
+            self.assertEqual(self.call('accept', outcome['task'], '--evidence', 'Reviewed evidence')[0], 0)
+
+        checkpoint = ('checkpoint', 'R1', '--after', 'R1-REPORT', '--decision', 'Proceed after discussion')
+        later = self.task('R2', ['claude'], after_checkpoints=['R1'])
+        train_input.write_text('stale training input')
+        rc, out = self.terminal(*checkpoint, env=operator)
+        self.assertEqual(rc, 2, out)
+        self.assertIn('stale', json.loads(out)['reason'])
+
+        train_input.write_text('frozen training input')
+        rc, out = self.terminal(*checkpoint, env=operator)
+        self.assertEqual(rc, 0, out)
+        train_input.write_text('stale training input')
+        self.assertIn('stale', self.call('dispatch', later)[1]['reason'])
+
+        train_input.write_text('frozen training input')
+        self.assertEqual(self.call('dispatch', later)[1]['status'], 'CANDIDATE')
+        train_input.write_text('stale training input')
+        self.assertIn('stale', self.call('accept', 'R2', '--evidence', 'Reviewed R2')[1]['reason'])
+    def test_dispatch_rechecks_accepted_ancestors_at_reservation(self):
+        self.qualify('claude')
+        train_input = self.project / 'train.md'
+        train_input.write_text('frozen training input')
+        for task in (self.task('TRAIN', ['claude'], inputs=['train.md']),
+                     self.task('EVAL', ['claude'], dependencies=['TRAIN'])):
+            result = self.call('dispatch', task)[1]
+            self.assertEqual(result['status'], 'CANDIDATE', result)
+            self.assertEqual(self.call('accept', result['task'], '--evidence', 'Reviewed')[0], 0)
+        later = self.task('LATER', ['claude'], dependencies=['EVAL'])
+        profiles = self.call('status')[1]['providers']['claude']
+        profile = next(iter(profiles.values()))
+
+        def probe(*args, **kwargs):
+            train_input.write_text('changed while provider availability was checked')
+            return {'available': True, 'version': profile['version'], 'binary': profile['binary']}
+
+        with patch.object(compio.bridge, 'probe', side_effect=probe), patch.object(
+            compio.bridge, 'run', return_value={'status': 'CANDIDATE', 'response': 'fixture'}
+        ) as run:
+            result = compio.dispatch(compio.Store(self.project), self.token, later)
+            run.assert_not_called()
+        self.assertEqual(result['status'], 'BLOCKED', result)
+        self.assertIn('stale', result['reason'])
+        task_state = self.call('status')[1]['tasks']['LATER']
+        self.assertEqual(task_state['status'], 'BLOCKED')
+        self.assertEqual(task_state['attempts'], [])
+        train_input.write_text('frozen training input')
+        self.assertEqual(self.call('dispatch', later, '--retry')[1]['status'], 'CANDIDATE')
     def test_qualification_evidence_changed(self):
         self.qualify('claude')
         self.evidence.write_text('changed')
@@ -517,6 +644,57 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual((workspace/'excerpt.md').read_text(),'unexpected')
         (workspace/'excerpt.md').write_text('changed after run')
         self.assertEqual(self.call('accept','T1','--evidence','old check')[0],2)
+    def test_reject_symlink_at_candidate_completion(self):
+        self.assertEqual(self.call('qualify','claude','--access','candidate-write','--evidence',str(self.evidence),'--confirm')[0],0)
+        (self.project / 'target.txt').write_text('fixture')
+        (self.project / 'target-dir').mkdir()
+        (self.project / 'target-dir' / 'result.txt').write_text('fixture')
+        scenarios = (
+            ('direct', 'SYMLINK_OUTPUT_FIXTURE', 'linked-output.txt'),
+            ('dangling', 'SYMLINK_OUTPUT_FIXTURE DANGLING_OUTPUT_FIXTURE', 'linked-output.txt'),
+            ('parent', 'SYMLINK_PARENT_FIXTURE', 'linked-dir/result.txt'),
+        )
+        for tid, objective, output in scenarios:
+            with self.subTest(tid=tid):
+                path = self.task(tid, ['claude'], role='code-worker', access='candidate-write',
+                                 write_paths=[output], objective=objective)
+                rc, result = self.call('dispatch', path)
+                self.assertEqual(rc, 2, result)
+                self.assertEqual(result['reason'], 'SYMLINK_OUTPUT_FORBIDDEN')
+                self.assertEqual(self.call('accept', tid, '--evidence', 'Reviewed candidate')[0], 2)
+                if tid != 'parent':
+                    (self.project / output).unlink()
+    def test_reject_symlink_at_acceptance(self):
+        self.assertEqual(self.call('qualify','claude','--access','candidate-write','--evidence',str(self.evidence),'--confirm')[0],0)
+        output = self.project / 'result.txt'
+        peer = self.project / 'peer.txt'
+        peer.write_text('6')
+        task = self.task(providers=['claude'], role='code-worker', access='candidate-write',
+                         write_paths=['result.txt'], objective='LOCAL_COMPUTE_FIXTURE')
+        self.assertEqual(self.call('dispatch', task)[1]['status'], 'CANDIDATE')
+        self.assertEqual(output.read_text(), peer.read_text())
+        output.unlink()
+        output.symlink_to(peer.name)
+        rc, result = self.call('accept', 'T1', '--evidence', 'Reviewed output')
+        self.assertEqual(rc, 2, result)
+        self.assertIn('symlink output', result['reason'])
+        self.assertEqual(self.call('status')[1]['tasks']['T1']['acceptance'], 'UNREVIEWED')
+    def test_reject_symlinked_workspace_ancestor_at_acceptance(self):
+        self.assertEqual(self.call('qualify','claude','--access','candidate-write','--evidence',str(self.evidence),'--confirm')[0],0)
+        parent = self.root / 'assigned'
+        workspace = parent / 'workspace'
+        workspace.mkdir(parents=True)
+        task = self.task(providers=['claude'], inputs=[], role='code-worker', access='candidate-write',
+                         workspace=str(workspace), write_paths=['result.txt'],
+                         objective='LOCAL_COMPUTE_FIXTURE')
+        self.assertEqual(self.call('dispatch', task)[1]['status'], 'CANDIDATE')
+        self.assertEqual((workspace / 'result.txt').read_text(), '6')
+        relocated = parent.rename(self.root / 'relocated')
+        parent.symlink_to(relocated, target_is_directory=True)
+        rc, result = self.call('accept', 'T1', '--evidence', 'Reviewed output')
+        self.assertEqual(rc, 2, result)
+        self.assertIn('symlink output', result['reason'])
+        self.assertEqual(self.call('status')[1]['tasks']['T1']['acceptance'], 'UNREVIEWED')
     def test_execution_in_shared_project_with_long_budget(self):
         for provider in bridge.PROVIDERS:
             self.assertEqual(self.call('qualify',provider,'--access','candidate-write','--evidence',str(self.evidence),'--confirm')[0],0)
@@ -623,7 +801,7 @@ class BridgeTests(unittest.TestCase):
         result=bridge.parse_result('gemini',0,'\n'.join(map(json.dumps,[init,step,terminal])),'')
         self.assertEqual(result['reason'],'UNAUTHORIZED_DELEGATION_EVENT')
     def test_native_guard_denies_delegation_without_disabling_normal_execution(self):
-        for name in ('invoke_subagent','start_subagent','define_subagent','manage_subagents','browser_subagent','run_workflow','send_message','schedule'):
+        for name in ('invoke_subagent','start_subagent','define_subagent','manage_subagents','browser_subagent','run_workflow','send_message','schedule','swarm'):
             self.assertEqual(guard_decision({'toolCall':{'name':name}})['decision'],'deny')
         for name in ('read_file','write_file','edit_file','run_command','grep_search'):
             self.assertEqual(guard_decision({'toolCall':{'name':name}})['decision'],'allow')
@@ -702,5 +880,234 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(bridge.parse_result('codex',0,'','')['status'],'FAILED')
         claude=json.dumps({'type':'result','subtype':'success','is_error':False,'result':'candidate','subagent_stats':{'spawned':1}})
         self.assertEqual(bridge.parse_result('claude',0,claude,'')['reason'],'UNAUTHORIZED_DELEGATION_EVENT')
+
+    def test_model_profile_resolution_across_providers(self):
+        expected = {
+            'claude': {
+                'complex_implementation': ('claude-sonnet-5-5', 'high'),
+                'simple_implementation': ('claude-haiku-5-5', 'medium'),
+                'routine_review': ('claude-haiku-5-5', 'high'),
+                'complex_review': ('claude-sonnet-5-5', 'medium'),
+                'review': ('claude-sonnet-5-5', 'medium'),
+            },
+            'codex': {
+                'complex_implementation': ('gpt-6.2-sol', 'high'),
+                'simple_implementation': ('gpt-6-luna', 'low'),
+                'routine_review': ('gpt-6-luna', 'high'),
+                'complex_review': ('gpt-6.2-sol', 'medium'),
+                'review': ('gpt-6.2-sol', 'medium'),
+            },
+            'gemini': {
+                'complex_implementation': ('gemini-4-neon', 'medium'),
+                'simple_implementation': ('gemini-4-hydrogen', 'medium'),
+                'routine_review': ('gemini-4-hydrogen', 'high'),
+                'complex_review': ('gemini-4-neon', 'medium'),
+                'review': ('gemini-4-neon', 'medium'),
+            },
+        }
+        for provider, profiles in expected.items():
+            for profile, (model, effort) in profiles.items():
+                with self.subTest(provider=provider, profile=profile):
+                    self.assertEqual(bridge.role_selection(provider, profile), (model, effort))
+                    self.assertEqual(bridge.model_selection(provider, {'model_profile': profile}), (model, effort))
+                    loaded, _, _ = compio.task_load(self.project, self.task(
+                        tid=f'{provider}-{profile}', providers=[provider], model_profile=profile
+                    ))
+                    self.assertEqual(loaded['models'][provider], model)
+                    self.assertEqual(loaded['efforts'][provider], effort)
+
+        legacy_loaded, _, _ = compio.task_load(self.project, self.task(tid='legacy', providers=['claude']))
+        self.assertNotIn('model_profile', legacy_loaded)
+        self.assertEqual(legacy_loaded['models']['claude'], 'claude-sonnet-5-5')
+        self.assertEqual(legacy_loaded['efforts']['claude'], 'medium')
+
+    def test_model_profile_override_precedence(self):
+        # Overriding model to a different model without effort uses the overridden model's default_effort, not role_effort.
+        # For claude/simple_implementation: role_defaults is (claude-haiku-5-5, medium); claude-opus-5-5 default_effort is high.
+        self.assertEqual(
+            bridge.model_selection('claude', {'model_profile': 'simple_implementation', 'models': {'claude': 'claude-opus-5-5'}}),
+            ('claude-opus-5-5', 'high'),
+        )
+        # For codex/complex_implementation: role_defaults is (gpt-6.2-sol, high); gpt-6.1-terra default_effort is medium.
+        self.assertEqual(
+            bridge.model_selection('codex', {'model_profile': 'complex_implementation', 'models': {'codex': 'gpt-6.1-terra'}}),
+            ('gpt-6.1-terra', 'medium'),
+        )
+        # Explicitly naming the same model as role_defaults keeps role_effort (not the model's default_effort).
+        # claude-haiku-5-5 default_effort is low, but simple_implementation role_effort is medium.
+        self.assertEqual(
+            bridge.model_selection('claude', {'model_profile': 'simple_implementation', 'models': {'claude': 'claude-haiku-5-5'}}),
+            ('claude-haiku-5-5', 'medium'),
+        )
+        # Explicit effort override keeps role_model and applies the explicit effort.
+        self.assertEqual(
+            bridge.model_selection('claude', {'model_profile': 'simple_implementation', 'efforts': {'claude': 'high'}}),
+            ('claude-haiku-5-5', 'high'),
+        )
+        # Explicit model + effort both override role_defaults.
+        self.assertEqual(
+            bridge.model_selection('claude', {'model_profile': 'simple_implementation', 'models': {'claude': 'claude-opus-5-5'}, 'efforts': {'claude': 'xhigh'}}),
+            ('claude-opus-5-5', 'xhigh'),
+        )
+
+    def test_invalid_model_profile_rejected(self):
+        for bad in ('master', 'unknown', '', 123):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    bridge.model_selection('claude', {'model_profile': bad})
+                path = self.task(tid='bad-profile', providers=['claude'], model_profile=bad)
+                with self.assertRaises(compio.Blocked):
+                    compio.task_load(self.project, path)
+                rc, result = self.call('dispatch', path)
+                self.assertEqual(rc, 2, result)
+                self.assertIn('model_profile', result['reason'])
+        self.assertEqual(self.call('status')[1]['tasks'], {})
+
+    def test_launch_master_prompt_includes_role_defaults_without_forcing_model_flag(self):
+        store = compio.Store(self.project)
+        clean_env = {k: v for k, v in os.environ.items() if not k.startswith(('COMPIO_', 'PSTACK_'))}
+        for provider in ('claude', 'codex', 'gemini'):
+            with self.subTest(provider=provider):
+                captured = {}
+                def fake_execve(binary, argv, env):
+                    captured['binary'] = binary
+                    captured['argv'] = argv
+                    captured['env'] = env
+                with patch.dict(os.environ, clean_env, clear=True), \
+                     patch.object(compio.sys.stdin, 'isatty', return_value=True), \
+                     patch.object(compio.sys.stdout, 'isatty', return_value=True), \
+                     patch.object(compio.bridge, 'probe', return_value={'available': True, 'reason': 'SIGNED_IN', 'binary': str(self.bin / bridge.PROVIDERS[provider]), 'version': '99.test'}), \
+                     patch.object(compio.os, 'chdir'), \
+                     patch.object(compio.os, 'execve', side_effect=fake_execve):
+                    compio.launch_master(store, provider, takeover=True)
+                argv = captured['argv']
+                self.assertNotIn('--model', argv)
+                prompt = argv[-1]
+                expected_summary = ', '.join(
+                    f'{profile}={model} ({effort})'
+                    for profile in bridge.ROLE_PROFILES
+                    for model, effort in [bridge.role_selection(provider, profile)]
+                )
+                self.assertIn(f'Preferred {provider} role model/effort defaults: {expected_summary}.', prompt)
+
+    def test_gemini_swarm_classified_as_unauthorized_delegation(self):
+        init = {'event': 'init', 'init': {'tools': ['read_file', 'swarm'], 'model': 'gemini-4-hydrogen-medium'}}
+        step = {'event': 'step_update', 'step_update': {'step_index': 1, 'tool_name': 'swarm', 'step_type': 'tool', 'state': 'ACTIVE'}}
+        terminal = {'event': 'result', 'result': {'status': 'SUCCESS', 'response': 'observed', 'usage': {'total_tokens': 7}}}
+        result = bridge.parse_result('gemini', 0, '\n'.join(map(json.dumps, [init, step, terminal])), '')
+        self.assertEqual(result['status'], 'FAILED')
+        self.assertEqual(result['reason'], 'UNAUTHORIZED_DELEGATION_EVENT')
+        self.assertEqual(result['delegation_events'], ['swarm'])
+
+    def test_launch_master_plugin_and_gemini_add_dirs(self):
+        store = compio.Store(self.project)
+        clean_env = {k: v for k, v in os.environ.items() if not k.startswith(('COMPIO_', 'PSTACK_'))}
+
+        def capture_launch(provider):
+            captured = {}
+            def fake_execve(binary, argv, env):
+                captured['argv'] = argv
+            with patch.dict(os.environ, clean_env, clear=True), \
+                 patch.object(compio.sys.stdin, 'isatty', return_value=True), \
+                 patch.object(compio.sys.stdout, 'isatty', return_value=True), \
+                 patch.object(compio.bridge, 'probe', return_value={'available': True, 'reason': 'SIGNED_IN', 'binary': str(self.bin / bridge.PROVIDERS[provider]), 'version': '99.test'}), \
+                 patch.object(compio.os, 'chdir'), \
+                 patch.object(compio.os, 'execve', side_effect=fake_execve):
+                compio.launch_master(store, provider, takeover=True)
+            return captured['argv']
+
+        claude_argv = capture_launch('claude')
+        self.assertIn('--plugin-dir', claude_argv)
+        self.assertEqual(claude_argv[claude_argv.index('--plugin-dir') + 1], str(ROOT))
+
+        gemini_argv = capture_launch('gemini')
+        prompt_idx = gemini_argv.index('--prompt-interactive')
+        before_prompt = gemini_argv[:prompt_idx]
+        add_dirs = [before_prompt[i + 1] for i, tok in enumerate(before_prompt) if tok == '--add-dir']
+        self.assertEqual(add_dirs, [str(ROOT / 'skills'), str(ROOT / 'agents')])
+
+    def test_claude_master_guard_coordination_files_and_bash_whitespace(self):
+        project = self.project.resolve()
+        prefix = [sys.executable, str(ROOT / 'scripts/compio.py'), '--project', str(project), '--master-session', 'a' * 32]
+        base_cmd = ' '.join(prefix) + ' status --summary'
+        for rel in ('CLAUDE.md', 'AGENTS.md', 'research/sources/SOURCES.tsv'):
+            with self.subTest(file=rel):
+                event = {'tool_name': 'Write', 'tool_input': {'file_path': rel}, 'cwd': str(project)}
+                self.assertIsNone(claude_master_guard.denial(event, prefix))
+        for allowed in (base_cmd, f'  {base_cmd}\t', f'{base_cmd}\n', f'\t{base_cmd}  \n ',
+                        ' '.join(prefix) + ' review-loop --worker-task tasks/dispatch/W1.json --reviewer-task tasks/dispatch/R1.json'):
+            with self.subTest(allowed=allowed):
+                event = {'tool_name': 'Bash', 'tool_input': {'command': allowed}, 'cwd': str(project)}
+                self.assertIsNone(claude_master_guard.denial(event, prefix))
+        for denied in (f'{base_cmd}\ngit status', f'{base_cmd}\n\n', f'{base_cmd}\r\n',
+                       ' '.join(prefix) + " accept T1 --evidence 'line1\nline2'",
+                       ' '.join(prefix) + ' review-loop --worker-task W1.json --reviewer-task R1.json --check-cmd pytest',
+                       ' '.join(prefix) + ' review-loop --worker-task W1.json --reviewer-task R1.json --check-cmd=pytest',
+                       ' '.join(prefix) + ' review-loop --worker-task W1.json --reviewer-task R1.json --check pytest',
+                       ' '.join(prefix) + ' review-loop --worker-task W1.json --reviewer-task R1.json --c pytest',
+                       ' '.join(prefix) + ' review-loop --worker-task W1.json --reviewer-task R1.json --c=pytest'):
+            with self.subTest(denied=denied):
+                event = {'tool_name': 'Bash', 'tool_input': {'command': denied}, 'cwd': str(project)}
+                self.assertIsNotNone(claude_master_guard.denial(event, prefix))
+
+    def test_claude_worker_denies_grep_and_glob_on_state_root(self):
+        state_root = str(self.project / '.compio')
+        argv = bridge.command('claude', 'claude', {'access': 'read-only', '_state_root': state_root}, self.project)
+        settings = json.loads(argv[argv.index('--settings') + 1])
+        deny = settings['permissions']['deny']
+        for tool in ('Read', 'Edit', 'Write', 'Grep', 'Glob'):
+            self.assertIn(f'{tool}(/{state_root}/**)', deny)
+
+    def test_pre_attempt_blocked_task_can_be_revised_and_redispatched_without_retry(self):
+        # First dispatch blocks before any attempt (UNQUALIFIED_OR_CHANGED)
+        t1 = self.task('REV', ['claude'], objective='Original objective')
+        rc, res = self.call('dispatch', t1)
+        self.assertEqual(rc, 2, res)
+        self.assertEqual(res['status'], 'BLOCKED')
+        self.assertEqual(self.call('status')[1]['tasks']['REV']['attempts'], [])
+
+        # Qualify claude, revise objective under the same task ID, and re-dispatch without --retry
+        self.qualify('claude')
+        revised = self.task('REV', ['claude'], objective='Revised objective')
+        rc, res = self.call('dispatch', revised)
+        self.assertEqual(rc, 0, res)
+        self.assertEqual(res['status'], 'CANDIDATE')
+        task_state = self.call('status')[1]['tasks']['REV']
+        self.assertEqual(len(task_state['attempts']), 1)
+        self.assertNotIn('blocked', task_state)
+
+        # Once an attempt exists, re-dispatch without --retry or with changed spec_sha256 is still rejected
+        self.assertEqual(self.call('dispatch', revised)[0], 2)
+        changed_again = self.task('REV', ['claude'], objective='Second revision')
+        self.assertEqual(self.call('dispatch', changed_again, '--retry', '--resume-evidence', 'checked')[0], 2)
+
+    def test_gemini_print_timeout_omitted_when_none_and_status_has_checkpoints(self):
+        argv_none = bridge.command('gemini', 'agy', {'access': 'read-only', 'timeout_s': None}, self.project)
+        self.assertNotIn('--print-timeout', argv_none)
+        argv_pos = bridge.command('gemini', 'agy', {'access': 'read-only', 'timeout_s': 120}, self.project)
+        self.assertIn('--print-timeout', argv_pos)
+        self.assertEqual(argv_pos[argv_pos.index('--print-timeout') + 1], '120s')
+
+        fresh = self.root / 'fresh-project'
+        fresh.mkdir()
+        p = subprocess.run(
+            [sys.executable, str(ROOT / 'scripts/compio.py'), '--project', str(fresh), 'status'],
+            env=self.env, text=True, capture_output=True, timeout=15,
+        )
+        self.assertEqual(p.returncode, 0, p.stderr)
+        status = json.loads(p.stdout)
+        self.assertEqual(status['checkpoints'], {})
+
+    def test_validate_model_policy_requires_tiered_review_profiles(self):
+        import validate
+        policy_copy = json.loads((ROOT / 'assets/model-policy.json').read_text(encoding='utf-8'))
+        del policy_copy['providers']['claude']['role_defaults']['routine_review']
+        del policy_copy['providers']['codex']['role_defaults']['complex_review']
+        errors = []
+        with patch.object(validate, 'ERRORS', errors), \
+             patch.object(validate, 'load_json', return_value=policy_copy):
+            validate.validate_model_policy()
+        self.assertTrue(any('routine_review' in err for err in errors), errors)
+        self.assertTrue(any('complex_review' in err for err in errors), errors)
 
 if __name__=='__main__': unittest.main()

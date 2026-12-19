@@ -16,6 +16,8 @@ from gemini_worker_guard import DELEGATION as GEMINI_DELEGATION_TOOLS
 
 PROVIDERS = {"claude": "claude", "codex": "codex", "gemini": "agy"}
 MODEL_POLICY = json.loads((Path(__file__).resolve().parents[1] / "assets/model-policy.json").read_text())
+ROLE_PROFILES = ("master", "complex_implementation", "simple_implementation", "routine_review", "complex_review", "review")
+TASK_MODEL_PROFILES = ("complex_implementation", "simple_implementation", "routine_review", "complex_review", "review")
 EXTERNAL_CAPABILITIES = ("web", "mcp", "network")
 GEMINI_WORKER = "compio-isolated-worker"
 GEMINI_READ_TOOLS = ("read_file", "find_by_name", "grep_search", "list_dir")
@@ -26,14 +28,44 @@ GEMINI_MCP_TOOLS = ("call_mcp_tool", "list_resources", "read_resource")
 DELEGATION_TOOLS = ("Agent", "Task", "TeamCreate", "SendMessage")
 
 
-def model_selection(provider, task):
-    """Pin an operator-approved candidate, never a mutable CLI default or router alias."""
+def role_selection(provider, profile):
+    """Resolve a provider's catalog-backed default (model, effort) for a role profile."""
+    if provider not in MODEL_POLICY["providers"]:
+        raise ValueError(f"unknown provider: {provider}")
+    if not isinstance(profile, str) or profile not in ROLE_PROFILES:
+        raise ValueError(f"invalid role profile: {profile}")
     policy = MODEL_POLICY["providers"][provider]
-    model = task.get("models", {}).get(provider, policy["default_model"])
+    spec = policy.get("role_defaults", {}).get(profile)
+    if not isinstance(spec, dict):
+        raise ValueError(f"missing role_defaults.{profile} for {provider}")
+    model = spec.get("model")
     if not isinstance(model, str) or model not in policy["models"]:
         raise ValueError(f"model not in subscription policy for {provider}: {model}")
     entry = policy["models"][model]
-    effort = task.get("efforts", {}).get(provider, entry["default_effort"])
+    effort = spec.get("effort")
+    if not isinstance(effort, str) or effort not in entry["efforts"]:
+        raise ValueError(f"effort {effort} not in policy for {provider}/{model}")
+    return model, effort
+
+
+def model_selection(provider, task):
+    """Pin an operator-approved candidate, never a mutable CLI default or router alias."""
+    policy = MODEL_POLICY["providers"][provider]
+    profile = task.get("model_profile")
+    if profile is not None:
+        if not isinstance(profile, str) or profile not in TASK_MODEL_PROFILES:
+            raise ValueError(f"invalid model_profile: {profile}")
+        base_model, base_effort = role_selection(provider, profile)
+    else:
+        base_model, base_effort = policy["default_model"], None
+    models = task.get("models", {})
+    model = models[provider] if provider in models else base_model
+    if not isinstance(model, str) or model not in policy["models"]:
+        raise ValueError(f"model not in subscription policy for {provider}: {model}")
+    entry = policy["models"][model]
+    default_effort = base_effort if base_effort is not None and model == base_model else entry["default_effort"]
+    efforts = task.get("efforts", {})
+    effort = efforts[provider] if provider in efforts else default_effort
     if not isinstance(effort, str) or effort not in entry["efforts"]:
         raise ValueError(f"effort {effort} not in policy for {provider}/{model}")
     return model, effort
@@ -181,7 +213,7 @@ def command(provider: str, binary: str, task: dict, workspace: Path) -> list[str
         deny_write = [] if writable else [str(workspace)]
         if state_root:
             deny_write.append(state_root)
-            deny_rules += [f"{t}(/{state_root}/**)" for t in ("Read", "Edit", "Write")]
+            deny_rules += [f"{t}(/{state_root}/**)" for t in ("Read", "Edit", "Write", "Grep", "Glob")]
         settings = {"permissions": {"deny": deny_rules}}
         if shell_allowed(task):
             settings = {"sandbox": {"enabled": True, "failIfUnavailable": True,
@@ -257,7 +289,9 @@ def command(provider: str, binary: str, task: dict, workspace: Path) -> list[str
         # Native subagent restrictions are NOT assumed: the exact profile must be
         # independently qualified, including a denied native-spawn attempt.
         args = [binary, "--agent", GEMINI_WORKER, "--add-dir", str(workspace), *guidance_dirs, "--settings", json.dumps(settings), "--sandbox",
-                "--input-format", "stream-json", "--output-format", "stream-json", "--print-timeout", f'{task.get("timeout_s") or 0}s']
+                "--input-format", "stream-json", "--output-format", "stream-json"]
+        if task.get("timeout_s") is not None:
+            args += ["--print-timeout", f'{task["timeout_s"]}s']
         # Antigravity publishes effort-specific model slugs. Pin the exact
         # leaf variant rather than selecting its native Orchestrator.
         args += ["--model", f"{model}-{effort}"]

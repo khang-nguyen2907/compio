@@ -10,7 +10,7 @@ Teach for understanding, not coverage.
 1. Infer the operator's current context from the conversation. Do not quiz for information already available.
 2. Choose the few ideas needed to answer the current question.
 3. Use `research-how` for mechanism and `research-why` for rationale. Run only the skill the question needs; use both for a subsystem-level explanation.
-4. Read [progressive disclosure](../principle-progressive-disclosure/SKILL.md).
+4. Read [progressive disclosure](../research-engineering-mode/principles/progressive-disclosure.md).
 5. Preserve evidence states, contradictions, and confidence from the source investigation.
 6. Apply `research-unslop` to the final explanation.
 

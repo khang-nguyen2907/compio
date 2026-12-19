@@ -42,7 +42,7 @@ compio master claude
 # Alternatively: compio master codex or compio master gemini
 ```
 
-Compio opens the provider's native interactive CLI, grants Master authority, verifies it, and reconstructs the relevant project context. No manual token transfer, task JSON authoring, or separate worker sessions are required from the operator. Claude receives the canonical Master instructions in its system prompt and uses a session-local tool hook for its coordination role. Other launchers reference the canonical skill file. See the installation guide for native plugin and skill discovery.
+Compio opens the provider's native interactive CLI, grants Master authority, verifies it, and reconstructs the relevant project context. No manual token transfer, task JSON authoring, or separate worker sessions are required from the operator. `compio master claude` loads the local Compio plugin directory (`--plugin-dir`) and session-local coordination guard automatically, `compio master gemini` adds the package's `skills/` and `agents/` via `--add-dir` for skill and role discovery, and other launchers reference the canonical skill file. See the installation guide for native plugin and skill discovery.
 
 ### 3. Initialize a new project once
 
@@ -79,6 +79,8 @@ Start by describing your objective; you do not need to remember all the skill na
 
 The Master plans execution requests and delegates project preflight, implementation, and runs. Workers use native tools and report evidence without delegating recursively. The Master answers focused questions directly and accepts work based on evidence. Scientific integrity and the task's acceptance criteria take precedence over resource savings. See the [user guide](docs/USER_GUIDE.md) for the full workflow and skill catalog.
 
+For spec-driven work, use [spec](skills/spec/SKILL.md), [plan](skills/plan/SKILL.md), and [build](skills/build/SKILL.md) in the Master session. Approve the spec and plan in order. Build runs an approved software plan automatically. Research runs the current round through build, train, eval, and reviewed reporting, then stops for the next decision.
+
 ### 6. Switch Master or inspect progress
 
 From a normal terminal in the same research project:
@@ -94,6 +96,8 @@ compio status --summary
 Use `--takeover` to resume or switch when an active Master is already recorded, including after its previous native session has closed. The runtime rotates authority and preserves tasks, results and project state; the new Master does not have to repeat completed tasks or receive a manually copied token. Use `status --summary` for outstanding work and `status` for full task and attempt history. The operator chooses the destination Master; the launcher does not autonomously replace an unavailable provider.
 
 ## Project and development notes
+
+Install Compio as a standalone plugin in [Claude Code, Codex, or Antigravity](docs/INSTALLATION.md). This checkout's `AGENTS.md` applies the same workflow to Compio development.
 
 The immutable baseline remains outside generated research artifacts. Project evidence, plans, decisions, and experiment contracts live under `research/`.
 

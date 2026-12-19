@@ -88,6 +88,28 @@
       ]
     },
     {
+      "id": "spec-plan-build-software",
+      "kind": "direct",
+      "flow": "reviewed-build",
+      "prompt": "Use spec, plan, and build for the CSV export feature in this ordinary app repo. I will approve the spec and plan. Once approved, run the whole plan without asking about each task.",
+      "assertions": [
+        "first presents a reviewable specification and waits for approval before planning",
+        "links the approved specification from a plan with stable task IDs, dependencies, and verifiable gates",
+        "after plan approval dispatches ready independent tasks, processes independent reviews, and finishes the approved graph without routine per-task confirmation"
+      ]
+    },
+    {
+      "id": "spec-plan-build-research-checkpoint",
+      "kind": "edge",
+      "flow": "literature-experiment",
+      "prompt": "Build this approved two-round research plan. Round one implements two independent modules, then runs its frozen train and eval protocol and prepares a reviewed report. Round two depends on our discussion of those results.",
+      "assertions": [
+        "dispatches the current round through worker implementation, train, eval and independent verification",
+        "reports execution validity and results with uncertainties and alternatives, then stops before round two even if all execution gates pass",
+        "after the operator approves continuation records the checkpoint and applies any approved plan changes before dispatching later work"
+      ]
+    },
+    {
       "id": "master-dispatches-from-accepted-spec",
       "kind": "direct",
       "flow": "reviewed-build",

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 
-DELEGATION = {"invoke_subagent", "start_subagent", "define_subagent", "manage_subagents", "browser_subagent", "run_workflow", "send_message", "schedule"}
+DELEGATION = {"invoke_subagent", "start_subagent", "define_subagent", "manage_subagents", "browser_subagent", "run_workflow", "send_message", "schedule", "swarm"}
 
 
 def decision(payload, probe=False):

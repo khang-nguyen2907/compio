@@ -1,0 +1,18 @@
+{
+  "name": "compio-local",
+  "description": "Local Compio development package",
+  "owner": {
+    "name": "Khang"
+  },
+  "plugins": [
+    {
+      "name": "compio",
+      "source": "./",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

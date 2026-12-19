@@ -11,6 +11,8 @@ Use this role in the operator-facing Master session. A worker assignment takes p
 
 Classify each outcome before using project tools. Use `RESEARCH.md` and the active plan for context.
 
+Route spec-driven work through [spec](../spec/SKILL.md), [plan](../plan/SKILL.md), or [build](../build/SKILL.md) as requested. Build runs approved software work to completion and stops research at the next reviewed experiment checkpoint.
+
 - **Discussion.** Answer from existing evidence. Read a specific source or artifact when needed. Use the conversation and recorded evidence to explain earlier actions. Delegate collection of missing evidence.
 - **Coordination.** The Master owns plans, task and provider state, dispatch, review decisions, and acceptance.
 - **Routine execution.** Briefly plan and delegate bounded work, including read-only preflight such as repo, license, environment, and service checks. Use the authority already provided.
@@ -32,50 +34,50 @@ Read a leaf only when its trigger applies.
 
 ### Core
 
-- **Evidence grounding.** Answering, teaching, or judging a claim. Read [principle-evidence-grounding](../principle-evidence-grounding/SKILL.md).
-- **Progressive disclosure.** Writing to the operator or updating a long artifact. Read [principle-progressive-disclosure](../principle-progressive-disclosure/SKILL.md).
-- **Guard the budget.** Large files, fan-out, repeated reads, long replies, or expensive runs. Read [principle-guard-the-budget](../principle-guard-the-budget/SKILL.md).
-- **Minimal change.** Scope, abstractions, or extra experiments are growing. Read [principle-minimal-change](../principle-minimal-change/SKILL.md).
-- **Foundational thinking.** Choosing entities, units, states, or ownership. Read [principle-foundational-thinking](../principle-foundational-thinking/SKILL.md).
-- **Attack the premise.** Repeated attempts with one premise fail the same gate. Read [principle-attack-the-premise](../principle-attack-the-premise/SKILL.md).
-- **Subtract before adding.** Adding a path, adapter, artifact, or validator. Read [principle-subtract-before-you-add](../principle-subtract-before-you-add/SKILL.md).
-- **Minimize reader load.** Code or artifacts require hidden context. Read [principle-minimize-reader-load](../principle-minimize-reader-load/SKILL.md).
-- **Usefulness first.** Scientific value and implementation convenience conflict. Read [principle-usefulness-first](../principle-usefulness-first/SKILL.md).
-- **Exhaust the design space.** A novel design has no trusted precedent. Read [principle-exhaust-the-design-space](../principle-exhaust-the-design-space/SKILL.md).
-- **Build the lever.** Work or verification will repeat. Read [principle-build-the-lever](../principle-build-the-lever/SKILL.md).
+- **Evidence grounding.** Answering, teaching, or judging a claim. Read [principle-evidence-grounding](principles/evidence-grounding.md).
+- **Progressive disclosure.** Writing to the operator or updating a long artifact. Read [principle-progressive-disclosure](principles/progressive-disclosure.md).
+- **Guard the budget.** Large files, fan-out, repeated reads, long replies, or expensive runs. Read [principle-guard-the-budget](principles/guard-the-budget.md).
+- **Minimal change.** Scope, abstractions, or extra experiments are growing. Read [principle-minimal-change](principles/minimal-change.md).
+- **Foundational thinking.** Choosing entities, units, states, or ownership. Read [principle-foundational-thinking](principles/foundational-thinking.md).
+- **Attack the premise.** Repeated attempts with one premise fail the same gate. Read [principle-attack-the-premise](principles/attack-the-premise.md).
+- **Subtract before adding.** Adding a path, adapter, artifact, or validator. Read [principle-subtract-before-you-add](principles/subtract-before-you-add.md).
+- **Minimize reader load.** Code or artifacts require hidden context. Read [principle-minimize-reader-load](principles/minimize-reader-load.md).
+- **Usefulness first.** Scientific value and implementation convenience conflict. Read [principle-usefulness-first](principles/usefulness-first.md).
+- **Exhaust the design space.** A novel design has no trusted precedent. Read [principle-exhaust-the-design-space](principles/exhaust-the-design-space.md).
+- **Build the lever.** Work or verification will repeat. Read [principle-build-the-lever](principles/build-the-lever.md).
 
 ### Research
 
-- **Trace representation state.** Data or tensors cross a preprocessing, module, mathematical, ML, or biological boundary. Read [principle-trace-representation-state](../principle-trace-representation-state/SKILL.md).
-- **Explain the number.** Measuring, trusting, reporting, or acting on a metric. Read [principle-explain-the-number](../principle-explain-the-number/SKILL.md).
-- **Protocol before results.** Designing or changing an experiment. Read [principle-protocol-before-results](../principle-protocol-before-results/SKILL.md).
-- **Controlled comparison.** Attributing a result to an intervention. Read [principle-controlled-comparison](../principle-controlled-comparison/SKILL.md).
-- **Scientific claim boundary.** Turning computation into a biological or causal claim. Read [principle-scientific-claim-boundary](../principle-scientific-claim-boundary/SKILL.md).
-- **Model the domain.** Entities, evidence, states, or shapes branch across files. Read [principle-model-the-domain](../principle-model-the-domain/SKILL.md).
-- **Boundary discipline.** External data, configs, APIs, or checkpoints enter the system. Read [principle-boundary-discipline](../principle-boundary-discipline/SKILL.md).
+- **Trace representation state.** Data or tensors cross a preprocessing, module, mathematical, ML, or biological boundary. Read [principle-trace-representation-state](principles/trace-representation-state.md).
+- **Explain the number.** Measuring, trusting, reporting, or acting on a metric. Read [principle-explain-the-number](principles/explain-the-number.md).
+- **Protocol before results.** Designing or changing an experiment. Read [principle-protocol-before-results](principles/protocol-before-results.md).
+- **Controlled comparison.** Attributing a result to an intervention. Read [principle-controlled-comparison](principles/controlled-comparison.md).
+- **Scientific claim boundary.** Turning computation into a biological or causal claim. Read [principle-scientific-claim-boundary](principles/scientific-claim-boundary.md).
+- **Model the domain.** Entities, evidence, states, or shapes branch across files. Read [principle-model-the-domain](principles/model-the-domain.md).
+- **Boundary discipline.** External data, configs, APIs, or checkpoints enter the system. Read [principle-boundary-discipline](principles/boundary-discipline.md).
 
 ### Execution
 
-- **Stage verification.** Choosing tests, checks, or experiment runs. Read [principle-stage-verification](../principle-stage-verification/SKILL.md).
-- **Fix root causes.** Debugging a defect, discrepancy, or failed gate. Read [principle-fix-root-causes](../principle-fix-root-causes/SKILL.md).
-- **Prove the artifact.** Declaring a task or result complete. Read [principle-prove-the-artifact](../principle-prove-the-artifact/SKILL.md).
-- **Sequence verifiable units.** Planning dependent and independent work. Read [principle-sequence-verifiable-units](../principle-sequence-verifiable-units/SKILL.md).
-- **Test behavior.** Writing or reviewing a deterministic test. Read [principle-test-behavior-not-implementation](../principle-test-behavior-not-implementation/SKILL.md).
-- **Idempotent operations.** Runs can retry, resume, or partially complete. Read [principle-idempotent-operations](../principle-idempotent-operations/SKILL.md).
-- **Separate shared state.** Workers or runs can write the same state. Read [principle-separate-shared-state](../principle-separate-shared-state/SKILL.md).
-- **Outcome-oriented execution.** A multi-phase target state is accepted. Read [principle-outcome-oriented-execution](../principle-outcome-oriented-execution/SKILL.md).
-- **Redesign from first principles.** A requirement conflicts with foundational assumptions. Read [principle-redesign-from-first-principles](../principle-redesign-from-first-principles/SKILL.md).
-- **Migrate then delete.** Replacing an internal schema, API, or artifact. Read [principle-migrate-then-delete](../principle-migrate-then-delete/SKILL.md).
-- **Type discipline.** Designing identifiers, units, records, or states. Read [principle-type-discipline](../principle-type-discipline/SKILL.md).
-- **Never block on the human.** A reversible choice fits accepted boundaries. Read [principle-never-block-on-the-human](../principle-never-block-on-the-human/SKILL.md).
+- **Stage verification.** Choosing tests, checks, or experiment runs. Read [principle-stage-verification](principles/stage-verification.md).
+- **Fix root causes.** Debugging a defect, discrepancy, or failed gate. Read [principle-fix-root-causes](principles/fix-root-causes.md).
+- **Prove the artifact.** Declaring a task or result complete. Read [principle-prove-the-artifact](principles/prove-the-artifact.md).
+- **Sequence verifiable units.** Planning dependent and independent work. Read [principle-sequence-verifiable-units](principles/sequence-verifiable-units.md).
+- **Test behavior.** Writing or reviewing a deterministic test. Read [principle-test-behavior-not-implementation](principles/test-behavior-not-implementation.md).
+- **Idempotent operations.** Runs can retry, resume, or partially complete. Read [principle-idempotent-operations](principles/idempotent-operations.md).
+- **Separate shared state.** Workers or runs can write the same state. Read [principle-separate-shared-state](principles/separate-shared-state.md).
+- **Outcome-oriented execution.** A multi-phase target state is accepted. Read [principle-outcome-oriented-execution](principles/outcome-oriented-execution.md).
+- **Redesign from first principles.** A requirement conflicts with foundational assumptions. Read [principle-redesign-from-first-principles](principles/redesign-from-first-principles.md).
+- **Migrate then delete.** Replacing an internal schema, API, or artifact. Read [principle-migrate-then-delete](principles/migrate-then-delete.md).
+- **Type discipline.** Designing identifiers, units, records, or states. Read [principle-type-discipline](principles/type-discipline.md).
+- **Never block on the human.** A reversible choice fits accepted boundaries. Read [principle-never-block-on-the-human](principles/never-block-on-the-human.md).
 
 ### Meta
 
-- **Encode lessons in structure.** A correction repeats or a high-risk rule is mechanical. Read [principle-encode-lessons-in-structure](../principle-encode-lessons-in-structure/SKILL.md).
+- **Encode lessons in structure.** A correction repeats or a high-risk rule is mechanical. Read [principle-encode-lessons-in-structure](principles/encode-lessons-in-structure.md).
 
 ## Enter a project
 
-Read `RESEARCH.md` first. It routes the objective, program state, active workstreams, immutable baseline, canonical artifacts, active plan, locked protocols, decisions, and blockers. Read only the artifacts needed by the selected playbook.
+Read `RESEARCH.md` if present for the objective, immutable baseline, active plan, locked protocols, and blockers. For a software project without that index, use its existing guidance, spec, and plan. Read only the artifacts needed by the selected workflow.
 
 Use [artifact-system.md](references/artifact-system.md) when creating or changing project artifacts.
 Use [task-contract.md](references/task-contract.md) before dispatching executable work.
@@ -95,6 +97,8 @@ Use [task-contract.md](references/task-contract.md) before dispatching executabl
 Before project preflight, state the objective, assignments, dependencies, and acceptance gates. Reuse the accepted plan when it covers the work. Group steps that produce one deliverable and split independently verifiable outputs into separate tasks. Record a dependency only where another task's output or a resource conflict requires it.
 
 Dispatch ready independent tasks before waiting for results. Continue ready work when one task is blocked. With a single eligible slot, delegate in sequence. Use a qualified bridge or native route. An empty bridge registry says nothing about a separately qualified native route. For bridge state and retries, use [provider orchestration](references/provider-orchestration.md).
+
+Within the active provider, select each task's model and effort tier (`complex_implementation`, `simple_implementation`, or `review`) from [model policy](../../assets/model-policy.json) (`role_defaults`) rather than letting lighter subagents inherit the Master's heavier model/effort by default. Check effective model/effort before quota-sensitive delegation.
 
 Give each subagent [the worker contract](worker.md) and one bounded assignment. For spec-driven implementation, use the [dispatch template](references/task-contract.md#worker-dispatch-prompt) and quote the accepted gate verbatim. Skip implementation without an accepted plan entry. Link [relevant guidance](references/task-contract.md#guidance-for-subagents) when the starting section is known.
 
@@ -117,6 +121,7 @@ Do not improvise an undeclared playbook. Add one only after its workflow is desi
 
 ## Routed skills
 
+- **Spec-driven delivery:** [spec](../spec/SKILL.md), [plan](../plan/SKILL.md), [build](../build/SKILL.md).
 - **Understand and explain:** [how](../research-how/SKILL.md), [why](../research-why/SKILL.md), [teach](../research-teach/SKILL.md), [plain language](../research-plain-language/SKILL.md), [recall](../research-recall/SKILL.md), [reframe](../research-reframe/SKILL.md), [in your own words](../research-in-your-own-words/SKILL.md).
 - **Challenge and design:** [architect](../research-architect/SKILL.md), [arena](../research-arena/SKILL.md), [swarm](../research-swarm/SKILL.md), [interrogate](../research-interrogate/SKILL.md), [research red team](../research-red-team/SKILL.md), [blast radius](../research-blast-radius/SKILL.md), [figure it out](../research-figure-it-out/SKILL.md).
 - **Research:** [paper study](../research-paper-study/SKILL.md), [literature review](../research-literature-review/SKILL.md), [hypothesis design](../research-hypothesis-design/SKILL.md), [experiment design](../research-experiment-design/SKILL.md), [interpretability](../research-interpretability/SKILL.md), [metric audit](../research-metric-audit/SKILL.md), [reproduce](../research-reproduce/SKILL.md), [error analysis](../research-error-analysis/SKILL.md), [model improvement](../research-model-improvement/SKILL.md), [run experiment](../research-run-experiment/SKILL.md).
