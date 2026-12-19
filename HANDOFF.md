@@ -2,10 +2,15 @@
 
 ## Resume this checkout
 
-As of 2026-12-19, the changes are in the working tree on `main` at `3472af8`. Start Claude Code or Gemini in this Compio checkout and point it at this file. Read [AGENTS.md](AGENTS.md), run `git status --short`, and inspect the diff and untracked files before editing. The untracked files include plugin metadata, skills, and review feedback. A new session in the same checkout can resume directly.
+As of 2026-12-20, the latest changes are on `main` (on top of `0b6b47a`). Start Claude Code, Codex, or Antigravity (Gemini) in this Compio checkout and point it at this file. Read [AGENTS.md](AGENTS.md) (or [CLAUDE.md](CLAUDE.md) for Claude Code), run `git status --short`, and inspect the diff before editing. A new session in the same checkout can resume directly.
 
 ## Current changes
 
+- **Single-source multi-provider plugin staging (`--target portable|claude|gemini|codex`):** [stage_plugin.py](scripts/stage_plugin.py) now compiles the single shared `agents/*.md` + `assets/model-policy.json` (`agent_profiles` + `role_defaults`) into native per-provider packages:
+  - `--target claude`: embeds per-role `model` and `effort` in Claude `agents/*.md` YAML frontmatter alongside `disallowedTools` and `skills`.
+  - `--target gemini`: emits Antigravity `agents/*.md` with `subagent: true`, `mainAgent: false`, `pro`/`flash` model tiers, `commandExecutionPolicy`, and conservative non-delegating native `tools` allowlists (verified with `agy plugin validate --strict`, `skills 53 · agents 12`).
+  - `--target codex`: stages `.codex-plugin/plugin.json`, `skills/`, `.claude-plugin/marketplace.json`, and generates 12 `codex-agents/<role>.toml` files with per-role `model`, `model_reasoning_effort`, and `sandbox_mode` (`tomllib`-verified) ready to copy into `~/.codex/agents/` or `<project>/.codex/agents/`.
+- Added root [CLAUDE.md](CLAUDE.md) for developing Compio in Claude Code, updated [docs/INSTALLATION.md](docs/INSTALLATION.md) and [README.md](README.md) with standalone single-provider setup instructions for both research projects and ordinary software projects, and added `evals/test_stage_plugin.py`.
 - The [spec](skills/spec/SKILL.md), [plan](skills/plan/SKILL.md), and [build](skills/build/SKILL.md) skills cover software and research. Software runs the approved plan to completion. Research runs the current build, train, eval, and report round, then pauses for discussion and approval.
 - The [Master workflow](skills/research-engineering-mode/SKILL.md) assigns independent ready tasks, requests independent review, and owns acceptance. The [dispatch template](skills/research-engineering-mode/references/task-contract.md#worker-dispatch-prompt) uses the approved task ID and quotes its gate verbatim. Default role skills preload. Pass project file paths and have agents follow skill and playbook links as needed.
 - The working tree now implements and tests [review findings](REVIEW_FEEDBACK.md) #1 through #13 (all P0, P1, and P2 #13) plus the Token & Review Efficiency suite:
@@ -19,7 +24,7 @@ As of 2026-12-19, the changes are in the working tree on `main` at `3472af8`. St
 
 ## Verification
 
-`python3 scripts/validate.py` passed for 53 top-level skills, 31 internal principles, 12 Claude agents, manifests, model policy, links, invariants, and behavior cases. All 63 tests passed with `python3 -m unittest discover -s evals`. `git diff --check` passed.
+`python3 scripts/validate.py` passed for 53 top-level skills, 31 internal principles, 12 Claude agents, manifests, model policy (`agent_profiles` + `role_defaults`), links, invariants, and behavior cases. All 70 tests passed with `python3 -m unittest discover -s evals` (including live `agy plugin validate --strict` on `--target gemini` and `tomllib` parsing of all 12 Codex `.toml` agents). `git diff --check` passed.
 
 Changes were executed using tiered parallel workers (`Gemini Neon Medium` for complex runtime/migration work, `Gemini Hydrogen Medium` for docs/skills) and tiered independent read-only reviewers (`Gemini Neon Medium` for `complex_review` — catching 2 security `BLOCK` findings + fail-open verdict + argparse `--c` prefix edge case on `review-loop`, all fixed and regression-tested; `Gemini Hydrogen High` for `routine_review` — passing T2 in 4 steps and cleanly returning fail-closed `INCONCLUSIVE` on P13 where shell checks were unavailable, then completed deterministically by Master).
 

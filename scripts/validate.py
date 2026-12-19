@@ -138,7 +138,7 @@ def validate_principles() -> None:
             fail(path, "principle is not linked from skills/research-engineering-mode/SKILL.md")
 
 
-def validate_agents(skill_names: set[str]) -> None:
+def validate_agents(skill_names: set[str]) -> set[str]:
     agent_names: set[str] = set()
     for path in sorted((ROOT / "agents").glob("*.md")):
         meta = frontmatter(path)
@@ -160,6 +160,7 @@ def validate_agents(skill_names: set[str]) -> None:
                     fail(path, f"invalid default role skill: {skill}")
         if "](../skills/" not in path.read_text(encoding="utf-8"):
             fail(path, "role is missing a link to task guidance")
+    return agent_names
 
 
 def validate_links() -> None:
@@ -323,9 +324,32 @@ def validate_skill_coverage(skill_names: set[str]) -> None:
         fail(path, f"coverage references unknown skills: {sorted(extra)}")
 
 
-def validate_model_policy() -> None:
+def validate_model_policy(agent_names: set[str] | None = None) -> None:
     path = ROOT / "assets" / "model-policy.json"
     data = load_json(path)
+    if agent_names is None:
+        agent_names = {
+            name if isinstance(name := frontmatter(agent_path).get("name"), str) and name else agent_path.stem
+            for agent_path in sorted((ROOT / "agents").glob("*.md"))
+        }
+    valid_agent_profiles = (
+        "complex_implementation",
+        "simple_implementation",
+        "routine_review",
+        "complex_review",
+        "review",
+    )
+    agent_profiles = data.get("agent_profiles")
+    if not isinstance(agent_profiles, dict):
+        fail(path, "agent_profiles must be an object")
+    else:
+        if missing := agent_names - set(agent_profiles):
+            fail(path, f"agent_profiles missing canonical agents: {sorted(missing)}")
+        if extra := set(agent_profiles) - agent_names:
+            fail(path, f"agent_profiles references unknown agents: {sorted(extra)}")
+        for agent, profile in sorted(agent_profiles.items()):
+            if not isinstance(profile, str) or profile not in valid_agent_profiles:
+                fail(path, f"agent_profiles.{agent} has invalid profile: {profile!r}")
     providers = data.get("providers")
     if not isinstance(providers, dict):
         fail(path, "providers must be an object")
@@ -385,11 +409,11 @@ def main() -> int:
     validate_manifest()
     skills = validate_skills()
     validate_principles()
-    validate_agents(skills)
+    agents = validate_agents(skills)
     validate_links()
     validate_required_text()
     validate_project_template()
-    validate_model_policy()
+    validate_model_policy(agents)
     validate_evals()
     validate_skill_coverage(skills)
     if ERRORS:

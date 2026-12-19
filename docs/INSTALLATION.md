@@ -1,13 +1,18 @@
 # Installation and platform setup
 
-Compio shares one `skills/` directory across Claude Code, Codex, and Antigravity. Each host can load the plugin on its own. The `spec`, `plan`, and `build` skills are packaged inside the Compio plugin across all three hosts (avoiding flat-directory name collisions with host `/plan` commands; check for collisions only if copying individual skills into an un-namespaced directory). The provider bridge is optional and adds cross-provider dispatch to an active Master session.
+Compio shares one `skills/`, `agents/`, and [model-policy.json](../assets/model-policy.json) source across Claude Code, Codex, and Antigravity. Each host can load the plugin on its own via `scripts/stage_plugin.py --target <claude|gemini|codex>`. The `spec`, `plan`, and `build` skills are packaged inside the Compio plugin across all three hosts (avoiding flat-directory name collisions with host `/plan` commands; check for collisions only if copying individual skills into an un-namespaced directory). The provider bridge is optional and adds cross-provider dispatch to an active Master session.
 
 ## Claude Code
 
-During development, load this folder directly:
+During development, load this folder directly, or stage a Claude-adapted package that embeds per-role `model` and `effort` from [model-policy.json](../assets/model-policy.json) into `agents/*.md`:
 
 ```bash
+# Direct dev load:
 claude --plugin-dir /absolute/path/to/compio
+
+# Or staged Claude-adapted package:
+python3 scripts/stage_plugin.py --target claude .compio/plugin-claude
+claude --plugin-dir /absolute/path/to/compio/.compio/plugin-claude
 ```
 
 Start a new session after changing plugin metadata. Run `/plugin` to inspect loaded components and `/doctor` to diagnose configuration. Invoke the main skill as `/compio:research-engineering-mode` or ask Claude to use it. Plugin skills are namespaced; plugin agents are available for delegation.
@@ -23,12 +28,22 @@ Official references:
 
 ## Codex and ChatGPT desktop
 
-The portable manifest supplies OpenAI metadata. [The Codex compatibility manifest](../.codex-plugin/plugin.json) points to the same `skills/`. From the Compio checkout, stage a local package and register its marketplace:
+The portable manifest supplies OpenAI metadata. [The Codex compatibility manifest](../.codex-plugin/plugin.json) points to the same `skills/`. From the Compio checkout, stage a Codex-adapted package and register its marketplace:
 
 ```bash
-python3 scripts/stage_plugin.py .compio/plugin-dev
-codex plugin marketplace add .compio/plugin-dev
+python3 scripts/stage_plugin.py --target codex .compio/plugin-codex
+codex plugin marketplace add .compio/plugin-codex
 codex plugin add compio@compio-local
+```
+
+`--target codex` stages `.codex-plugin/plugin.json`, `skills/`, `.claude-plugin/marketplace.json`, and generates `codex-agents/*.toml` with per-role `model`, `model_reasoning_effort`, and `sandbox_mode`. Copy `codex-agents/*.toml` into `~/.codex/agents/` (global across projects) or `<project>/.codex/agents/` (per project) so Codex subagents use role-appropriate models instead of inheriting the Master's settings:
+
+```bash
+mkdir -p ~/.codex/agents
+cp .compio/plugin-codex/codex-agents/*.toml ~/.codex/agents/
+# Or per project:
+# mkdir -p /path/to/project/.codex/agents
+# cp .compio/plugin-codex/codex-agents/*.toml /path/to/project/.codex/agents/
 ```
 
 Staging copies only packaged files. Choose a new staging directory for a new snapshot. If your Codex CLI lacks `plugin add`, install Compio from the `compio-local` source in the desktop Plugins Directory. Start a new session after installing or updating. The installed plugin loads from Codex's cache.
@@ -46,14 +61,22 @@ Official references:
 
 ## Antigravity CLI
 
-The Gemini route in Compio uses Antigravity CLI (`agy`). For native use, install the staged portable package:
+The Gemini route in Compio uses Antigravity CLI (`agy`). Stage the Antigravity-adapted package (which compiles `agents/*.md` to native Antigravity tool allowlists, `commandExecutionPolicy`, and `pro`/`flash` model tiers), then validate and install it:
 
 ```bash
-agy plugin validate --strict .compio/plugin-dev
-agy plugin install .compio/plugin-dev
+python3 scripts/stage_plugin.py --target gemini .compio/plugin-gemini
+agy plugin validate --strict .compio/plugin-gemini
+agy plugin install .compio/plugin-gemini
 ```
 
 The root portable manifest exposes the shared skills. Use `agy plugin list` to verify discovery. [Antigravity plugin documentation](https://antigravity.google/docs/plugins/)
+
+## Using Compio standalone in another project (single-provider, no bridge needed)
+
+Once the plugin is installed or loaded on your chosen provider, you can use Compio directly in any project without setting up the optional cross-provider bridge:
+
+- **Research project:** install or load the plugin on your chosen provider -> run `research-setup` once -> use `research-engineering-mode` together with `spec`/`plan` (research mode)/`build`.
+- **Ordinary software project:** install or load the plugin on your chosen provider -> **skip `research-setup`** (ignore `RESEARCH.md` and `research/`) -> run `spec` -> `plan` (software mode) -> `build` directly.
 
 ## Optional provider bridge (0.2 pilot)
 

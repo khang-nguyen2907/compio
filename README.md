@@ -27,7 +27,9 @@ export COMPIO_ROOT="$PWD"
 alias compio='python3 "$COMPIO_ROOT/scripts/compio.py"'
 ```
 
-To keep the command across terminal sessions, add the export (with the absolute package path) and alias to `~/.zshrc`. For alternative native plugin installation and standalone skill usage, see [installation](docs/INSTALLATION.md).
+To keep the command across terminal sessions, add the export (with the absolute package path) and alias to `~/.zshrc`.
+
+> **Single-provider standalone usage (no bridge):** If you want to use Compio on a single provider (for either a research project or an ordinary software project, without the cross-provider bridge), see the `scripts/stage_plugin.py --target claude|gemini|codex` plugin staging commands and standalone project instructions in [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 For an existing project, see [upgrading the local registry](docs/INSTALLATION.md#upgrading-the-local-registry).
 

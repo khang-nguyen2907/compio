@@ -1,6 +1,20 @@
 {
   "reviewed_on": "2026-12-19",
   "purpose": "Subscription-only candidate model catalog and preferred model and effort by role within each provider. Role preferences guide manual selection and require account availability and live qualification for research execution.",
+  "agent_profiles": {
+    "code-worker": "complex_implementation",
+    "experiment-worker": "complex_implementation",
+    "data-worker": "simple_implementation",
+    "code-explorer": "simple_implementation",
+    "paper-analyst": "simple_implementation",
+    "literature-worker": "simple_implementation",
+    "scope-reviewer": "routine_review",
+    "code-reviewer": "complex_review",
+    "biology-reviewer": "complex_review",
+    "evaluation-reviewer": "complex_review",
+    "reproducibility-reviewer": "complex_review",
+    "novelty-reviewer": "complex_review"
+  },
   "providers": {
     "claude": {
       "subscription": "Claude Pro",
