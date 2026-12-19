@@ -239,6 +239,14 @@ def command(provider: str, binary: str, task: dict, workspace: Path) -> list[str
         # terminal sandbox; candidate-write must grant write_file instead.
         workspace_action = "write_file" if writable else "read_file"
         allow = [f"{workspace_action}({path})" for path in sorted({str(workspace), str(workspace.resolve())})]
+        guidance = Path(__file__).resolve().parents[1] / "skills"
+        workspace_path = workspace.resolve()
+        guidance_dirs = []
+        if not guidance.is_relative_to(workspace_path) and not workspace_path.is_relative_to(guidance):
+            # Mount only the library, with an explicit write deny even for candidate-write tasks.
+            allow.append(f"read_file({guidance})")
+            deny.append(f"write_file({guidance})")
+            guidance_dirs = ["--add-dir", str(guidance)]
         if "web" in external:
             allow.append("read_url(*)")
         if "mcp" in external:
@@ -248,7 +256,7 @@ def command(provider: str, binary: str, task: dict, workspace: Path) -> list[str
                     "permissions": {"deny": deny, "allow": allow}}
         # Native subagent restrictions are NOT assumed: the exact profile must be
         # independently qualified, including a denied native-spawn attempt.
-        args = [binary, "--agent", GEMINI_WORKER, "--add-dir", str(workspace), "--settings", json.dumps(settings), "--sandbox",
+        args = [binary, "--agent", GEMINI_WORKER, "--add-dir", str(workspace), *guidance_dirs, "--settings", json.dumps(settings), "--sandbox",
                 "--input-format", "stream-json", "--output-format", "stream-json", "--print-timeout", f'{task.get("timeout_s") or 0}s']
         # Antigravity publishes effort-specific model slugs. Pin the exact
         # leaf variant rather than selecting its native Orchestrator.

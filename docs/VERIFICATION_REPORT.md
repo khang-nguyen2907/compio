@@ -18,7 +18,7 @@ Date: 2026-12-15
 | Portable and Claude identity/version agree | PASS | validator |
 | OpenAI onboarding path remains inside plugin and exists | PASS | validator |
 | Every skill has frontmatter, a unique kebab-case name matching its directory, and a concrete description | PASS | validator |
-| Every Claude agent has a name, description, and resolvable preloaded skills | PASS | validator |
+| Every Claude agent has a name, description, valid default skill references, and resolvable links to task guidance | PASS | validator |
 | Relative Markdown links resolve and stay inside the plugin root | PASS | validator |
 | Master execution, collaboration, immutable-baseline, and independent-acceptance invariants are present | PASS | validator |
 | Master read-only fast path, 80/20 evidence boundary, and risk-proportional review are explicit | PASS | validator and behavioral cases |

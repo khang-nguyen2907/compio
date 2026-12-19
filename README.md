@@ -42,7 +42,7 @@ compio master claude
 # Alternatively: compio master codex or compio master gemini
 ```
 
-Compio opens the provider's native interactive CLI, grants Master authority, verifies it, and reconstructs the relevant project context. No manual token transfer, task JSON authoring, or separate worker sessions are required from the operator. The launcher loads the canonical Master instructions by reference; see the installation guide if you also want native plugin/skill discovery.
+Compio opens the provider's native interactive CLI, grants Master authority, verifies it, and reconstructs the relevant project context. No manual token transfer, task JSON authoring, or separate worker sessions are required from the operator. Claude receives the canonical Master instructions in its system prompt and uses a session-local tool hook for its coordination role. Other launchers reference the canonical skill file. See the installation guide for native plugin and skill discovery.
 
 ### 3. Initialize a new project once
 

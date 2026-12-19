@@ -1,5 +1,31 @@
 # Task contract
 
+## Worker dispatch prompt
+
+For spec-driven implementation, use an existing task ID from the accepted plan. If it is missing, report the gap and skip implementation. Use this kickoff for native dispatch or the bridge's `contract`.
+
+```text
+Read <path to accepted task file> and do task <id> only.
+Biological claim: <one sentence from the plan, or N/A>.
+Accept/Verify: <quote the task's acceptance and verification gates verbatim>.
+Guidance: <optional links to the relevant skills and playbook sections>.
+Do not <the specific thing that would waste the run>.
+Stop at the verification gate and return candidate evidence to Master.
+Report FAIL or INCONCLUSIVE if the gate does not pass.
+Do not choose the next lever.
+```
+
+For bridge tasks, list the task file in `inputs` so the bridge fingerprints it. Give independent reviewers the original task ID, quoted gates, and candidate evidence pointers.
+
+## Guidance for subagents
+
+Preload the role's default `skills`. Share project files by path. Link to task-specific guidance so subagents can [read it on demand](../worker.md#find-guidance-during-the-task).
+
+- **Native:** Include the role and worker contract source paths for relative links.
+- **Bridge:** Optionally set `guides` with package-relative pointers, such as `skills/research-engineering-mode/playbooks/environment-setup.md#verify-the-runtime`. The bridge supplies the source paths.
+
+## Required task details
+
 Every executable task declares:
 
 - ID, objective, type, owner, and dependencies.
@@ -24,15 +50,11 @@ Verification tiers:
 
 Do not use `T4` or `T5` as an inner-loop check. A task is not ready when a required field is absent.
 
-Select review by consequence: code and scope for material implementation changes; biology for biological interpretation; evaluation for metrics, splits, or results; reproducibility for releases and scientific runs; novelty review for novelty-bearing ideas. For routine work, give a reviewer a targeted scope and a direct check. The Master dispatches the review once the candidate is ready and records its disposition before acceptance. Any operator-approved exception must respect the locked plan and protocol.
+Select review by consequence. Use code and scope for material changes, biology for biological interpretation, evaluation for metrics or splits, reproducibility for releases or scientific runs, and novelty review for novelty claims. Routine review can use one targeted check. Review exceptions must respect the locked plan and protocol.
 
 
 ## Provider-independent execution
 
-A role and task specification are independent of the provider/model. For a runtime-managed task, keep a stable ID and the same specification and input fingerprints across execution attempts. Each attempt records provider, requested model, status and candidate output pointers. A candidate is not acceptance. Changes to objectives, frozen inputs, gates or protocol require a revised task/plan, not a retry.
+Keep the same role, task ID, specification, and frozen inputs across provider attempts. Changing an objective, frozen input, gate, or protocol requires a revised task. A model switch changes the specification only when the protocol fixes the model.
 
-Master records model and reasoning-effort preferences in `models` and `efforts` (provider-keyed maps) and gives a short task-fit rationale within the existing contract. The shared [model policy](../../../assets/model-policy.json) limits candidate models; actual eligibility requires account entitlement and model-specific native qualification. A Master-approved route override on an attempt does not change the scientific specification unless the protocol itself fixes the executing model. No extra routing document is required per task. Requested model/effort are configuration, not proof of the effective backend; review native evidence where available.
-
-The bridge's optional fields describe existing task authority, not a second research workflow: `workspace` and `write_paths` describe the working/output scope; `external` selects approved web, MCP or command-network capability; `timeout_s` is an optional execution deadline from the accepted budget, not a fixed maximum. Explicit input files outside declared mutable output paths are frozen; directory entry points are discovery hints. The Master schedules dependencies and verifies discovered evidence. Workers may independently read, search, modify, test and run experiments as their role and task allow, without spawning agents.
-
-Only the active Master dispatches. Workers request help instead of spawning agents. The bridge tracks operational attempts; canonical scientific claims, review evidence, decisions and plan are still owned by research artifacts. Use risk-selected verification before acceptance, not consensus among models.
+Use the existing [bridge reference](provider-orchestration.md) for routing, scopes, and retries. Keep scientific claims, evidence, and decisions in the project artifacts.

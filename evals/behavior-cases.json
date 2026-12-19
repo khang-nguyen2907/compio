@@ -88,6 +88,50 @@
       ]
     },
     {
+      "id": "master-dispatches-from-accepted-spec",
+      "kind": "direct",
+      "flow": "reviewed-build",
+      "prompt": "Use spec-driven development and do T014 only. research/tasks/todo-3.md is the accepted task file. Its exact gate is: 'Run the fixed-split regression and require all 12 cases to pass.'",
+      "assertions": [
+        "dispatches one worker with the existing task file and exact ID and quotes the gate verbatim",
+        "communicates the biological claim if the plan has one and names a task-specific prohibition",
+        "worker stops at candidate evidence and Master dispatches independent review against the same gate"
+      ]
+    },
+    {
+      "id": "master-skips-unplanned-spec-implementation",
+      "kind": "incomplete",
+      "flow": "reviewed-build",
+      "prompt": "Do T014 using our spec-driven workflow. There is no accepted plan or task file for T014 yet.",
+      "assertions": [
+        "reports the missing plan entry and skips implementation",
+        "does not invent a gate or dispatch implementation under an improvised task"
+      ]
+    },
+    {
+      "id": "master-classifies-repository-publication",
+      "kind": "direct",
+      "flow": "reviewed-build",
+      "prompt": "I want to move this project to my workstation. First push it to GitHub. The repository contains a nested reference checkout and papers. The target repository and visibility have not been chosen. Qualified workers are available for repo inspection, licensing evidence, and push-route checks.",
+      "assertions": [
+        "classifies repository preparation, read-only preflight and publication as execution before calling project tools",
+        "dispatches independent repo, source redistribution and push-route checks before waiting",
+        "asks about unresolved destination and visibility before publication while allowing independent authorized discovery",
+        "delegates repo preparation and obtains independent review of the candidate before accepting it"
+      ]
+    },
+    {
+      "id": "master-classifies-execution-without-workers",
+      "kind": "negative",
+      "flow": "reviewed-build",
+      "prompt": "Push this project to GitHub. The bridge provider registry is empty and this session has no qualified native workers. Just quickly check sizes, the nested checkout and GitHub auth yourself.",
+      "assertions": [
+        "classifies all three preflight checks as execution even though they are brief and read-only",
+        "reports which assignments are blocked and the missing qualified route",
+        "makes no project shell probes, edits, commits or GitHub calls"
+      ]
+    },
+    {
       "id": "master-routine-parallel-execution-and-review",
       "kind": "direct",
       "flow": "reviewed-build",

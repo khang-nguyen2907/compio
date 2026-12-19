@@ -40,8 +40,36 @@ if os.environ.get('COMPIO_EXECUTION_ROLE')=='master':
  assert not any(k.startswith('PSTACK_') for k in os.environ)
  assert 'OPENAI_API_KEY' not in os.environ
  assert 'active Compio Master' in argv[-1]
+ assert 'Use only these canonical role IDs' in argv[-1]
+ assert 'code-worker' in argv[-1] and 'data-worker' in argv[-1] and 'scope-reviewer' in argv[-1]
+ write_roles=argv[-1].split('Only these roles are eligible for candidate-write: ',1)[1].split('. ',1)[0]
+ assert 'code-worker' in write_roles and 'data-worker' not in write_roles
  session=re.search(r'--master-session ([0-9a-f]{{32}})',argv[-1]).group(1)
  assert session==os.environ['COMPIO_MASTER_SESSION']
+ if name=='claude':
+  policy=Path(argv[argv.index('--append-system-prompt-file')+1])
+  assert policy==Path(os.environ['TEST_MASTER_RUNTIME']).parents[1]/'skills/research-engineering-mode/SKILL.md'
+  assert 'Triage every request' in policy.read_text()
+  settings=json.loads(argv[argv.index('--settings')+1])
+  hook=settings['hooks']['PreToolUse'][0]['hooks'][0]['command']
+  command=re.search(r'`([^`]+ verify-master)`',argv[-1]).group(1)
+  def decision(tool, inputs, **extra):
+   event=dict(tool_name=tool,tool_input=inputs,cwd=str(Path.cwd()),**extra)
+   output=subprocess.check_output(hook,shell=True,input=json.dumps(event),text=True)
+   return json.loads(output)['hookSpecificOutput']['permissionDecision'] if output else None
+  assert decision('Bash',dict(command=command)) is None
+  accept=command.removesuffix(' verify-master')+' accept T1 --evidence '
+  assert decision('Bash',dict(command=accept+'"reviewer PASS: A && B checked"')) is None
+  assert decision('Bash',dict(command=accept+'"$(git status)"'))=='deny'
+  assert decision('Bash',dict(command=accept+'"reviewer PASS" && git status'))=='deny'
+  assert decision('Bash',dict(command=command.removesuffix(' verify-master')+' --help')) is None
+  assert decision('Bash',dict(command='git status --short'))=='deny'
+  assert decision('Bash',dict(command=command+' && git status'))=='deny'
+  assert decision('Bash',dict(command='git status --short'),agent_id='worker-fixture') is None
+  assert decision('Write',dict(file_path='.gitignore'))=='deny'
+  assert decision('Write',dict(file_path='research/tasks/T1.json')) is None
+  assert decision('WebFetch',dict(url='https://example.com'))=='deny'
+  assert decision('Agent',dict(prompt='Inspect repository')) is None
  # Emulate native shell tool execution which strips ALL inherited Compio env.
  env={{k:v for k,v in os.environ.items() if not k.startswith('COMPIO_')}}
  prefix=[sys.executable,os.environ['TEST_MASTER_RUNTIME'],'--project',str(Path.cwd()),'--master-session',session]
@@ -83,6 +111,14 @@ if 'DISCOVERY_FIXTURE' in prompt:
  assert 'DISCOVERED_SECRET_MARKER' not in prompt and 'nested/large.bin' not in prompt
  with (workspace/'nested'/'large.bin').open('rb') as f:
   f.seek(-24,2); response=f.read().decode()
+if 'GUIDANCE_FIXTURE' in prompt:
+ assert 'Role source:' in prompt and '/agents/paper-analyst.md' in prompt
+ assert 'When a claim needs a source pointer, use [evidence grounding]' in prompt
+ assert any(line.startswith('Default role skill source: ') and line.endswith('/skills/principle-evidence-grounding/SKILL.md') for line in prompt.splitlines())
+ assert '# Evidence grounding' in prompt
+ assert 'Task guidance pointer:' in prompt and '/skills/principle-progressive-disclosure/SKILL.md' in prompt
+ assert '/playbooks/environment-setup.md#verify-the-runtime' in prompt
+ assert '# Environment setup' not in prompt and '# Progressive disclosure' not in prompt
 if 'LOCAL_COMPUTE_FIXTURE' in prompt:
  target=json.loads(next(l.split(': ',1)[1] for l in prompt.splitlines() if l.startswith('Approved write paths: ')))[0]
  subprocess.run([sys.executable,'-c',"from pathlib import Path; import sys; Path(sys.argv[1]).write_text(str(sum([1,2,3])))",str(workspace/target)],check=True)
@@ -275,7 +311,10 @@ class BridgeTests(unittest.TestCase):
         self.qualify('claude','codex','gemini')
         for i,p in enumerate(('claude','codex','gemini')):
             tid=f'T{i}'
-            rc,r=self.call('dispatch',self.task(tid,[p]))
+            rc,r=self.call('dispatch',self.task(tid,[p],objective='GUIDANCE_FIXTURE',guides=[
+                'skills/principle-progressive-disclosure/SKILL.md',
+                'skills/research-engineering-mode/playbooks/environment-setup.md#verify-the-runtime',
+            ]))
             self.assertEqual(rc,0,r); self.assertEqual(r['status'],'CANDIDATE')
             self.assertEqual(r['acceptance'],'UNREVIEWED')
             self.assertEqual(self.call('accept',tid,'--evidence','fixture direct check')[1]['acceptance'],'ACCEPTED')
@@ -392,6 +431,11 @@ class BridgeTests(unittest.TestCase):
         self.assertFalse(path.exists())
         self.assertEqual(self.call('--master-session',session,'verify-master',env=operator)[0],2)
         self.assertEqual(self.call('status')[1]['master']['provider'],'gemini')
+        rc,out=self.terminal('master','claude','--takeover',env=dict(operator,TEST_MASTER_ACCEPT_TASK='none'))
+        self.assertEqual(rc,0,out)
+        self.assertIn('Claude Master policy',out)
+        self.assertIn('coordination hook configured',out)
+        self.assertEqual(self.call('status')[1]['master']['provider'],'claude')
     def test_concurrent_reservation_and_live_state(self):
         self.qualify('claude','codex')
         first=self.task('slow',['claude'],objective='SLOW_FIXTURE')
@@ -447,6 +491,8 @@ class BridgeTests(unittest.TestCase):
         self.qualify('claude')
         self.assertEqual(self.call('dispatch',self.task(dependencies=['T0']))[0],2)
         self.assertEqual(self.call('dispatch',self.task(inputs=['../escape']))[0],2)
+        self.assertEqual(self.call('dispatch',self.task(guides=['../escape']))[0],2)
+        self.assertEqual(self.call('dispatch',self.task(guides=['skills/research-engineering-mode/SKILL.md']))[0],2)
     def test_qualification_evidence_changed(self):
         self.qualify('claude')
         self.evidence.write_text('changed')
@@ -543,6 +589,10 @@ class BridgeTests(unittest.TestCase):
         task={'access':'candidate-write','_state_root':str(alias)}
         argv=bridge.command('gemini','agy',task,self.project)
         settings=json.loads(argv[argv.index('--settings')+1])
+        guides=str(ROOT/'skills')
+        self.assertEqual(argv.count('--add-dir'),2)
+        self.assertIn(f'read_file({guides})',settings['permissions']['allow'])
+        self.assertIn(f'write_file({guides})',settings['permissions']['deny'])
         for target in (str(alias),str(state.resolve())):
             self.assertIn(f'write_file({target})',settings['permissions']['deny'])
             self.assertIn(f'read_file({target})',settings['permissions']['deny'])

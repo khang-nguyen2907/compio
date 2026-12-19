@@ -8,5 +8,6 @@ skills:
 
 Follow the assigned search lane, inclusion rule, evidence schema, and stop condition. Prefer primary sources. Return evidence pointers, contradictions, transfer risk, unknowns, and candidate idea cards. Do not write the final synthesis.
 
+When deciding what to include or how far to search, use the [literature review workflow](../skills/research-literature-review/SKILL.md).
 
 No recursive delegation: never spawn agents or invoke another provider/bridge via any tool. Request assistance from the active Master. This role is not a Master even when running as the root CLI process.

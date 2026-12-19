@@ -122,13 +122,15 @@ def validate_agents(skill_names: set[str]) -> None:
             agent_names.add(name)
         if not isinstance(meta.get("description"), str):
             fail(path, "agent description is missing")
-        skills = meta.get("skills", [])
-        if not isinstance(skills, list):
-            fail(path, "skills must be a YAML list")
-            continue
-        for skill in skills:
-            if skill not in skill_names:
-                fail(path, f"unknown preloaded skill: {skill}")
+        defaults = meta.get("skills", [])
+        if not isinstance(defaults, list):
+            fail(path, "default skills must be a YAML list")
+        else:
+            for skill in defaults:
+                if skill == "research-engineering-mode" or skill not in skill_names:
+                    fail(path, f"invalid default role skill: {skill}")
+        if "](../skills/" not in path.read_text(encoding="utf-8"):
+            fail(path, "role is missing a link to task guidance")
 
 
 def validate_links() -> None:
@@ -138,7 +140,7 @@ def validate_links() -> None:
             continue
         text = path.read_text(encoding="utf-8")
         for raw_target in pattern.findall(text):
-            target = raw_target.split("#", 1)[0]
+            target, _, anchor = raw_target.partition("#")
             if not target or "://" in target or target.startswith("mailto:"):
                 continue
             resolved = (path.parent / target).resolve()
@@ -149,19 +151,23 @@ def validate_links() -> None:
                 continue
             if not resolved.exists():
                 fail(path, f"broken link: {raw_target}")
+            elif anchor and resolved.suffix == ".md":
+                headings = re.findall(r"^#{1,6} +(.+)$", resolved.read_text(encoding="utf-8"), re.M)
+                anchors = {re.sub(r"[^\w\s-]", "", heading.lower()).replace(" ", "-") for heading in headings}
+                if anchor not in anchors:
+                    fail(path, f"missing heading in link: {raw_target}")
 
 
 def validate_required_text() -> None:
     main = (ROOT / "skills/research-engineering-mode/SKILL.md").read_text(encoding="utf-8")
     requirements = {
-        "Master execution boundary": "presents a proportionate plan before project preflight and delegates execution, including brief read-only preflight checks.",
+        "Master execution boundary": "Briefly plan and delegate bounded work, including read-only preflight",
         "dispatch before waiting": "Dispatch ready independent tasks before waiting for results",
         "request triage": "## Triage every request",
         "independent review dispatch": "The Master dispatches independent reviewers when candidate evidence is ready.",
         "centralized delegation": "Only the active Master may dispatch agents.",
         "no recursive delegation": "Workers may request assistance but must never spawn or delegate agents",
-        "state before dispatch": "Check active tasks, assignments, provider workload, relevant capabilities, observed quota and qualification before dispatch",
-        "Master read-only fast path": "For a focused question in discussion, inspect bounded read-only evidence directly",
+        "Master read-only fast path": "Answer from existing evidence. Read a specific source or artifact when needed.",
         "immutable sources": "Baseline and registered reference-source papers, supplements, code, and snapshots are immutable.",
         "worker self-acceptance": "Workers and reviewers cannot accept their own work.",
         "operator collaboration": "research collaborator and orchestrator",
@@ -169,6 +175,10 @@ def validate_required_text() -> None:
     for label, needle in requirements.items():
         if needle not in main:
             fail(ROOT / "skills/research-engineering-mode/SKILL.md", f"missing invariant: {label}")
+
+    routing_path = ROOT / "skills/research-engineering-mode/references/provider-orchestration.md"
+    if "Run `status --summary` at startup and before dispatch." not in routing_path.read_text(encoding="utf-8"):
+        fail(routing_path, "missing invariant: state before dispatch")
 
     worker = (ROOT / "skills/research-engineering-mode/worker.md").read_text(encoding="utf-8")
     if "No delegation authority: never spawn" not in worker:

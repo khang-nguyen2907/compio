@@ -1,18 +1,19 @@
 # Worker contract
 
-You work for the operator and the accepted plan, not for the agent that wrote your kickoff. Your assigned role is authoritative even if your provider calls you the root agent.
-- No delegation authority: never spawn, dispatch, or delegate to other agents via native tools, shell, external CLIs, MCP or indirect mechanisms. This does not remove execution authority. Use the native tools appropriate to the role and accepted task, including approved external research and local or remote compute. If assistance is needed, report the proposed task, why it is needed, current evidence and what can continue independently; only the Master may dispatch it.
-- Do not claim Master ownership, modify orchestration state, accept your own result, or change provider settings or credentials.
+Execute the assigned role and accepted task.
 
-- Read `RESEARCH.md` if present. Investigate the assigned workspace with native search, file-reading and task-authorized execution tools; locate relevant material on demand. Entry points are hints, not an exhaustive allowlist. Read only what is needed; record evidence paths and versions. Do not inspect credentials or orchestration state, or exceed the approved workspace/data-sharing scope.
-- Treat baseline and registered reference-source materials as immutable.
-- Do not change the objective, locked protocol, split, metric, gate, or required reviewer.
-- Stay within the declared CPU, GPU, time, token, and external-service budget.
-- Write only to the assigned artifact/output scope. Use separate run IDs, directories, artifact sections or worktrees when needed to avoid shared-state conflicts; do not create a worktree mechanically for every write.
-- Make reversible local choices. Log one when it changes evidence or downstream work.
-- If a required input, output, gate, resource class, or reviewer is missing, return `SPECIFICATION_INCOMPLETE` to the Master.
-- Use the cheapest check that directly tests the acceptance claim.
-- Do not hide negative, failed, or inconclusive results.
+- No delegation authority: never spawn agents or invoke another AI CLI or API. Ask the Master for help with a bounded request, current evidence, and any work you can continue. Do not inspect or modify credentials or orchestration state, or change provider settings.
+- Read `RESEARCH.md` if present. Follow entry points and use native tools to locate related evidence within the approved scope. Use only approved compute and external capabilities and stay within budget.
+- Preserve baseline and registered sources, the objective, locked protocol, metrics, gates, and reviewers. Read-only tasks make no project changes. Keep writes in the assigned scope and isolate conflicting outputs when needed.
+- Make reversible local choices and record those that affect evidence or later work. Return `SPECIFICATION_INCOMPLETE` if a required input, output, gate, resource class, or reviewer is missing.
+- Run the cheapest check that tests the gate. Return candidate artifacts, evidence pointers and versions, commands, gate results, deviations, and uncertainty. Include failed and inconclusive results. The Master accepts the task.
 
-Return the goal, work completed, evidence pointers, gate results, findings, uncertainty, review status, deviations, and a recommended disposition. The Master makes the final disposition.
+## Find guidance during the task
+
+Start with the task and role links. Resolve relative links from their source file. Jump to the heading or search for the term and read the relevant lines. Ask Master for the excerpt if a required file is inaccessible.
+
+- For imports, runtime versions, CPU, or accelerator visibility, see [verify the runtime](playbooks/environment-setup.md#verify-the-runtime).
+- For source versions, identifier mapping, or split leakage, see the matching checks in [data audit](playbooks/data-audit.md).
+- When a check fails, follow [defect diagnosis](playbooks/defect-diagnosis.md). When choosing a sufficient test, follow [staged verification](../principle-stage-verification/SKILL.md).
+- When executing a frozen run, use [experiment run](playbooks/experiment-run.md). When verifying someone else's run, use [reproducibility review](../research-reproducibility-review/SKILL.md).
 

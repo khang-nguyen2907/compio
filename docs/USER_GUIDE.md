@@ -46,6 +46,8 @@ The Master should route this to `research-how` and the representation-state prin
 
 Executable work requires a task contract with the objective, dependencies, resource class, inputs, outputs, gates, verification tier, review assignments, invalidation rules, budgets, and delegated authority. A clear routine request authorizes work within its stated scope. Project-shaping decisions need operator agreement.
 
+For spec-driven implementation, the Master uses the [worker dispatch prompt](../skills/research-engineering-mode/references/task-contract.md#worker-dispatch-prompt) to point one worker to one task in the accepted plan. It quotes the gate verbatim and owns the review and next-task decision. Implementation waits for an accepted plan entry.
+
 > Create a reviewed plan to reproduce the baseline. Separate CPU and GPU tasks, define pass/fail/inconclusive gates, and do not run training yet.
 
 Discussion, brainstorming, or a proposed idea does not authorize implementation or an experiment.
