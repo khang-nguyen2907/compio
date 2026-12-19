@@ -121,7 +121,7 @@ Do not improvise an undeclared playbook. Add one only after its workflow is desi
 
 ## Routed skills
 
-- **Spec-driven delivery:** [spec](../spec/SKILL.md), [plan](../plan/SKILL.md), [build](../build/SKILL.md).
+- **Spec-driven delivery:** [spec](../spec/SKILL.md), [plan](../plan/SKILL.md), [build](../build/SKILL.md), [handoff](../handoff/SKILL.md).
 - **Understand and explain:** [how](../research-how/SKILL.md), [why](../research-why/SKILL.md), [teach](../research-teach/SKILL.md), [plain language](../research-plain-language/SKILL.md), [recall](../research-recall/SKILL.md), [reframe](../research-reframe/SKILL.md), [in your own words](../research-in-your-own-words/SKILL.md).
 - **Challenge and design:** [architect](../research-architect/SKILL.md), [arena](../research-arena/SKILL.md), [swarm](../research-swarm/SKILL.md), [interrogate](../research-interrogate/SKILL.md), [research red team](../research-red-team/SKILL.md), [blast radius](../research-blast-radius/SKILL.md), [figure it out](../research-figure-it-out/SKILL.md).
 - **Research:** [paper study](../research-paper-study/SKILL.md), [literature review](../research-literature-review/SKILL.md), [hypothesis design](../research-hypothesis-design/SKILL.md), [experiment design](../research-experiment-design/SKILL.md), [interpretability](../research-interpretability/SKILL.md), [metric audit](../research-metric-audit/SKILL.md), [reproduce](../research-reproduce/SKILL.md), [error analysis](../research-error-analysis/SKILL.md), [model improvement](../research-model-improvement/SKILL.md), [run experiment](../research-run-experiment/SKILL.md).

@@ -97,6 +97,8 @@ compio status --summary
 
 Use `--takeover` to resume or switch when an active Master is already recorded, including after its previous native session has closed. The runtime rotates authority and preserves tasks, results and project state; the new Master does not have to repeat completed tasks or receive a manually copied token. Use `status --summary` for outstanding work and `status` for full task and attempt history. The operator chooses the destination Master; the launcher does not autonomously replace an unavailable provider.
 
+For standalone usage without enabling the cross-provider bridge, use [handoff](skills/handoff/SKILL.md) to reset a long session or switch providers independently (Claude Code, Codex, Antigravity) via `HANDOFF.md` and `handoffs/INDEX.tsv`.
+
 ## Project and development notes
 
 Install Compio as a standalone plugin in [Claude Code, Codex, or Antigravity](docs/INSTALLATION.md). This checkout's `AGENTS.md` applies the same workflow to Compio development.

@@ -9,9 +9,9 @@
     },
     {
       "family": "control-plane",
-      "skills": ["research-engineering-mode", "research-setup", "research-help", "customize-research-mode"],
-      "positive": "A user asks to start, route, explain, or customize a non-trivial research workflow.",
-      "negative": "A user asks one small factual question that needs no project state, setup, or workflow."
+      "skills": ["research-engineering-mode", "research-setup", "research-help", "customize-research-mode", "handoff"],
+      "positive": "A user asks to start, route, explain, customize, hand off, or resume a non-trivial workflow across sessions or providers.",
+      "negative": "A user asks one small factual question that needs no project state, setup, handoff, or workflow."
     },
     {
       "family": "explanation",

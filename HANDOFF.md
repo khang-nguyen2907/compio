@@ -1,37 +1,35 @@
-# Compio handoff
+# Compio Handoff
 
-## Resume this checkout
+## 1. Live State
+- **Date:** 2026-12-20
+- **Outgoing provider:** Gemini (Antigravity, Neon High Master)
+- **Mode:** `software`
+- **Branch / HEAD:** `main` at `dd95824` (uncommitted working tree adds upgraded `spec`/`plan`/`build` + standalone `handoff` skill)
+- **Running jobs:** None
 
-As of 2026-12-20, the latest changes are on `main` (on top of `0b6b47a`). Start Claude Code, Codex, or Antigravity (Gemini) in this Compio checkout and point it at this file. Read [AGENTS.md](AGENTS.md) (or [CLAUDE.md](CLAUDE.md) for Claude Code), run `git status --short`, and inspect the diff before editing. A new session in the same checkout can resume directly.
+## 2. Current Objective & Active Links
+- Harden Compio's standalone single-provider workflow across Claude Code, Codex, and Antigravity (cross-provider routing remains paused).
+- Active references: [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [REVIEW_FEEDBACK.md](REVIEW_FEEDBACK.md), [docs/INSTALLATION.md](docs/INSTALLATION.md), [assets/model-policy.json](assets/model-policy.json).
 
-## Current changes
+## 3. Done & Verified
+- **Committed (`0b6b47a`, `dd95824`):** Operator-terminal research checkpoints, transitive staleness & symlink output checks, tiered `model_profile` (`routine_review`/`complex_review`), code-mediated `compio review-loop` (`<= 2` revise rounds, `worker_env()` sanitized checks, fail-closed `parse_verdict`), 31 internal principles migrated to `skills/research-engineering-mode/principles/`, multi-target `scripts/stage_plugin.py --target portable|claude|gemini|codex`, and root [CLAUDE.md](CLAUDE.md).
+- **Uncommitted in working tree (reviewed `PASS`):**
+  - Upgraded [spec](skills/spec/SKILL.md) (86 lines), [plan](skills/plan/SKILL.md) (67 lines), and [build](skills/build/SKILL.md) (49 lines) to full dual-mode (General Software Engineering + Computational Biology Research) operational skills with `Non-Goals`, 3-tier `Always`/`Ask First`/`Never` boundaries, vertical slicing, `tasks/plan.md` + `tasks/todo.md`, and research round checkpoints.
+  - Added standalone 3-layer [handoff](skills/handoff/SKILL.md) skill (`HANDOFF.md` rolling snapshot `<= 80` lines + `handoffs/INDEX.tsv` + `handoffs/*.md` archive), allowed handoff files in [claude_master_guard.py](scripts/claude_master_guard.py), integrated routing/playbooks/docs, and added eval & unit-test coverage.
+- **Verification:** `python3 scripts/validate.py` PASS (`54` skills, `31` internal principles, `12` Claude agents), `python3 -m unittest discover -s evals` PASS (`70/70` tests, including live `agy plugin validate --strict` on `--target gemini`), `git diff --check` PASS.
 
-- **Single-source multi-provider plugin staging (`--target portable|claude|gemini|codex`):** [stage_plugin.py](scripts/stage_plugin.py) now compiles the single shared `agents/*.md` + `assets/model-policy.json` (`agent_profiles` + `role_defaults`) into native per-provider packages:
-  - `--target claude`: embeds per-role `model` and `effort` in Claude `agents/*.md` YAML frontmatter alongside `disallowedTools` and `skills`.
-  - `--target gemini`: emits Antigravity `agents/*.md` with `subagent: true`, `mainAgent: false`, `pro`/`flash` model tiers, `commandExecutionPolicy`, and conservative non-delegating native `tools` allowlists (verified with `agy plugin validate --strict`, `skills 53 · agents 12`).
-  - `--target codex`: stages `.codex-plugin/plugin.json`, `skills/`, `.claude-plugin/marketplace.json`, and generates 12 `codex-agents/<role>.toml` files with per-role `model`, `model_reasoning_effort`, and `sandbox_mode` (`tomllib`-verified) ready to copy into `~/.codex/agents/` or `<project>/.codex/agents/`.
-- Added root [CLAUDE.md](CLAUDE.md) for developing Compio in Claude Code, updated [docs/INSTALLATION.md](docs/INSTALLATION.md) and [README.md](README.md) with standalone single-provider setup instructions for both research projects and ordinary software projects, and added `evals/test_stage_plugin.py`.
-- The [spec](skills/spec/SKILL.md), [plan](skills/plan/SKILL.md), and [build](skills/build/SKILL.md) skills cover software and research. Software runs the approved plan to completion. Research runs the current build, train, eval, and report round, then pauses for discussion and approval.
-- The [Master workflow](skills/research-engineering-mode/SKILL.md) assigns independent ready tasks, requests independent review, and owns acceptance. The [dispatch template](skills/research-engineering-mode/references/task-contract.md#worker-dispatch-prompt) uses the approved task ID and quotes its gate verbatim. Default role skills preload. Pass project file paths and have agents follow skill and playbook links as needed.
-- The working tree now implements and tests [review findings](REVIEW_FEEDBACK.md) #1 through #13 (all P0, P1, and P2 #13) plus the Token & Review Efficiency suite:
-  - **Checkpoints & integrity (#2, #3, #11):** The [research checkpoint](skills/research-engineering-mode/references/research-checkpoints.md) requires operator approval in a separate interactive terminal after an accepted report; the bridge checks transitive upstream dependencies and checkpoint evidence, and rejects symlink outputs at candidate completion and acceptance.
-  - **Within-provider model/effort policy & tiered review (Package B + Token/Review Efficiency):** [validate.py](scripts/validate.py) validates `assets/model-policy.json` (including `master`, `complex_implementation`, `simple_implementation`, `routine_review`, `complex_review`, and `review` per provider). [provider_bridge.py](scripts/provider_bridge.py) and [compio.py](scripts/compio.py) support optional `model_profile` with explicit `models`/`efforts` overrides and surface `role_defaults` in `launch_master`.
-  - **Code-mediated bounded revise loop (`compio review-loop`):** [review_loop.py](scripts/review_loop.py) runs `Worker -> deterministic checks (worker_env sanitized) -> parallel specialist reviewers -> bounded REVISE (<= 2 rounds)` with 0 Master LLM tokens during mechanical revise rounds, archives and embeds a full Review Packet (contract, biological/scientific claim, verbatim gates, `git diff`, worker evidence), parses verdicts fail-closed (`VERDICT: PASS|REVISE|BLOCK|INCONCLUSIVE`), enforces upfront read-only/workspace/dependency validation on reviewer tasks, reports `verdict_rounds`, escalates immediately on `BLOCK`/`INCONCLUSIVE`/max rounds, and never auto-accepts. [claude_master_guard.py](scripts/claude_master_guard.py) allows `review-loop` while blocking `--check-cmd` (including argparse prefix abbreviations) so Claude Master cannot bypass its sandbox. All 5 reviewer agents and review docs adopt Review Packet startup, diff-first + targeted blast-radius tracing (catching silent ML/math/bio/architectural failures), and fail-closed turn budgets.
-  - **Skill catalog trim (#13):** Moved all 31 internal `principle-*` leaves out of top-level `skills/` into `skills/research-engineering-mode/principles/`, reducing always-on top-level skills from 84 to 53, with `guide_path()` and `validate_principles()` updated accordingly.
-  - **Guards, launchers & docs (#1, #4–#10, #12):** [gemini_worker_guard.py](scripts/gemini_worker_guard.py) blocks `swarm`; Claude workers deny `Grep`/`Glob` on `.compio/`; `launch_master` passes `--plugin-dir` for Claude and `--add-dir` (`skills/`, `agents/`) for Gemini; [claude_master_guard.py](scripts/claude_master_guard.py) permits setup adapters (`CLAUDE.md`, `AGENTS.md`, `research/sources/SOURCES.tsv`) and harmless trailing whitespace; pre-attempt `BLOCKED` tasks can be revised and re-dispatched under the same ID; Gemini omits `--print-timeout` when `timeout_s` is `None`; `Store.read()` consistently includes `"checkpoints": {}`; software-mode [plan](skills/plan/SKILL.md) and [worker.md](skills/research-engineering-mode/worker.md) align on default `CPU` resource class and reviewer declaration; [USER_GUIDE.md](docs/USER_GUIDE.md), [INSTALLATION.md](docs/INSTALLATION.md), and [README.md](README.md) are updated; and the 6 empty legacy root directories were removed.
-- The [Codex manifest](.codex-plugin/plugin.json) and [staging script](scripts/stage_plugin.py) package the shared skills for native use. See the [installation guide](docs/INSTALLATION.md) for Claude Code, Codex, and Antigravity.
-- The [model catalog](assets/model-policy.json) records six role preferences per provider (`master`, `complex_implementation`, `simple_implementation`, `routine_review`, `complex_review`, and backward-compatible `review`). Runtime defaults still use the existing pinned-model fields when `model_profile` is omitted.
+## 4. In-Progress / Unaccepted / Dirty State
+- Uncommitted working-tree changes for upgraded `spec`/`plan`/`build` and new `handoff` skill are verified and ready to commit.
 
-## Verification
+## 5. Locked Decisions & Gotchas
+- Keep cross-provider routing paused until single-provider performance and ergonomics are solid on Claude Code, Codex, and Antigravity.
+- `agy plugin validate --strict` only accepts model tiers (`pro`, `flash`, `flash_lite`, `inherit`) in Antigravity `agents/*.md` frontmatter, not raw slugs like `gemini-4-neon-medium`.
+- Keep `.compio/`, local credentials, and temporary qualification evidence out of packages and commits.
 
-`python3 scripts/validate.py` passed for 53 top-level skills, 31 internal principles, 12 Claude agents, manifests, model policy (`agent_profiles` + `role_defaults`), links, invariants, and behavior cases. All 70 tests passed with `python3 -m unittest discover -s evals` (including live `agy plugin validate --strict` on `--target gemini` and `tomllib` parsing of all 12 Codex `.toml` agents). `git diff --check` passed.
+## 6. Blockers & Operator Decisions
+- None blocking. Ready to commit the current working tree and stage/install the updated plugin for Claude Code, Codex, and Antigravity.
 
-Changes were executed using tiered parallel workers (`Gemini Neon Medium` for complex runtime/migration work, `Gemini Hydrogen Medium` for docs/skills) and tiered independent read-only reviewers (`Gemini Neon Medium` for `complex_review` — catching 2 security `BLOCK` findings + fail-open verdict + argparse `--c` prefix edge case on `review-loop`, all fixed and regression-tested; `Gemini Hydrogen High` for `routine_review` — passing T2 in 4 steps and cleanly returning fail-closed `INCONCLUSIVE` on P13 where shell checks were unavailable, then completed deterministically by Master).
-
-An earlier isolated live run observed 27.86 seconds of overlap between Codex and Claude workers. A Gemini reviewer passed both, and the Claude Master accepted both after the quote-handling fix. That run predates the latest checkpoint, guard, review-loop, and model policy changes; note that modifying `provider_bridge.py` and `gemini_worker_guard.py` updates `adapter_digest()`, so live bridge qualifications should be refreshed before real research dispatch. Production routes in `foundation-mhc-ii` remain unregistered from that experiment.
-
-## Resume priorities
-
-- All P0, P1 (#1–#12), P2 #13, and the Token & Review Efficiency suite (`routine_review`/`complex_review`, Review Packet + fail-closed budgets, `compio review-loop`) are implemented, reviewed, and locally tested. Ready to commit this milestone once you inspect the diff.
-- Remaining P2 architectural items in [REVIEW_FEEDBACK.md](REVIEW_FEEDBACK.md): #14 (cleaner Core Engineering vs CompBio Domain Pack layering) and #15 (qualification diagnostics such as `compio doctor --qualifications`).
-- Keep cross-provider routing changes paused unless explicitly resumed. Keep `.compio/`, local credentials, and temporary qualification evidence out of a shared checkout or package.
+## 7. Exact Resume Point
+1. Inspect `git status --short` and commit the `spec`/`plan`/`build` + `handoff` milestone when ready.
+2. Stage and install standalone plugins with `python3 scripts/stage_plugin.py --target <claude|gemini|codex> .compio/plugin-<provider>` to test on a real software or research project.
+3. Optional next P2 items in [REVIEW_FEEDBACK.md](REVIEW_FEEDBACK.md): `#14` (Core Engineering vs CompBio Domain Pack layering) and `#15` (qualification diagnostics).

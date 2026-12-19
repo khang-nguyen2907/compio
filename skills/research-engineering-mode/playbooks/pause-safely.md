@@ -5,5 +5,5 @@
 3. Preserve code, configs, logs, predictions, checkpoints, and partial outputs with status labels.
 4. Update task state, decision log, invalidated evidence, blockers, and exact resume command or action.
 5. Verify that immutable baseline and accepted artifacts remain intact.
-6. Return a compact pickup brief.
+6. Run [handoff](../../handoff/SKILL.md) to write the rolling `HANDOFF.md` snapshot and archive prior state in `handoffs/INDEX.tsv` + `handoffs/*.md`, then return a compact pickup brief.
 

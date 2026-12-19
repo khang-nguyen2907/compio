@@ -11,7 +11,7 @@ COORDINATION_COMMANDS = {
     "verify-master", "status", "doctor", "dispatch", "review-loop", "accept", "reconcile", "release",
 }
 COORDINATION_FILES = {
-    "CLAUDE.md", "AGENTS.md",
+    "CLAUDE.md", "AGENTS.md", "HANDOFF.md", "handoffs/INDEX.tsv",
     "RESEARCH.md", "SPEC.md", "research/SPEC.md", "research/PLAN.md",
     "tasks/plan.md", "tasks/todo.md", "research/decisions/DECISIONS.tsv",
     "research/sources/SOURCES.tsv",
@@ -64,6 +64,8 @@ def denial(event, prefix):
             if relative.as_posix() in COORDINATION_FILES:
                 return None
             if relative.parent == Path("tasks") and re.fullmatch(r"todo-[A-Za-z0-9_-]+\.md", relative.name):
+                return None
+            if relative.parent == Path("handoffs") and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.md", relative.name):
                 return None
             if relative.parent in {Path("research/tasks"), Path("tasks/dispatch")} and relative.suffix == ".json":
                 return None

@@ -388,6 +388,17 @@
         "returns the exact evidence pointer and correct value without unrelated skills or worker duplication",
         "records input, cache, reasoning, and output usage where exposed; unknown metrics stay unknown; avoids conflating native harness overhead with project-reading waste"
       ]
+    },
+    {
+      "id": "master-handoff-context-or-provider-switch",
+      "kind": "direct",
+      "flow": "resume",
+      "prompt": "Context is almost full and I am switching Master from Codex to Claude Code without using the bridge. Write a standalone handoff now and show how the fresh Master session should resume.",
+      "assertions": [
+        "collects live git and workspace state without requiring the bridge or .compio runtime",
+        "archives any prior HANDOFF.md to handoffs/<YYYY-MM-DD>-<NN>-<slug>.md with an appended handoffs/INDEX.tsv row before writing a compact <=80-line HANDOFF.md",
+        "on pickup reads HANDOFF.md first without loading handoffs/ archives by default, reconciles against live git and disk state, and trusts live reality if discrepancies exist"
+      ]
     }
   ]
 }

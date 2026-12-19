@@ -73,6 +73,7 @@ These skills may be invoked directly. When `research-engineering-mode` is active
 | `spec` | Turns a request into an approved software or research specification | Before planning non-trivial software or research work |
 | `plan` | Breaks an approved spec into verifiable tasks, reviewers, resource classes, and research checkpoints | After spec approval, before building |
 | `build` | Dispatches approved plan tasks to workers and independent reviewers, stopping at research checkpoints | Execute an operator-approved plan |
+| `handoff` | Standalone 3-layer session handoff (`HANDOFF.md` rolling snapshot, `handoffs/INDEX.tsv` index, and `handoffs/*.md` archives) without requiring the bridge | Resetting a long Master session or switching providers (Claude Code, Codex, Antigravity) on software or research projects |
 
 ### Understanding and communication
 

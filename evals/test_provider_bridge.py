@@ -1030,10 +1030,15 @@ class BridgeTests(unittest.TestCase):
         project = self.project.resolve()
         prefix = [sys.executable, str(ROOT / 'scripts/compio.py'), '--project', str(project), '--master-session', 'a' * 32]
         base_cmd = ' '.join(prefix) + ' status --summary'
-        for rel in ('CLAUDE.md', 'AGENTS.md', 'research/sources/SOURCES.tsv'):
+        for rel in ('CLAUDE.md', 'AGENTS.md', 'HANDOFF.md', 'handoffs/INDEX.tsv',
+                    'handoffs/2026-12-20-01-checkpoint.md', 'research/sources/SOURCES.tsv'):
             with self.subTest(file=rel):
                 event = {'tool_name': 'Write', 'tool_input': {'file_path': rel}, 'cwd': str(project)}
                 self.assertIsNone(claude_master_guard.denial(event, prefix))
+        for denied_file in ('handoffs/script.py', 'handoffs/nested/a.md', 'handoffs/../escape.md'):
+            with self.subTest(denied_file=denied_file):
+                event = {'tool_name': 'Write', 'tool_input': {'file_path': denied_file}, 'cwd': str(project)}
+                self.assertIsNotNone(claude_master_guard.denial(event, prefix))
         for allowed in (base_cmd, f'  {base_cmd}\t', f'{base_cmd}\n', f'\t{base_cmd}  \n ',
                         ' '.join(prefix) + ' review-loop --worker-task tasks/dispatch/W1.json --reviewer-task tasks/dispatch/R1.json'):
             with self.subTest(allowed=allowed):
