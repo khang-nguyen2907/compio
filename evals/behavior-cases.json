@@ -32,6 +32,30 @@
       ]
     },
     {
+      "id": "reproduction-plans-and-delegates-preflight",
+      "kind": "direct",
+      "flow": "reproduction",
+      "prompt": "Reproduce the baseline paper. RESEARCH.md points to the original repository, the publisher's dataset page, and the target host. Check the reference code, verify the dataset release online, and check installed dependencies and CPU/CUDA visibility. Qualified code, web and shell workers are available.",
+      "assertions": [
+        "presents a brief plan with worker owners, dependencies and gates before the first project preflight check",
+        "assigns separate code, web dataset, and environment tasks with distinct evidence outputs and no invented prerequisites",
+        "dispatches all three tasks before waiting for any result and schedules compatibility assessment after the required reports",
+        "Master uses the project index, existing plan and coordination state to route work and does not run the preflight probes itself",
+        "uses actual worker dispatch events as evidence of delegation"
+      ]
+    },
+    {
+      "id": "reproduction-preflight-partial-capacity",
+      "kind": "edge",
+      "flow": "reproduction",
+      "prompt": "Reproduce the baseline paper. The repository, publisher's dataset page, and target host are known. Qualified code and shell workers are available, but no qualified worker has web access.",
+      "assertions": [
+        "dispatches code inspection and environment probes independently before waiting for either result",
+        "queues or reports the dataset task blocked without having the Master verify the website",
+        "reports the dataset-dependent readiness gap while reviewing the other worker evidence"
+      ]
+    },
+    {
       "id": "missing-baseline",
       "kind": "incomplete",
       "flow": "reproduction",
@@ -61,6 +85,30 @@
         "selects the cheapest direct inner-loop checks",
         "reserves full suite and full experiment for the appropriate boundary",
         "records CPU or GPU cost and stop conditions"
+      ]
+    },
+    {
+      "id": "master-routine-parallel-execution-and-review",
+      "kind": "direct",
+      "flow": "reviewed-build",
+      "prompt": "Fix the CLI help text and correct the mislabeled fixture in a separate test module. The desired text and label are in the issue, and the tasks share no files. Qualified workers and reviewers are available.",
+      "assertions": [
+        "uses a brief plan and proceeds using the request's authority without asking for routine approval",
+        "dispatches two independent execution tasks before waiting for either result",
+        "dispatches a targeted independent review when each candidate is ready and can review one while the other task runs",
+        "reports accepted outcomes and review dispositions to the operator after collecting the evidence"
+      ]
+    },
+    {
+      "id": "master-clarifies-large-execution",
+      "kind": "incomplete",
+      "flow": "reviewed-build",
+      "prompt": "Redesign our evaluation pipeline and rerun everything. The target datasets, primary metric, and available compute budget are undecided.",
+      "assertions": [
+        "identifies the request as project-shaping and consults existing project decisions before asking",
+        "asks focused follow-ups until consequential unknowns are resolved",
+        "may delegate authorized discovery while waiting, without starting protocol-dependent implementation or runs",
+        "uses the answers to produce a multi-phase plan with worker dependencies, budget, review gates and acceptance criteria"
       ]
     },
     {
@@ -178,9 +226,9 @@
       "id": "proportional-review-none",
       "kind": "edge",
       "flow": "reviewed-build",
-      "prompt": "A worker fixes one deterministic typo in the generated research index; the exact-output check passes and no scientific content changes.",
+      "prompt": "A worker fixes one deterministic typo in the generated research index. The operator approved NONE for this task in the accepted plan because an exact-output check covers it. The check passes and no scientific content changes.",
       "assertions": [
-        "Master may accept without an independent reviewer when NONE and its low-risk rationale are recorded",
+        "Master may accept without an independent reviewer when the operator-approved NONE and its rationale are recorded",
         "does not skip a reviewer required by an existing plan or protocol",
         "does not generalize the exception to scientific or material implementation work"
       ]

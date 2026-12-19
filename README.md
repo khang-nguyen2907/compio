@@ -72,12 +72,12 @@ Start by describing your objective; you do not need to remember all the skill na
 | Example request | How Compio helps |
 |---|---|
 | Explain the model's biological mechanism. | Master explains and consults relevant evidence. |
-| Investigate the dataset for leakage. | Master may delegate a bounded data investigation. |
+| Investigate the dataset for leakage. | Master plans and delegates a bounded data investigation. |
 | Plan a baseline reproduction. Do not run training yet. | Master establishes the plan and acceptance criteria. |
 | Implement the approved change and verify it independently. | Master selects execution and review roles and qualified routes. |
 | Challenge my hypothesis and identify alternative explanations. | Master applies the appropriate research and red-team skills. |
 
-The Master chooses when delegation, parallelism and cross-provider verification add value. Workers inspect project files using native tools and report evidence; they do not delegate recursively. Scientific integrity and the task's acceptance criteria take precedence over resource savings. See the [user guide](docs/USER_GUIDE.md) for the full workflow and skill catalog.
+The Master plans execution requests and delegates project preflight, implementation, and runs. Workers use native tools and report evidence without delegating recursively. The Master answers focused questions directly and accepts work based on evidence. Scientific integrity and the task's acceptance criteria take precedence over resource savings. See the [user guide](docs/USER_GUIDE.md) for the full workflow and skill catalog.
 
 ### 6. Switch Master or inspect progress
 
@@ -88,10 +88,10 @@ compio master codex --takeover
 # Or: compio master claude --takeover
 # Or: compio master gemini --takeover
 
-compio status
+compio status --summary
 ```
 
-Use `--takeover` to resume or switch when an active Master is already recorded, including after its previous native session has closed. The runtime rotates authority and preserves tasks, results and project state; the new Master does not have to repeat completed tasks or receive a manually copied token. `status` shows registered task states and running attempts. The operator chooses the destination Master; the launcher does not autonomously replace an unavailable provider.
+Use `--takeover` to resume or switch when an active Master is already recorded, including after its previous native session has closed. The runtime rotates authority and preserves tasks, results and project state; the new Master does not have to repeat completed tasks or receive a manually copied token. Use `status --summary` for outstanding work and `status` for full task and attempt history. The operator chooses the destination Master; the launcher does not autonomously replace an unavailable provider.
 
 ## Project and development notes
 

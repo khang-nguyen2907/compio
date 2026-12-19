@@ -154,11 +154,14 @@ def validate_links() -> None:
 def validate_required_text() -> None:
     main = (ROOT / "skills/research-engineering-mode/SKILL.md").read_text(encoding="utf-8")
     requirements = {
-        "Master execution boundary": "Delegate material implementation, bulk investigation, experiments, and independent verification according to risk.",
+        "Master execution boundary": "presents a proportionate plan before project preflight and delegates execution, including brief read-only preflight checks.",
+        "dispatch before waiting": "Dispatch ready independent tasks before waiting for results",
+        "request triage": "## Triage every request",
+        "independent review dispatch": "The Master dispatches independent reviewers when candidate evidence is ready.",
         "centralized delegation": "Only the active Master may dispatch agents.",
         "no recursive delegation": "Workers may request assistance but must never spawn or delegate agents",
         "state before dispatch": "Check active tasks, assignments, provider workload, relevant capabilities, observed quota and qualification before dispatch",
-        "Master read-only fast path": "inspect bounded read-only evidence",
+        "Master read-only fast path": "For a focused question in discussion, inspect bounded read-only evidence directly",
         "immutable sources": "Baseline and registered reference-source papers, supplements, code, and snapshots are immutable.",
         "worker self-acceptance": "Workers and reviewers cannot accept their own work.",
         "operator collaboration": "research collaborator and orchestrator",
@@ -180,8 +183,8 @@ def validate_required_text() -> None:
             fail(ROOT / "skills/principle-explain-the-number/SKILL.md", f"metric contract lacks {needle}")
 
     task_contract = (ROOT / "skills/research-engineering-mode/references/task-contract.md").read_text(encoding="utf-8")
-    if "`NONE` with a risk-based rationale" not in task_contract:
-        fail(ROOT / "skills/research-engineering-mode/references/task-contract.md", "review selection is not risk-proportional")
+    if "operator-approved `NONE` with a recorded rationale" not in task_contract:
+        fail(ROOT / "skills/research-engineering-mode/references/task-contract.md", "review exception lacks operator authority or a recorded rationale")
 
     budget = (ROOT / "skills/principle-guard-the-budget/SKILL.md").read_text(encoding="utf-8")
     if "Never use it to lower the evidence bar" not in budget:

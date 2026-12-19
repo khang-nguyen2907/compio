@@ -465,6 +465,30 @@ def smoke(providers):
     return results
 
 
+def summarize_status(state):
+    tasks = {}
+    for tid, task in state["tasks"].items():
+        if task["acceptance"] == "ACCEPTED":
+            continue
+        summary = {key: task[key] for key in ("role", "status", "acceptance")}
+        if task["attempts"]:
+            latest = task["attempts"][-1]
+            summary["latest_attempt"] = {
+                key: latest[key] for key in ("id", "provider", "model_requested", "status", "reason", "result")
+                if latest.get(key) is not None
+            }
+        if task["status"] == "BLOCKED" and task.get("blocked"):
+            summary["blocked"] = task["blocked"]
+        tasks[tid] = summary
+    return {
+        "master": state["master"],
+        "providers": {provider: sorted(records) for provider, records in state["providers"].items()},
+        "running_by_provider": state["running_by_provider"],
+        "accepted_task_count": len(state["tasks"]) - len(tasks),
+        "tasks": tasks,
+    }
+
+
 def launch_master(store, provider, takeover):
     """Operator terminal entry point; rotate authority and exec the native UI.
 
@@ -496,7 +520,8 @@ def launch_master(store, provider, takeover):
               f"and provider orchestration reference when relevant. For every Compio command use this exact command prefix: `{command_prefix}`. "
               f"First execute `{command_prefix} verify-master`; report the actual authorization result and stop if blocked. "
               "This is a session reference; Compio reads its private capability itself. Do not open the capability file, claim again, print credentials, or dispatch while reconstructing state. "
-              "Read Compio status, reconstruct only the relevant project context and report outstanding work. "
+              f"Run `{command_prefix} status --summary` at startup and before each dispatch. "
+              "Use full status when you need task history. Reconstruct only the relevant project context and report outstanding work. "
               "Do not repeat accepted tasks; wait for the operator's next instruction.")
     argv = [obs["binary"], "--prompt-interactive", prompt] if provider == "gemini" else [obs["binary"], prompt]
     print(f"compio: {provider} Master authorized; opening native session. No token copy needed.", flush=True)
@@ -515,6 +540,7 @@ def main():
     sub.add_parser("release")
     sub.add_parser("verify-master", help="validate current Master authority without changing project state")
     c = sub.add_parser("status"); c.add_argument("--probe", action="store_true")
+    c.add_argument("--summary", action="store_true", help="show outstanding tasks, latest attempts and registered provider profiles")
     c = sub.add_parser("doctor"); c.add_argument("--quota", action="store_true")
     c = sub.add_parser("smoke", help="synthetic connectivity only; consumes subscription quota"); c.add_argument("--provider", choices=bridge.PROVIDERS); c.add_argument("--confirm", action="store_true")
     c = sub.add_parser("qualify"); c.add_argument("provider", choices=bridge.PROVIDERS); c.add_argument("--access", choices=["read-only","candidate-write"], required=True); c.add_argument("--external", choices=bridge.EXTERNAL_CAPABILITIES, action="append", default=[]); c.add_argument("--role", help="optional narrower role tool profile"); c.add_argument("--evidence", required=True); c.add_argument("--model"); c.add_argument("--effort", help="reasoning effort used in qualification evidence"); c.add_argument("--confirm", action="store_true")
@@ -555,8 +581,11 @@ def main():
             s["running_by_provider"] = {p: sum(a["provider"] == p and a["status"] == "RUNNING"
                                              for t in s["tasks"].values() for a in t["attempts"])
                                         for p in bridge.PROVIDERS}
-            for task in s["tasks"].values():
-                task.pop("task", None)
+            if args.summary:
+                s = summarize_status(s)
+            else:
+                for task in s["tasks"].values():
+                    task.pop("task", None)
             if args.probe:
                 s["live_providers"] = [bridge.probe(p, store.project, quota=True) for p in bridge.PROVIDERS]
             emit(s); return 0

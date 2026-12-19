@@ -81,7 +81,7 @@ Deliverables:
 Gate:
 
 - Workers cannot accept their own work.
-- Reviewers required by claim strength, blast radius, or a locked plan cannot be skipped; low-risk deterministic tasks may record `NONE` with rationale.
+- The Master dispatches independent review for worker candidates. Any operator-approved `NONE` requires a recorded rationale and must respect the locked plan and protocol.
 - Full suites and full experiments do not run in inner loops.
 - The Master accepts only evidence packages tied to the current code, data, config, and checkpoint fingerprints.
 

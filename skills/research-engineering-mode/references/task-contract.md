@@ -8,7 +8,7 @@ Every executable task declares:
 - Expected outputs and canonical artifact locations.
 - Pass, fail, and inconclusive gates.
 - Verification tier and expected runtime.
-- Required reviewers, or `NONE` with a risk-based rationale.
+- Independent reviewers and their gates, or an operator-approved `NONE` with a recorded rationale.
 - Evidence invalidated by a change.
 - Time, token, compute, storage, and external-service budget.
 - Decisions the worker may make without the operator.
@@ -24,7 +24,7 @@ Verification tiers:
 
 Do not use `T4` or `T5` as an inner-loop check. A task is not ready when a required field is absent.
 
-Select review by consequence: code and scope for material implementation changes; biology for biological interpretation; evaluation for metrics, splits, or results; reproducibility for releases and scientific runs; novelty review for novelty-bearing ideas. A low-risk deterministic change may rely on its direct check without a separate reviewer. Never skip a reviewer already required by a locked plan or protocol.
+Select review by consequence: code and scope for material implementation changes; biology for biological interpretation; evaluation for metrics, splits, or results; reproducibility for releases and scientific runs; novelty review for novelty-bearing ideas. For routine work, give a reviewer a targeted scope and a direct check. The Master dispatches the review once the candidate is ready and records its disposition before acceptance. Any operator-approved exception must respect the locked plan and protocol.
 
 
 ## Provider-independent execution

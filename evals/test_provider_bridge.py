@@ -46,6 +46,9 @@ if os.environ.get('COMPIO_EXECUTION_ROLE')=='master':
  env={{k:v for k,v in os.environ.items() if not k.startswith('COMPIO_')}}
  prefix=[sys.executable,os.environ['TEST_MASTER_RUNTIME'],'--project',str(Path.cwd()),'--master-session',session]
  subprocess.run(prefix+['verify-master'],env=env,check=True)
+ assert 'status --summary` at startup and before each dispatch' in argv[-1]
+ snapshot=json.loads(subprocess.check_output(prefix+['status','--summary'],env=env))
+ assert snapshot['master']['provider'] == ('gemini' if name == 'agy' else name)
  task=os.environ.get('TEST_MASTER_ACCEPT_TASK','T1')
  if task=='none': sys.exit(0)
  result=subprocess.run(prefix+['accept',task,'--evidence','native Master handoff fixture'],env=env,check=False)
@@ -299,6 +302,45 @@ class BridgeTests(unittest.TestCase):
         attempts=self.call('status')[1]['tasks']['T1']['attempts']
         self.assertEqual([a['status'] for a in attempts],['FAILED','CANDIDATE'])
         self.assertEqual(attempts[0]['reason'],'QUOTA_EXHAUSTED')
+
+    def test_status_summary_keeps_outstanding_work_and_full_history_available(self):
+        self.qualify('claude', 'codex')
+        self.assertEqual(self.call('dispatch', self.task('Accepted', ['claude']))[0], 0)
+        self.assertEqual(self.call('accept', 'Accepted', '--evidence', 'fixture direct check')[0], 0)
+        rc, candidate = self.call('dispatch', self.task('Pending', ['claude', 'codex'], objective='QUOTA_FIXTURE'))
+        self.assertEqual(rc, 0, candidate)
+        self.assertEqual(self.call('dispatch', self.task('Blocked', ['gemini']))[1]['status'], 'BLOCKED')
+
+        state_file = self.project / '.compio/state.json'
+        before = state_file.read_bytes()
+        rc, summary = self.call('status', '--summary')
+        self.assertEqual(rc, 0, summary)
+        self.assertEqual(summary['master']['provider'], 'claude')
+        self.assertNotIn('digest', summary['master'])
+        self.assertNotIn('live_providers', summary)
+        self.assertEqual(summary['accepted_task_count'], 1)
+        self.assertEqual(set(summary['tasks']), {'Pending', 'Blocked'})
+        pending = summary['tasks']['Pending']
+        self.assertEqual(pending['status'], 'CANDIDATE')
+        self.assertEqual(pending['latest_attempt']['id'], 'a002')
+        self.assertEqual(pending['latest_attempt']['provider'], 'codex')
+        self.assertEqual(pending['latest_attempt']['result'], candidate['result'])
+        self.assertNotIn('attempts', pending)
+        self.assertNotIn('latest_attempt', summary['tasks']['Blocked'])
+        self.assertEqual(summary['tasks']['Blocked']['blocked'][0]['reason'], 'UNQUALIFIED_OR_CHANGED')
+
+        rc, full = self.call('status')
+        self.assertEqual(rc, 0, full)
+        self.assertEqual(full['tasks']['Accepted']['acceptance'], 'ACCEPTED')
+        self.assertEqual(len(full['tasks']['Pending']['attempts']), 2)
+        self.assertEqual(summary['providers'], {provider: sorted(records) for provider, records in full['providers'].items()})
+        self.assertLess(len(json.dumps(summary)), len(json.dumps(full)))
+        rc, probed = self.call('status', '--summary', '--probe')
+        self.assertEqual(rc, 0, probed)
+        self.assertEqual({p['provider'] for p in probed.pop('live_providers')}, {'claude', 'codex', 'gemini'})
+        self.assertEqual(probed, summary)
+        self.assertEqual(state_file.read_bytes(), before)
+
     def test_worker_cannot_claim_dispatch_or_qualify(self):
         env=dict(self.env,COMPIO_EXECUTION_ROLE='worker')
         for args in [('claim','--provider','codex','--takeover'),('dispatch',self.task()),('qualify','claude','--access','read-only','--evidence',str(self.evidence),'--confirm')]:
@@ -370,6 +412,10 @@ class BridgeTests(unittest.TestCase):
             else:self.fail('two simultaneous tasks on Claude not observed')
             self.assertEqual(state['tasks']['slow']['attempts'][0]['provider'],'claude')
             self.assertEqual(state['tasks']['second']['attempts'][0]['provider'],'claude')
+            summary = self.call('status', '--summary')[1]
+            self.assertEqual(summary['running_by_provider']['claude'], 2)
+            for tid in ('slow', 'second'):
+                self.assertEqual(summary['tasks'][tid]['latest_attempt']['status'], 'RUNNING')
             self.assertEqual(self.call('dispatch',first)[0],2)
             r=self.call('dispatch',self.task('third',['codex']))[1]
             self.assertEqual(r['provider'],'codex')

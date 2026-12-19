@@ -2,10 +2,10 @@
 
 Read-only investigation of a baseline paper, supplementary material, original code, data, evaluation, and claims.
 
-1. Read `RESEARCH.md`. State the question, scope, immutable sources, and writable artifacts.
-2. Map the paper, supplement, code, configs, checkpoints, datasets, databases, and cited methods. Record mutable-source versions.
-3. Dispatch only the needed workstreams: paper and claims; code and representation flow; data and provenance; evaluation; domain evidence.
-4. Trace the path needed for the question: biological entity, source record, model example, representation, prediction, metric, and claim.
+1. Read `RESEARCH.md`. State the question, scope, known immutable sources, writable artifacts, and workstream plan.
+2. Dispatch only the needed workstreams: paper and claims; code and representation flow; data and provenance; evaluation; domain evidence. Start all ready independent assignments before waiting for any report, within available worker capacity.
+3. Have the assigned workers map the relevant paper, supplement, code, configs, checkpoints, datasets, databases, and cited methods. Record mutable-source versions.
+4. Have workers trace the path needed for the question: biological entity, source record, model example, representation, prediction, metric, and claim.
 5. Reconcile paper, code, data, and external evidence. Preserve unresolved contradictions.
 6. Challenge decision-relevant claims. Check claim alignment, split validity, statistical independence, and alternative explanations.
 7. Assign a worker to update only the affected canonical artifacts. Replace canonical statements instead of appending paraphrases.

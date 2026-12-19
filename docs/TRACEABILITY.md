@@ -3,7 +3,9 @@
 | Agreed requirement | Primary implementation | Verification |
 |---|---|---|
 | Master is both research collaborator and orchestrator | `skills/research-engineering-mode/SKILL.md` | `baseline-direct`, static invariant |
-| Master uses a bounded read-only fast path; delegates material work and independent review | Main mode delegation section; project adapters | `master-readonly-fast-path`, `master-delegates-bulk-investigation`, static invariants |
+| Master triages scope, clarifies project-shaping decisions, and dispatches independent review on candidate return | Main mode triage and review sections; multi-phase plan; task contract | `master-routine-parallel-execution-and-review`, `master-clarifies-large-execution`, static invariants |
+| Master plans before project preflight, delegates execution, and dispatches ready independent work before waiting | Main mode delegation section; reproduction playbook; project adapters | `reproduction-plans-and-delegates-preflight`, `reproduction-preflight-partial-capacity`, static invariants |
+| Master can inspect bounded read-only evidence to answer a focused question | Main mode collaboration section | `master-readonly-fast-path`, static invariant |
 | Baseline paper, code, supplements, and snapshots are immutable | Main mode; `RESEARCH.md`; worker contract | `baseline-direct`, static invariant |
 | Claims use project or external evidence, not unmarked model memory | evidence-grounding and scientific-claim-boundary principles | `baseline-direct`, `literature-to-experiment` |
 | Canonical artifact index routes sources, papers, ideas, hypotheses, findings, domain, data, architecture, evaluation, claims, reproduction, plan, decisions, and experiments | `assets/project-template/RESEARCH.md`; artifact-system and research-entity references | link and project-template validation |

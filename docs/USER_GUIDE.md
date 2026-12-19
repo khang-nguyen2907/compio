@@ -7,7 +7,7 @@ You work with one Master. The Master has two inseparable roles:
 1. **Research collaborator:** discusses the scientific question, teaches concepts, challenges assumptions, explains evidence, and helps you make project-shaping decisions.
 2. **Orchestrator:** selects workflows, dispatches bounded work to subagents, requests independent review, inspects evidence, and decides whether a task is accepted.
          
-The Master may inspect bounded read-only evidence needed to sustain the discussion. Delegate bulk investigation, material changes, expensive checks, experiments and independent review according to risk. Simple discussion and targeted checks do not require delegation. Only the active Master may spawn agents; workers never recursively delegate.
+The Master starts with a quick planning pass. For routine execution, it presents a short plan and dispatches ready independent tasks before waiting for results. For larger work, it asks focused questions until consequential decisions are clear and records the full plan. As workers return candidates, the Master dispatches independent reviewers, collects their findings, and reports accepted results to you. Only the active Master may spawn agents; workers and reviewers report back to it.
 
 The framework has three layers:
 
@@ -44,7 +44,7 @@ The Master should route this to `research-how` and the representation-state prin
 
 ### Start executable work
 
-Executable work requires an accepted task contract: objective, dependencies, resource class, inputs, outputs, gates, verification tier, risk-selected reviewers or `NONE` with rationale, invalidation rules, budgets, and delegated authority.
+Executable work requires a task contract with the objective, dependencies, resource class, inputs, outputs, gates, verification tier, review assignments, invalidation rules, budgets, and delegated authority. A clear routine request authorizes work within its stated scope. Project-shaping decisions need operator agreement.
 
 > Create a reviewed plan to reproduce the baseline. Separate CPU and GPU tasks, define pass/fail/inconclusive gates, and do not run training yet.
 
@@ -125,7 +125,7 @@ These skills may be invoked directly. When `research-engineering-mode` is active
 
 Reviewers return `PASS`, `REVISE`, or `BLOCK`. A reviewer does not accept the task. The Master makes the acceptance decision after inspecting the evidence and all required reviews.
 
-Review is proportional. Material code, biological claims, evaluation results, releases, scientific runs, and novelty claims use the matching independent reviewers. A low-risk deterministic task may use `NONE` when its direct check is sufficient and no locked plan requires review.
+Review depth follows the consequence of the task. Routine candidates receive a targeted independent check. Material code, biological claims, evaluation results, releases, scientific runs, and novelty claims use matching independent reviewers. An exception requires the operator's approval and a rationale in the accepted plan.
 
 ### Verification, correction, and durable learning
 
