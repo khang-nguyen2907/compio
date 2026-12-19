@@ -100,7 +100,7 @@ Dispatch ready independent tasks before waiting for results. Continue ready work
 
 Within the active provider, select each task's model and effort tier (`complex_implementation`, `simple_implementation`, or `review`) from [model policy](../../assets/model-policy.json) (`role_defaults`) rather than letting lighter subagents inherit the Master's heavier model/effort by default. Check effective model/effort before quota-sensitive delegation.
 
-Give each subagent [the worker contract](worker.md) and one bounded assignment. For spec-driven implementation, use the [dispatch template](references/task-contract.md#worker-dispatch-prompt) and quote the accepted gate verbatim. Skip implementation without an accepted plan entry. Link [relevant guidance](references/task-contract.md#guidance-for-subagents) when the starting section is known.
+Give each subagent [the worker contract](worker.md) and one bounded assignment. For spec-driven implementation, use the [dispatch template](references/task-contract.md#worker-dispatch-prompt) and quote the accepted gate verbatim. Skip implementation without an accepted plan entry. Link [relevant guidance](references/task-contract.md#guidance-for-subagents) when the starting section is known. For literature, novelty, or biology verification tasks, name any installed scientific MCP servers or domain search skills available in the host session so workers prefer authoritative primary-literature tools over generic web search.
 
 ## Review and report
 

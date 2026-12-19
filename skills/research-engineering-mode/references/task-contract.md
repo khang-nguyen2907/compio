@@ -32,6 +32,7 @@ Preload the role's default `skills`. Share project files by path. Link to task-s
 
 - **Native:** Include the role and worker contract source paths for relative links.
 - **Bridge:** Optionally set `guides` with package-relative pointers, such as `skills/research-engineering-mode/playbooks/environment-setup.md#verify-the-runtime`. The bridge supplies the source paths.
+- **Scientific MCPs and domain skills:** Before dispatching external research roles (`literature-worker`, `novelty-reviewer`, `biology-reviewer`), check which scientific MCP servers and domain search skills are available in the active host session (Claude Code, Codex, or Antigravity — e.g., Consensus, PubMed, OpenAlex, UniProt, ClinVar) and name the approved ones explicitly in the dispatch prompt. Keep offline code, scope, data, evaluation, and reproducibility roles free of unapproved external calls.
 
 ## Required task details
 

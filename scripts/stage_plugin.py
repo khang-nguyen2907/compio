@@ -17,8 +17,10 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from provider_bridge import (  # noqa: E402
     GEMINI_DELEGATION_TOOLS,
+    GEMINI_MCP_TOOLS,
     GEMINI_READ_TOOLS,
     GEMINI_SHELL_TOOLS,
+    GEMINI_WEB_TOOLS,
     GEMINI_WRITE_TOOLS,
 )
 
@@ -37,6 +39,7 @@ PACKAGE_PATHS = (
 )
 TARGETS = ("portable", "claude", "gemini", "codex")
 WRITE_TOOLS = frozenset({"Write", "Edit", "NotebookEdit"})
+EXTERNAL_RESEARCH_ROLES = frozenset({"literature-worker", "novelty-reviewer", "biology-reviewer"})
 
 
 def parse_canonical_agent(path: Path) -> dict[str, object]:
@@ -131,11 +134,15 @@ def render_gemini_agent(agent: dict[str, object], model: str) -> str:
     tier = "flash" if model.startswith("gemini-4-hydrogen") else "pro"
     writable = bool(agent["writable"])
     shell = bool(agent["shell"])
+    allow_external = str(agent["name"]) in EXTERNAL_RESEARCH_ROLES
     tools = list(GEMINI_READ_TOOLS)
     if writable:
         tools.extend(GEMINI_WRITE_TOOLS)
     if shell:
         tools.extend(GEMINI_SHELL_TOOLS)
+    if allow_external:
+        tools.extend(GEMINI_WEB_TOOLS)
+        tools.extend(GEMINI_MCP_TOOLS)
     if overlap := GEMINI_DELEGATION_TOOLS.intersection(tools):
         raise ValueError(f"delegation tools must never be emitted: {sorted(overlap)}")
     exec_policy = "sandbox" if shell else "off"
@@ -147,6 +154,7 @@ def render_gemini_agent(agent: dict[str, object], model: str) -> str:
         "mainAgent: false",
         f"model: {tier}",
         f'commandExecutionPolicy: "{exec_policy}"',
+        f"inheritMcp: {'true' if allow_external else 'false'}",
         f"tools: {json.dumps(tools)}",
         "---",
     ]
@@ -159,6 +167,7 @@ def _toml_string(value: str) -> str:
 
 def render_codex_agent(agent: dict[str, object], model: str, effort: str) -> str:
     sandbox_mode = "workspace-write" if agent["writable"] else "read-only"
+    web_search = "live" if str(agent["name"]) in EXTERNAL_RESEARCH_ROLES else "disabled"
     instructions = str(agent["body"]).strip()
     skills = agent["skills"]
     assert isinstance(skills, list)
@@ -170,6 +179,7 @@ def render_codex_agent(agent: dict[str, object], model: str, effort: str) -> str
         f"model = {_toml_string(model)}",
         f"model_reasoning_effort = {_toml_string(effort)}",
         f"sandbox_mode = {_toml_string(sandbox_mode)}",
+        f"web_search = {_toml_string(web_search)}",
         f"developer_instructions = {_toml_string(instructions)}",
     ]
     return "\n".join(lines) + "\n"

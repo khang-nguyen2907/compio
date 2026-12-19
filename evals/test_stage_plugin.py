@@ -38,6 +38,7 @@ EXPECTED_AGENTS = {
 }
 WRITABLE_AGENTS = {"code-worker", "experiment-worker"}
 NO_SHELL_AGENTS = {"code-explorer", "paper-analyst"}
+EXTERNAL_RESEARCH_AGENTS = {"literature-worker", "novelty-reviewer", "biology-reviewer"}
 FLASH_AGENTS = {
     "scope-reviewer",
     "data-worker",
@@ -191,12 +192,16 @@ class TestStagePlugin(unittest.TestCase):
 
                 expected_policy = "off" if role in NO_SHELL_AGENTS else "sandbox"
                 self.assertEqual(meta["commandExecutionPolicy"], expected_policy, role)
+                expected_inherit_mcp = "true" if role in EXTERNAL_RESEARCH_AGENTS else "false"
+                self.assertEqual(meta["inheritMcp"], expected_inherit_mcp, role)
 
                 tools = json.loads(str(meta["tools"]))
                 self.assertIsInstance(tools, list)
                 tool_set = set(tools)
                 self.assertEqual("write_file" in tool_set, role in WRITABLE_AGENTS, role)
                 self.assertEqual("run_command" in tool_set, role not in NO_SHELL_AGENTS, role)
+                for ext_tool in ("search_web", "read_url_content", "call_mcp_tool", "list_resources", "read_resource"):
+                    self.assertEqual(ext_tool in tool_set, role in EXTERNAL_RESEARCH_AGENTS, f"{role}: {ext_tool}")
                 self.assertTrue(
                     FORBIDDEN_DELEGATION_TOOLS.isdisjoint(tool_set),
                     f"{role} leaked delegation tools: {FORBIDDEN_DELEGATION_TOOLS & tool_set}",
@@ -214,6 +219,7 @@ class TestStagePlugin(unittest.TestCase):
                     timeout=30,
                 )
                 self.assertEqual(val.returncode, 0, f"{val.stdout}\n{val.stderr}")
+                self.assertIn("skills 54", val.stdout)
                 self.assertIn("agents 12", val.stdout)
 
     def test_codex_target(self) -> None:
@@ -241,6 +247,8 @@ class TestStagePlugin(unittest.TestCase):
                 self.assertEqual(parsed["model_reasoning_effort"], expected["effort"])
                 expected_sandbox = "workspace-write" if role in WRITABLE_AGENTS else "read-only"
                 self.assertEqual(parsed["sandbox_mode"], expected_sandbox, role)
+                expected_web_search = "live" if role in EXTERNAL_RESEARCH_AGENTS else "disabled"
+                self.assertEqual(parsed["web_search"], expected_web_search, role)
                 instructions = parsed["developer_instructions"]
                 self.assertIsInstance(instructions, str)
                 self.assertTrue(instructions.strip())
