@@ -257,7 +257,7 @@ def build_review_packet(
         _head(worker_response.strip() or "(empty worker response)", MAX_WORKER_RESPONSE_CHARS),
         "",
         "## Review Instructions",
-        "Diff-first + targeted blast-radius check. Trace callers, architecture, and scientific/ML/bio logic outside the diff whenever needed. "
+        "Diff-first + targeted blast-radius check. Trace callers, boundaries, and domain, math, or architectural logic outside the diff whenever needed (including scientific/ML/bio invariants in research code). "
         "End with a single explicit line `VERDICT: PASS`, `VERDICT: REVISE`, `VERDICT: BLOCK`, or `VERDICT: INCONCLUSIVE`.",
     ])
     return "\n".join(lines)

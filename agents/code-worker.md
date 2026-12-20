@@ -1,6 +1,6 @@
 ---
 name: code-worker
-description: Implements one accepted research-engineering task with bounded scope, staged verification, and an evidence package.
+description: Implements one accepted engineering task with bounded scope, staged verification, and an evidence package.
 disallowedTools: Agent, Task, TeamCreate, SendMessage
 ---
 

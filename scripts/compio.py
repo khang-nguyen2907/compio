@@ -693,7 +693,7 @@ def launch_master(store, provider, takeover):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", default=".", help="research project root, not plugin root")
+    parser.add_argument("--project", default=".", help="target project root, not plugin root")
     parser.add_argument("--master-token", default=os.environ.get("COMPIO_MASTER_AUTHORITY") or os.environ.get("COMPIO_MASTER_TOKEN"), help="current coordination token (not provider credential); native Master launcher supplies it automatically")
     parser.add_argument("--master-session", default=os.environ.get("COMPIO_MASTER_SESSION"), help="launcher-issued session reference; Compio resolves private authority locally")
     sub = parser.add_subparsers(dest="cmd", required=True)

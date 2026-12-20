@@ -13,7 +13,7 @@ Require an operator-approved [spec](../spec/SKILL.md). If the spec is missing or
 
 ## Mode & Artifacts
 
-- **Software mode:** Write `tasks/plan.md` (architecture, locked decisions, dependency graph, risks, full task breakdown) **and** `tasks/todo.md` (executable `[ ]`/`[x]` checklist queue synchronized with task IDs). Keep it clean and lightweight (`Biological/Scientific Claim: N/A`, default `CPU`).
+- **Software mode:** Write `tasks/plan.md` (architecture, locked decisions, dependency graph, risks, full task breakdown) **and** `tasks/todo.md` (executable `[ ]`/`[x]` checklist queue synchronized with task IDs). Keep it clean and lightweight (default `CPU`; omit research-only fields).
 - **Research mode:** Write `research/PLAN.md` (linked spec/protocol, question-driven rounds, dependency graph, research checkpoints, and active/completed task ledger).
 - Reuse existing active plans and checklists. When revising, preserve active and accepted entries. Delegate needed discovery and any plan edits outside the Master's allowed paths.
 
@@ -21,7 +21,7 @@ Require an operator-approved [spec](../spec/SKILL.md). If the spec is missing or
 
 - **Atomic vertical slices:** Split work into small, independently verifiable units (thin end-to-end slices in software; isolated data, model, eval, train, and report units in research) so each task leaves the repository clean, testable, and rollback-friendly.
 - **Minimal dependencies & parallelism:** Add a dependency only when an output, shared interface, or overlapping file write requires ordering. Keep independent tasks parallelizable with disjoint `Write Scope`.
-- **Tiered routing & review:** Assign worker and reviewer model profiles from [model policy](../../assets/model-policy.json) (`complex_implementation` vs `simple_implementation`; `complex_review` vs `routine_review`) and match specialist reviewers to risk (`code-reviewer`, `scope-reviewer`, and in research `biology-reviewer`, `evaluation-reviewer`, `reproducibility-reviewer`).
+- **Tiered routing & review:** Assign worker and reviewer model profiles from [model policy](../../assets/model-policy.json) (`complex_implementation` vs `simple_implementation`; `complex_review` vs `routine_review`) and match specialist reviewers to risk (`code-reviewer`, `scope-reviewer`, `reproducibility-reviewer`, and in research `biology-reviewer`, `evaluation-reviewer`).
 - **Staged verification:** Use `T0`–`T3` for inner-loop task checks (`T0` static/schema, `T1` targeted unit/TDD, `T2` impacted integration, `T3` small smoke). Reserve `T4` (full software suite) for phase/merge gates and `T5` (full scientific protocol) for frozen experiment tasks. See [dispatch contract](../research-engineering-mode/references/task-contract.md).
 
 ## Plan Structure
@@ -47,11 +47,12 @@ Use this structure for every executable task in `tasks/plan.md` and `research/PL
 - **Resource Class:** `CPU` *(default for software)* | `GPU` | `MIXED` | `EXTERNAL`
 - **Write Scope:** `<explicit files/dirs>`
 - **Expected Output:** `<concrete files, artifacts, or state changes>`
-- **Biological/Scientific Claim:** `N/A` *(software)* | `<one-sentence claim + boundary>` *(research)*
 - **Acceptance Gate:** `PASS:` <condition> | `FAIL:` <condition> | `INCONCLUSIVE:` <condition>
 - **Exact Verify Command & Tier:** `<exact runnable command>` (`T0`–`T5`)
 - **Independent Reviewer(s) & Profile:** `<reviewer role(s)>` (`routine_review | complex_review`) — or operator-approved `NONE` with recorded rationale
 ```
+
+In research mode, add **Biological/Scientific Claim:** `<one-sentence claim + boundary>` (and **After Checkpoints:** `["<R1>"]` when checkpoint-gated). Omit both in software mode.
 
 ## Research-Mode Rounds & Checkpoints
 

@@ -1,8 +1,16 @@
 # Compio
 
-A provider-agnostic research collaborator and orchestration framework for computational biology, bioinformatics, and AI-driven biological research.
+A provider-agnostic orchestration framework for spec-driven software engineering and computational biology / ML research, shipped as a unified package (`54` skills, `12` agents) with two logical layers:
 
-The Master discusses science with the operator, routes work, challenges assumptions, and accepts evidence. Specialized workers perform technical execution; independent reviewers judge code, scope, biology, evaluation, and reproducibility.
+- **Core Engineering Engine:** general spec-driven engineering (`spec` → `plan` → `build`), Master/worker/reviewer protocol, optional local provider bridge, and code/scope/reproducibility review.
+- **CompBio Research Domain Pack:** `RESEARCH.md` project index, immutable source registry, research checkpoints, scientific investigation and domain review skills, and research playbooks.
+
+The Master collaborates with the operator, routes work, challenges assumptions, and accepts evidence. Specialized workers execute bounded tasks; independent reviewers check code, scope, reproducibility, and (in research mode) biology, evaluation, and novelty.
+
+| Layer | Agents | Skill families | Key artifacts |
+|---|---|---|---|
+| **Core Engineering Engine** (5 agents) | `code-worker`, `code-explorer`, `code-reviewer`, `scope-reviewer`, `reproducibility-reviewer` | `spec-driven-development` (`spec`, `plan`, `build`), control plane & handoff (`research-engineering-mode`, `research-help`, `customize-research-mode`, `handoff`), explanation, design & challenge (except `research-red-team`), core review (`research-code-review`, `research-scope-review`, `research-reproducibility-review`, `research-constraint-review`), verification/TDD, writing | `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`, `HANDOFF.md` |
+| **CompBio Research Domain Pack** (7 agents) | `biology-reviewer`, `data-worker`, `evaluation-reviewer`, `experiment-worker`, `literature-worker`, `novelty-reviewer`, `paper-analyst` | `research-setup`, `scientific-investigation` (13 skills: data/claim/eval audits, paper study, literature, hypothesis, experiment, interpretability, error analysis, metric audit), `research-red-team`, `research-biology-review`, `research-evaluation-review` | `RESEARCH.md`, `research/sources/SOURCES.tsv`, `research/SPEC.md`, `research/PLAN.md`, checkpoints |
 
 Compio adapts workflows and principles from the original **pstack** project. See the [Compio capability map](docs/COMPIO_CAPABILITY_MAP.md) for how those capabilities were carried forward.
 
@@ -33,26 +41,29 @@ To keep the command across terminal sessions, add the export (with the absolute 
 
 For an existing project, see [upgrading the local registry](docs/INSTALLATION.md#upgrading-the-local-registry).
 
-### 2. Open your research project
-- Take a look at [SETUP_RESEARCH_PROJECT](docs/SETUP_RESEARCH_PROJECT.md) for more details.
+### 2. Open your target project
 
-Move to the **research project**, not the Compio package directory. Choose the provider that will be your Master:
+Move to the **target project** (a general software repo or a research project), not the Compio package directory. For research-specific layout details, see [SETUP_RESEARCH_PROJECT](docs/SETUP_RESEARCH_PROJECT.md). Choose the provider that will be your Master:
 
 ```bash
-cd /path/to/research-project
+cd /path/to/your-project
 compio master claude
 # Alternatively: compio master codex or compio master gemini
 ```
 
 Compio opens the provider's native interactive CLI, grants Master authority, verifies it, and reconstructs the relevant project context. No manual token transfer, task JSON authoring, or separate worker sessions are required from the operator. `compio master claude` loads the local Compio plugin directory (`--plugin-dir`) and session-local coordination guard automatically, `compio master gemini` adds the package's `skills/` and `agents/` via `--add-dir` for skill and role discovery, and other launchers reference the canonical skill file. See the installation guide for native plugin and skill discovery.
 
-### 3. Initialize a new project once
+### 3. Choose your Quick Start path
 
-Tell the Master:
+- **Software project (`Core Engineering Engine`):** No `RESEARCH.md` or `research-setup` is needed. In the Master session, run:
+  1. [spec](skills/spec/SKILL.md) to draft and approve `SPEC.md`.
+  2. [plan](skills/plan/SKILL.md) to draft and approve `tasks/plan.md` and `tasks/todo.md`.
+  3. [build](skills/build/SKILL.md) to execute the approved task graph with independent review to completion.
+- **Research project (`CompBio Research Domain Pack`):** Tell the Master once:
 
 > Use research-setup to initialize this research project.
 
-The Master locates the baseline paper, code and data, confirms immutable sources, and creates only missing project artifacts. The project entry point is `RESEARCH.md`; the framework entry point is `research-engineering-mode`. Do not repeat setup on an existing project unless something actually needs to change.
+The Master locates the baseline paper, code and data, confirms immutable sources, and creates only missing project artifacts (`RESEARCH.md` and `research/sources/SOURCES.tsv`). Then run baseline investigation or `spec` → `plan` → `build` (which stops at each reviewed research checkpoint). Do not repeat setup on an existing project unless something actually needs to change.
 
 ### 4. Enable cross-provider workers
 

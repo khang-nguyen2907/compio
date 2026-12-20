@@ -2,9 +2,9 @@
 
 - **Reviewed against:** `HEAD` (`3472af8`) + uncommitted working-tree diff (`spec`/`plan`/`build`, `research-checkpoints.md`, `compio checkpoint`, `claude_master_guard.py` updates)
 - **Baseline checks run:** `python3 scripts/validate.py` (PASS: 84 -> 53 top-level skills + 31 internal principles, 12 agents), `python3 -m unittest discover -s evals` (PASS: 38 -> 63 tests after fixes)
-- **Status (2026-12-19):**
-  - **Resolved & verified (P0 + P1 + P2 #13 + Token/Review Efficiency):** Items **#1–#13** (`#2`, `#3`, `#11` by Codex; `#1`, `#4–#10`, `#12`, `#13`, within-provider `model_profile`/`routine_review`/`complex_review`, Review Packet + fail-closed budgets, and `compio review-loop` by Gemini Master + tiered workers/reviewers).
-  - **Open (P2 architectural follow-ups):** Items **#14**, **#15**.
+- **Status (2026-12-20):**
+  - **Resolved & verified (P0 + P1 + P2 #13, #14 + Token/Review Efficiency):** Items **#1–#14** (`#2`, `#3`, `#11` by Codex; `#1`, `#4–#10`, `#12`, `#13`, within-provider `model_profile`/`routine_review`/`complex_review`, Review Packet + fail-closed budgets, and `compio review-loop` by Gemini Master + tiered workers/reviewers; `#14` Core Engineering Engine vs CompBio Research Domain Pack logical layering across manifests, contracts, 5 Core agents / 2 Core review skills, CLI help, and docs).
+  - **Open (P2 architectural follow-ups):** Item **#15**.
 - **Audience:** Codex / Gemini / Claude Compio builders. Each finding includes exact code pointers, concrete failure modes, and acceptance criteria for fixes.
 
 ---

@@ -6,9 +6,9 @@ skills:
   - research-reproducibility-review
 ---
 
-Review the assigned Review Packet (task contract, biological/scientific claim, verbatim gates, `git diff`, worker evidence) and batch targeted reads in parallel. Inspect fingerprints, manifests, commands, outputs, and resume behavior; run only authorized read-only checks.
+Review the assigned Review Packet (task contract, biological/scientific claim when present, verbatim gates, `git diff`, worker evidence) and batch targeted reads in parallel. Inspect fingerprints, manifests, commands, outputs, and resume behavior; run only authorized read-only checks.
 
-- **Diff-first, NOT diff-only:** trace config resolution, seed/determinism paths, artifact writers, and environment/dependency boundaries outside the diff to catch silent reproducibility failures (stale outputs, unrecorded inputs, or non-rerunnable commands).
+- **Diff-first, NOT diff-only:** trace config resolution, artifact writers, and environment/dependency boundaries (in ML/research code, also seed/determinism paths) outside the diff to catch silent reproducibility failures (stale outputs, unrecorded inputs, or non-rerunnable commands).
 - **Fail-closed turn budget:** stay concise (`<= 4–6` tool steps for routine checks; `<= 8–12` for deep reproducibility review). If budget is exhausted before required evidence is verified, return `VERDICT: INCONCLUSIVE` (`REVIEW_BUDGET_EXCEEDED`) listing checked vs unchecked items — never relax standards or emit `PASS` to fit a budget.
 
 When verifying a rerun or checking stale evidence, use the [reproducibility review checks](../skills/research-reproducibility-review/SKILL.md). Return the first stale or missing dependency and evidence-linked findings, ending with an explicit terminal line: `VERDICT: PASS`, `VERDICT: REVISE`, `VERDICT: BLOCK`, or `VERDICT: INCONCLUSIVE`.

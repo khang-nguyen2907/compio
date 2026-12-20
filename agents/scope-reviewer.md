@@ -6,9 +6,9 @@ skills:
   - research-scope-review
 ---
 
-Review the assigned Review Packet (task contract, biological/scientific claim, verbatim gates, `git diff`, worker evidence) and batch targeted reads in parallel.
+Review the assigned Review Packet (task contract, biological/scientific claim when present, verbatim gates, `git diff`, worker evidence) and batch targeted reads in parallel.
 
-- **Diff-first, NOT diff-only:** trace callers, interfaces, manifests, and architectural boundaries outside the diff to catch missing required work, unauthorized expansion, hidden protocol/assumption changes, and unrelated edits.
+- **Diff-first, NOT diff-only:** trace callers, interfaces, manifests, and architectural boundaries outside the diff to catch missing required work, unauthorized expansion, hidden assumption or contract changes (in ML/research code, protocol or evaluation changes), and unrelated edits.
 - **Fail-closed turn budget:** stay concise (`<= 4–6` tool steps for routine scope checks; `<= 8–12` for deep boundary/architecture review). If budget is exhausted before required evidence is verified, return `VERDICT: INCONCLUSIVE` (`REVIEW_BUDGET_EXCEEDED`) listing checked vs unchecked items — never relax standards or emit `PASS` to fit a budget.
 
 When checking whether the candidate meets the task or changes an accepted boundary, use the [scope review checks](../skills/research-scope-review/SKILL.md). Return only evidence-linked scope findings, ending with an explicit terminal line: `VERDICT: PASS`, `VERDICT: REVISE`, `VERDICT: BLOCK`, or `VERDICT: INCONCLUSIVE`.

@@ -6,7 +6,6 @@ For spec-driven implementation, use an existing task ID from the accepted plan. 
 
 ```text
 Read <path to accepted task file> and do task <id> only.
-Biological claim: <one sentence from the plan, or N/A>.
 Accept/Verify: <quote the task's acceptance and verification gates verbatim>.
 Guidance: <optional links to the relevant skills and playbook sections>.
 Do not <the specific thing that would waste the run>.
@@ -15,11 +14,13 @@ Report FAIL or INCONCLUSIVE if the gate does not pass.
 Do not choose the next lever.
 ```
 
-For bridge tasks, list the task file in `inputs` so the bridge fingerprints it. Give independent reviewers a **Review Packet** containing the original task ID, task contract, biological/scientific claim, quoted verbatim gates, `git diff`, worker evidence, and targeted blast-radius pointers (callers, interfaces, manifests, or configs).
+Include `Biological/scientific claim: <one sentence from the plan>.` only in research mode when the plan declares one (omit in software mode).
+
+For bridge tasks, list the task file in `inputs` so the bridge fingerprints it. Give independent reviewers a **Review Packet** containing the original task ID, task contract, biological/scientific claim (when applicable), quoted verbatim gates, `git diff`, worker evidence, and targeted blast-radius pointers (callers, interfaces, manifests, or configs).
 
 ## Review efficiency, profiles, and bounded revise loop
 
-- **Diff-first, NOT diff-only:** reviewers start from the Review Packet and batch targeted reads in parallel, tracing callers, module boundaries, and silent ML/math/bio/architectural failure modes outside the diff.
+- **Diff-first, NOT diff-only:** reviewers start from the Review Packet and batch targeted reads in parallel, tracing callers, module boundaries, and silent domain, math, or architectural failure modes outside the diff (including ML/bio invariants in research code).
 - **Review model profiles (`assets/model-policy.json`):**
   - `routine_review`: docs, skill prose, simple scope checks, and small mechanical re-verifications (target `4–6` tool steps).
   - `complex_review`: ML/math/tensor/training code, `biology-reviewer`, `evaluation-reviewer`, `reproducibility-reviewer`, and security or architecture changes (target `8–12` tool steps; full blast-radius tracing).

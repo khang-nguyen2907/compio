@@ -9,28 +9,45 @@ You work with one Master. The Master has two inseparable roles:
          
 The Master starts with a quick planning pass. For routine execution, it presents a short plan and dispatches ready independent tasks before waiting for results. For larger work, it asks focused questions until consequential decisions are clear and records the full plan. As workers return candidates, the Master dispatches independent reviewers, collects their findings, and reports accepted results to you. Only the active Master may spawn agents; workers and reviewers report back to it.
 
-The framework has three layers:
+Compio ships as one unified package (`54` skills, `12` agents) organized into two logical layers so general software projects do not carry computational biology boilerplate:
+
+| Layer | Agents | Skill families | Key artifacts |
+|---|---|---|---|
+| **Core Engineering Engine** (5 agents) | `code-worker`, `code-explorer`, `code-reviewer`, `scope-reviewer`, `reproducibility-reviewer` | `spec-driven-development` (`spec`, `plan`, `build`), control plane & handoff (`research-engineering-mode`, `research-help`, `customize-research-mode`, `handoff`), explanation, design & challenge (except `research-red-team`), core review (`research-code-review`, `research-scope-review`, `research-reproducibility-review`, `research-constraint-review`), verification/TDD, writing | `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`, `HANDOFF.md` |
+| **CompBio Research Domain Pack** (7 agents) | `biology-reviewer`, `data-worker`, `evaluation-reviewer`, `experiment-worker`, `literature-worker`, `novelty-reviewer`, `paper-analyst` | `research-setup`, `scientific-investigation` (13 skills), `research-red-team`, `research-biology-review`, `research-evaluation-review` | `RESEARCH.md`, `research/sources/SOURCES.tsv`, `research/SPEC.md`, `research/PLAN.md`, checkpoints |
+
+Within those layers, execution guidance has three depths:
 
 | Layer | What it contains | Who selects it | What you need to remember |
 |---|---|---|---|
-| Skills | User-facing capabilities such as teaching, data audit, reproduction, and experiment design | You or the Master | Call one directly when you know the operation; otherwise describe the goal |
+| Skills | User-facing capabilities such as `spec`/`plan`/`build`, teaching, data audit, reproduction, and experiment design | You or the Master | Call one directly when you know the operation; otherwise describe the goal |
 | Playbooks | Ordered internal workflows for a project state | Master | You normally do not call these by filename |
 | Principles | Small conditional rules for evidence, metrics, shapes, budgets, testing, and execution | Master | They load only when their trigger applies |
 
-`RESEARCH.md` is the project index. It routes the Master to canonical artifacts without forcing every artifact into context.
+`RESEARCH.md` is the project index in research mode (omitted in ordinary software projects). It routes the Master to canonical artifacts without forcing every artifact into context.
 
 The optional local bridge enables cross-provider dispatch using the same agent role and task contract. Inspect registered state before dispatch and select eligible providers; the bridge reserves a slot and records results. Use [installation and qualification](INSTALLATION.md) to enable it. Standalone mode needs no bridge. A native worker is not a Master even if it is the root of a CLI session.
 
 ## 2. Quick start
 
-### Start a new project
+### Start a new project (two paths)
 
-1. Install the plugin using [INSTALLATION.md](INSTALLATION.md).
-2. Invoke `research-setup` once.
-3. Fill the project goal and immutable paper, code, supplement, checkpoint, and data paths in `RESEARCH.md`.
-4. Begin with `research-engineering-mode` and ask to investigate the baseline.
+Install the plugin first using [INSTALLATION.md](INSTALLATION.md), then pick the path that matches your project:
 
-Example:
+**Software project (Core Engineering Engine):**
+
+1. Skip `research-setup` and `RESEARCH.md`.
+2. Run `spec` in the Master session and approve `SPEC.md`.
+3. Run `plan` and approve `tasks/plan.md` and `tasks/todo.md`.
+4. Run `build` to execute the approved task graph with independent review to completion.
+
+**Research project (CompBio Research Domain Pack):**
+
+1. Invoke `research-setup` once.
+2. Fill the project goal and immutable paper, code, supplement, checkpoint, and data paths in `RESEARCH.md` (and `research/sources/SOURCES.tsv`).
+3. Begin with `research-engineering-mode` to investigate the baseline, or run `spec` → `plan` → `build` (which stops at each reviewed research checkpoint).
+
+Example (research mode):
 
 > Use research-engineering-mode. The baseline sources are listed in RESEARCH.md. Help me understand the paper before we decide whether it is ready for reproduction.
 

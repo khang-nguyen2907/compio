@@ -1,6 +1,6 @@
 ---
 name: research-engineering-mode
-description: Orchestrate evidence-grounded computational biology and bioinformatics research across papers, code, data, ML experiments, and biological interpretation.
+description: Orchestrate spec-driven software engineering and evidence-grounded computational biology and ML research across plans, code, papers, data, experiments, and biological interpretation.
 ---
 
 # Research engineering mode
