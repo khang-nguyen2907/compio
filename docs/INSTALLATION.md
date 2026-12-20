@@ -4,7 +4,7 @@ Compio shares one `skills/`, `agents/`, and [model-policy.json](../assets/model-
 
 ## Claude Code
 
-During development, load this folder directly, or stage a Claude-adapted package that embeds per-role `model` and `effort` from [model-policy.json](../assets/model-policy.json) into `agents/*.md`:
+During development, load this folder directly, or stage a Claude-adapted package that embeds per-role `model` and `effort` from [model-policy.json](../assets/model-policy.json) into `agents/*.md`, restricts Web/MCP tools on the 9 offline roles via `disallowedTools` (`WebSearch`, `WebFetch`, `mcp__*`, allowing Web and MCP strictly on `literature-worker`, `novelty-reviewer`, and `biology-reviewer`), and omits the Codex-only `policy` field from the staged `.claude-plugin/marketplace.json`:
 
 ```bash
 # Direct dev load:
@@ -36,7 +36,7 @@ codex plugin marketplace add .compio/plugin-codex
 codex plugin add compio@compio-local
 ```
 
-`--target codex` stages `.codex-plugin/plugin.json`, `skills/`, `.claude-plugin/marketplace.json`, and generates `codex-agents/*.toml` with per-role `model`, `model_reasoning_effort`, and `sandbox_mode`. Copy `codex-agents/*.toml` into `~/.codex/agents/` (global across projects) or `<project>/.codex/agents/` (per project) so Codex subagents use role-appropriate models instead of inheriting the Master's settings:
+`--target codex` stages `.codex-plugin/plugin.json`, `skills/`, `.claude-plugin/marketplace.json`, and generates `codex-agents/*.toml` with per-role `model`, `model_reasoning_effort`, `sandbox_mode`, and `web_search` (`"live"` for `literature-worker`, `novelty-reviewer`, and `biology-reviewer`; `"disabled"` for the 9 offline roles). Host MCP inheritance follows `~/.codex/config.toml` unless isolated via the bridge. Copy `codex-agents/*.toml` into `~/.codex/agents/` (global across projects) or `<project>/.codex/agents/` (per project) so Codex subagents use role-appropriate models instead of inheriting the Master's settings:
 
 ```bash
 mkdir -p ~/.codex/agents

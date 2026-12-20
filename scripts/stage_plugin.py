@@ -40,6 +40,7 @@ PACKAGE_PATHS = (
 TARGETS = ("portable", "claude", "gemini", "codex")
 WRITE_TOOLS = frozenset({"Write", "Edit", "NotebookEdit"})
 EXTERNAL_RESEARCH_ROLES = frozenset({"literature-worker", "novelty-reviewer", "biology-reviewer"})
+CLAUDE_EXTERNAL_DENY_TOOLS = ("WebSearch", "WebFetch", "mcp__*")
 
 
 def parse_canonical_agent(path: Path) -> dict[str, object]:
@@ -117,9 +118,12 @@ def render_claude_agent(agent: dict[str, object], model: str, effort: str) -> st
         f"model: {model}",
         f"effort: {effort}",
     ]
-    disallowed_raw = str(agent["disallowed_raw"]).strip()
-    if disallowed_raw:
-        lines.append(f"disallowedTools: {disallowed_raw}")
+    disallowed = [tool.strip() for tool in str(agent["disallowed_raw"]).split(",") if tool.strip()]
+    if str(agent["name"]) not in EXTERNAL_RESEARCH_ROLES:
+        disallowed.extend(CLAUDE_EXTERNAL_DENY_TOOLS)
+    disallowed = list(dict.fromkeys(disallowed))
+    if disallowed:
+        lines.append(f"disallowedTools: {', '.join(disallowed)}")
     skills = agent["skills"]
     assert isinstance(skills, list)
     if skills:
@@ -230,6 +234,14 @@ def stage(destination: Path, target: str = "portable") -> Path:
                 else render_gemini_agent(agent, model)
             )
             dest_file.write_text(rendered, encoding="utf-8")
+        elif target == "claude" and path == Path(".claude-plugin/marketplace.json"):
+            marketplace = json.loads((ROOT / path).read_text(encoding="utf-8"))
+            plugins = marketplace.get("plugins")
+            if isinstance(plugins, list):
+                for entry in plugins:
+                    if isinstance(entry, dict):
+                        entry.pop("policy", None)
+            dest_file.write_text(json.dumps(marketplace, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         else:
             shutil.copy2(ROOT / path, dest_file)
 

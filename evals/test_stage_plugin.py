@@ -141,8 +141,38 @@ class TestStagePlugin(unittest.TestCase):
             self.assertTrue((dest / ".claude-plugin" / "plugin.json").is_file())
             self.assertTrue((dest / "plugin.json").is_file())
 
+            canonical_marketplace = json.loads(
+                (ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
+            )
+            self.assertTrue(canonical_marketplace["plugins"])
+            self.assertTrue(
+                all("policy" in entry for entry in canonical_marketplace["plugins"]),
+                "expected canonical marketplace.json plugin entries to include policy",
+            )
+            staged_marketplace = json.loads(
+                (dest / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
+            )
+            expected_claude_marketplace = {
+                **canonical_marketplace,
+                "plugins": [
+                    {k: v for k, v in entry.items() if k != "policy"}
+                    for entry in canonical_marketplace["plugins"]
+                ],
+            }
+            self.assertEqual(staged_marketplace, expected_claude_marketplace)
+            for other_target in ("codex", "portable"):
+                other_dest = Path(tmp) / f"{other_target}-pkg"
+                other_res = self._run_stage(other_dest, "--target", other_target)
+                self.assertEqual(other_res.returncode, 0, other_res.stderr)
+                other_marketplace = json.loads(
+                    (other_dest / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
+                )
+                self.assertEqual(other_marketplace, canonical_marketplace, other_target)
+
             staged_agents = sorted((dest / "agents").glob("*.md"))
             self.assertEqual({p.stem for p in staged_agents}, EXPECTED_AGENTS)
+            self.assertEqual(len(EXTERNAL_RESEARCH_AGENTS), 3)
+            self.assertEqual(len(EXPECTED_AGENTS - EXTERNAL_RESEARCH_AGENTS), 9)
 
             for path in staged_agents:
                 role = path.stem
@@ -152,7 +182,23 @@ class TestStagePlugin(unittest.TestCase):
                 self.assertEqual(meta["name"], role)
                 self.assertEqual(meta["model"], expected["model"])
                 self.assertEqual(meta["effort"], expected["effort"])
-                self.assertEqual(meta["disallowedTools"], self.canonical[role]["disallowed_raw"])
+                canonical_tools = [
+                    tool.strip()
+                    for tool in str(self.canonical[role]["disallowed_raw"]).split(",")
+                    if tool.strip()
+                ]
+                staged_tools = [
+                    tool.strip()
+                    for tool in str(meta.get("disallowedTools", "")).split(",")
+                    if tool.strip()
+                ]
+                if role in EXTERNAL_RESEARCH_AGENTS:
+                    self.assertEqual(staged_tools, canonical_tools, role)
+                    for ext_deny in ("WebSearch", "WebFetch", "mcp__*"):
+                        self.assertNotIn(ext_deny, staged_tools, f"{role}: {ext_deny}")
+                else:
+                    expected_tools = list(dict.fromkeys([*canonical_tools, "WebSearch", "WebFetch", "mcp__*"]))
+                    self.assertEqual(staged_tools, expected_tools, role)
                 canonical_skills = self.canonical[role]["skills"]
                 if canonical_skills:
                     self.assertEqual(meta.get("skills"), canonical_skills)
@@ -295,7 +341,6 @@ class TestStagePlugin(unittest.TestCase):
             "body": 'Body with """triple quotes""" and \\path\\to\\file.\n',
         }
         claude_md = stage_plugin.render_claude_agent(tricky, "claude-haiku-5-5", "high")
-        self.assertNotIn("disallowedTools:", claude_md)
         gemini_md = stage_plugin.render_gemini_agent(tricky, "gemini-4-hydrogen")
         codex_toml = stage_plugin.render_codex_agent(tricky, "gpt-6-luna", "high")
         with tempfile.TemporaryDirectory() as tmp:
@@ -306,6 +351,7 @@ class TestStagePlugin(unittest.TestCase):
             c_meta, c_body = parse_frontmatter_and_body(cp)
             g_meta, g_body = parse_frontmatter_and_body(gp)
             self.assertEqual(c_meta["description"], tricky["description"])
+            self.assertEqual(c_meta["disallowedTools"], "WebSearch, WebFetch, mcp__*")
             self.assertEqual(g_meta["description"], tricky["description"])
             self.assertEqual(c_body, tricky["body"])
             self.assertEqual(g_body, tricky["body"])
