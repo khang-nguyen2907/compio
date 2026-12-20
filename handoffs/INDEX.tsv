@@ -1,0 +1,2 @@
+handoff_id	date	provider	mode	git_head	area_tags	summary	next_step	path
+H001	2026-12-20	antigravity	software	dd95824	spec-plan-build,handoff,staging,review-loop	Completed checkpoints, review-loop, 31-principle trim, multi-target stage_plugin, dual-mode spec/plan/build, and standalone handoff skill	Commit ff598ce, add web/MCP for external research roles, install plugin in agy	handoffs/2026-12-20-01-spb-handoff-precommit.md
