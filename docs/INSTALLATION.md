@@ -70,15 +70,18 @@ Official references:
 
 ## Antigravity CLI
 
-The Gemini route in Compio uses Antigravity CLI (`agy`). Stage the Antigravity-adapted package (which compiles `agents/*.md` to native Antigravity tool allowlists, `commandExecutionPolicy`, and `pro`/`flash` model tiers), then validate and install it:
+The Gemini route in Compio uses Antigravity CLI (`agy`). From inside the Compio checkout directory, stage the Antigravity-adapted package (which compiles `agents/*.md` to native Antigravity tool allowlists, `commandExecutionPolicy`, `pro`/`flash` model tiers, and `inheritMcp: true` strictly for `literature-worker`, `novelty-reviewer`, and `biology-reviewer`), then validate and install it:
 
 ```bash
+cd /path/to/compio
 python3 scripts/stage_plugin.py --target gemini .compio/plugin-gemini
-agy plugin validate --strict .compio/plugin-gemini
+agy plugin validate .compio/plugin-gemini --strict
 agy plugin install .compio/plugin-gemini
 ```
 
-The root portable manifest exposes the shared skills. Use `agy plugin list` to verify discovery. [Antigravity plugin documentation](https://antigravity.google/docs/plugins/)
+If an older `agy` CLI build rejects `--strict` (for example, treating it as a directory path), run `agy plugin validate .compio/plugin-gemini` without `--strict`. `stage_plugin.py` refuses to overwrite an existing staging directory, so remove `.compio/plugin-gemini` (or choose a new path under `.compio/`) before re-staging updates.
+
+The root portable manifest exposes the shared skills. Use `agy plugin list` to verify discovery (`54` skills, `12` agents). Once installed globally, both Antigravity App/IDE and `agy` CLI load Compio automatically in every workspace—invoke `/research-engineering-mode`, `/research-setup`, `/spec`, `/plan`, `/build`, or `/handoff` directly (without a `compio:` prefix). [Antigravity plugin documentation](https://antigravity.google/docs/plugins/)
 
 ## Using Compio standalone in another project (single-provider, no bridge needed)
 

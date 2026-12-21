@@ -258,12 +258,20 @@ class TestStagePlugin(unittest.TestCase):
             agy_bin = shutil.which("agy") or (str(local_agy) if local_agy.is_file() else None)
             if agy_bin:
                 val = subprocess.run(
-                    [agy_bin, "plugin", "validate", "--strict", str(dest)],
+                    [agy_bin, "plugin", "validate", str(dest), "--strict"],
                     cwd=ROOT,
                     text=True,
                     capture_output=True,
                     timeout=30,
                 )
+                if val.returncode != 0 and "--strict" in val.stderr:
+                    val = subprocess.run(
+                        [agy_bin, "plugin", "validate", str(dest)],
+                        cwd=ROOT,
+                        text=True,
+                        capture_output=True,
+                        timeout=30,
+                    )
                 self.assertEqual(val.returncode, 0, f"{val.stdout}\n{val.stderr}")
                 self.assertIn("skills 54", val.stdout)
                 self.assertIn("agents 12", val.stdout)
