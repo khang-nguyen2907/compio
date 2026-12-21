@@ -7,15 +7,24 @@ Compio shares one `skills/`, `agents/`, and [model-policy.json](../assets/model-
 During development, load this folder directly, or stage a Claude-adapted package that embeds per-role `model` and `effort` from [model-policy.json](../assets/model-policy.json) into `agents/*.md`, restricts Web/MCP tools on the 9 offline roles via `disallowedTools` (`WebSearch`, `WebFetch`, `mcp__*`, allowing Web and MCP strictly on `literature-worker`, `novelty-reviewer`, and `biology-reviewer`), and omits the Codex-only `policy` field from the staged `.claude-plugin/marketplace.json`:
 
 ```bash
-# Direct dev load:
-claude --plugin-dir /absolute/path/to/compio
-
-# Or staged Claude-adapted package:
+# Staged Claude-adapted package (recommended: embeds model/effort and offline Web/MCP limits):
 python3 scripts/stage_plugin.py --target claude .compio/plugin-claude
 claude --plugin-dir /absolute/path/to/compio/.compio/plugin-claude
+
+# Or quick dev load from raw checkout (uses uncompiled canonical agents/*.md):
+claude --plugin-dir /absolute/path/to/compio
 ```
 
-Start a new session after changing plugin metadata. Run `/plugin` to inspect loaded components and `/doctor` to diagnose configuration. Invoke the main skill as `/compio:research-engineering-mode` or ask Claude to use it. Plugin skills are namespaced; plugin agents are available for delegation.
+`--plugin-dir` loads Compio ephemerally as `compio@inline` for that session only: Claude opens a normal empty chat and **does not** list `--plugin-dir` plugins in `/plugin` (which shows installed marketplace/synced plugins). To confirm Compio loaded, type `/compio:` (54 namespaced skills) or `/agents` (12 `compio:*` agents), then invoke `/compio:research-engineering-mode` (or `/compio:research-setup` to bootstrap a new research project). Start a new session after changing plugin metadata, and run `/doctor` to diagnose configuration.
+
+To install Compio persistently so it appears in `/plugin` and loads automatically across projects without `--plugin-dir`, register the staged local marketplace:
+
+```bash
+claude plugin marketplace add /absolute/path/to/compio/.compio/plugin-claude
+claude plugin install compio@compio-local
+# After editing Compio and re-staging .compio/plugin-claude:
+claude plugin update compio@compio-local
+```
 
 For distribution, place the plugin in a Claude marketplace and install `compio@<marketplace-name>`. The required Claude manifest is `.claude-plugin/plugin.json`.
 
