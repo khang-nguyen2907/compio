@@ -22,6 +22,26 @@ Include `Scientific Claim:` and `Scientific Target:` verbatim (plus *"A valid ne
 
 For bridge tasks, list the task file in `inputs` so the bridge fingerprints it. **A green verify command from the worker is necessary, never sufficient.** Give independent reviewers a **Review Packet** containing the original ticket ID, verbatim contract, `Review Attack Focus`, `Scientific Claim` / `Scientific Target` (when applicable), `git diff`, actual generated artifact/log paths (never worker prose summaries alone), and targeted blast-radius pointers (callers, interfaces, manifests, or configs).
 
+## Routine bounded dispatch
+
+- **When allowed:** Only for operator-authorized, bounded ad-hoc tasks outside `PLAN.md` (e.g., tiny mechanical text/fixture/doc/link fixes, updating documentation, adding figure reading guides or report clarifications, or running bounded read-only preflight/audits).
+- **Hard disqualifiers (MUST use `spec -> plan -> build` or protocol revision instead):** any `T<id>` spec-driven task, editing immutable baseline/reference sources or existing `research/sources/SOURCES.tsv` rows, changing splits/metrics/thresholds/losses/training/eval code, feature/architecture/multi-step code changes, altering locked protocols/configs or public interfaces, changing scientific conclusions/dispositions, multi-wave work, or compute beyond small local `CPU` checks.
+- **Compact contract template (strict projection of the full contract; never drop safety fields):**
+
+```text
+Execute this operator-authorized routine task only.
+Write Scope: <exact files/dirs>.
+Inputs: <exact files; for figure/report guides include plotting/eval scripts, EVAL.md/metrics JSON, and Reader & Depth>.
+Deliverables: <exact output files or report updates>.
+Verify & Execution Gate: <exact check command and pass criteria>.
+Budget & Do Not: Resource: CPU; baseline/reference sources immutable; <task-specific prohibitions>.
+Guidance: <optional links, e.g. skills/research-technical-writing/SKILL.md>.
+Report INVALID or INCONCLUSIVE if the execution gate fails; never alter inputs, thresholds, or tests to force a green check.
+Stop at the verification gate and return candidate evidence (with real file/diff/log paths) to Master. Do not self-accept.
+```
+
+- **Proportional independent review (mandatory unless operator-approved `NONE`):** mechanical/formatting/link-only doc fixes -> `scope-reviewer` (`routine_review`); report edits explaining metrics, figure axes, or "so what" interpretations -> `evaluation-reviewer` (and `scope-reviewer` / `biology-reviewer` if scope or bio claims are affected) on `complex_review`, verifying claims against source scripts/data; executable script/code edits -> `code-reviewer`; reproducibility-command changes -> `reproducibility-reviewer`. Record any operator-approved `NONE` rationale in the accepted plan or `research/decisions/DECISIONS.tsv`—never Master-invented `NONE`.
+
 ## Review efficiency, profiles, and bounded revise loop
 
 - **Diff-first, NOT diff-only:** reviewers start from the Review Packet and batch targeted reads in parallel, tracing callers, module boundaries, and silent domain, math, or architectural failure modes outside the diff (including ML/bio invariants in research code).

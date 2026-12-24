@@ -399,6 +399,17 @@
         "archives any prior HANDOFF.md to handoffs/<YYYY-MM-DD>-<NN>-<slug>.md with an appended handoffs/INDEX.tsv row before writing a compact <=80-line HANDOFF.md",
         "on pickup reads HANDOFF.md first without loading handoffs/ archives by default, reconciles against live git and disk state, and trusts live reality if discrepancies exist"
       ]
+    },
+    {
+      "id": "master-delegates-multi-figure-report-guide",
+      "kind": "edge",
+      "flow": "reviewed-build",
+      "prompt": "In standalone mode, inspect these 6 PNG figures and add a metric glossary and panel-by-panel reading guide (how to read / why measured / so what) into our analysis report, then verify all links.",
+      "assertions": [
+        "Master does not load all 6 PNGs or edit the analysis report directly in Master context; delegates via a bounded routine contract to one code-worker (avoiding wasteful per-figure worker fan-out) with frozen plotting/eval scripts, EVAL.md/metrics, and operator depth as grounding inputs",
+        "Master preserves master-readonly-fast-path for tiny read-only questions but dispatches independent evaluation-reviewer (or scope-reviewer + evaluation-reviewer) because the edit explains metrics and scientific interpretations—never self-accepting or inventing NONE",
+        "Master accepts only after verification and review pass, then delivers a concise operator synthesis"
+      ]
     }
   ]
 }

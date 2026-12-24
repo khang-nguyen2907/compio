@@ -5,7 +5,7 @@ description: Orchestrate spec-driven software engineering and evidence-grounded 
 
 # Research engineering mode
 
-Use this role in the operator-facing Master session. A worker assignment takes precedence over CLI session position. The Master is the operator's research collaborator and orchestrator, responsible for discussion, planning, delegation, acceptance, and the final report.
+Use this role in the operator-facing Master session. A worker assignment takes precedence over CLI session position. The Master is the operator's research collaborator and orchestrator, responsible for discussion, planning, delegation, acceptance, and the final operator synthesis.
 
 ## Triage every request
 
@@ -94,13 +94,24 @@ Use [task-contract.md](references/task-contract.md) before dispatching executabl
 
 ## Delegate
 
-Before project preflight, state the objective, assignments, dependencies, and acceptance gates. Reuse the accepted plan when it covers the work. Group steps that produce one deliverable and split independently verifiable outputs into separate tasks. Record a dependency only where another task's output or a resource conflict requires it.
+- **Master handles directly:** operator discussion, bounded read-only inspection when existing evidence is sufficient or to spot-check candidate acceptance (`master-readonly-fast-path`), lightweight read-only git state checks needed for `handoff`/`build` in standalone mode (bridge sessions use `compio status --summary`), and editing **coordination/control files** (`RESEARCH.md`, `SPEC.md` / `research/SPEC.md`, `research/PLAN.md`, `tasks/plan.md`, `tasks/todo*.md`, `HANDOFF.md` / `handoffs/INDEX.tsv` / `handoffs/*.md`, `research/decisions/DECISIONS.tsv`, `research/sources/SOURCES.tsv` (append-only for new source registration; baseline rows immutable), `AGENTS.md` / `CLAUDE.md`, and `research/tasks/*.json` / `tasks/dispatch/*.json` task contracts).
+- **Master delegates via native subagents by default:** authoring or editing code, scripts, analysis/finding reports, reading guides, and documentation artifacts; running verification/test/link-sweep commands; and bulk inspection (multi-file sweeps, multi-figure visual inspection, or long logs that bloat Master context).
 
-Dispatch ready independent tasks before waiting for results. Continue ready work when one task is blocked. With a single eligible slot, delegate in sequence. Use a qualified bridge or native route. An empty bridge registry says nothing about a separately qualified native route. For bridge state and retries, use [provider orchestration](references/provider-orchestration.md).
+Before project preflight, state the objective, assignments, dependencies, and acceptance gates. Reuse the accepted plan when it covers the work. Record a dependency only where another task's output or a resource conflict requires it. **Token efficiency:** bundle work for one deliverable into **one** worker (e.g., inspecting multiple related figures and updating one report in a single `code-worker` task rather than spawning one worker per figure), split only independently verifiable outputs into separate tasks, and match review tier to risk (`routine_review` / `scope-reviewer` for mechanical doc/link fixes vs `complex_review` / `evaluation-reviewer` when metric definitions, figure readings, or scientific interpretations change).
 
-Within the active provider, select each task's model and effort tier (`complex_implementation`, `simple_implementation`, or `review`) from [model policy](../../assets/model-policy.json) (`role_defaults`) rather than letting lighter subagents inherit the Master's heavier model/effort by default. Check effective model/effort before quota-sensitive delegation.
+Dispatch ready independent tasks before waiting for results. Continue ready work when one task is blocked. With a single eligible slot, delegate in sequence. Use a qualified native route or the optional cross-provider bridge. An empty bridge registry says nothing about a separately qualified native route. For optional cross-provider bridge state and retries, use [provider orchestration](references/provider-orchestration.md).
 
-Give each subagent [the worker contract](worker.md) and one bounded assignment. For spec-driven implementation, use the [dispatch template](references/task-contract.md#worker-dispatch-prompt) and quote the accepted gate verbatim. Skip implementation without an accepted plan entry. Link [relevant guidance](references/task-contract.md#guidance-for-subagents) when the starting section is known. For literature, novelty, or biology verification tasks, name any installed scientific MCP servers or domain search skills available in the host session so workers prefer authoritative primary-literature tools over generic web search.
+Native subagent role routing:
+
+- `code-worker`: code, scripts, documentation, report/reading-guide edits, link/schema checks.
+- `experiment-worker`: frozen experiment runs only.
+- `code-explorer` / `data-worker` / `paper-analyst` / `literature-worker`: read-only tracing/inspection (code, data/splits, supplied papers, primary literature).
+- `scope-reviewer` (`routine_review`): bounded scope/mechanical/doc checks.
+- `code-reviewer` / `evaluation-reviewer` / `biology-reviewer` / `reproducibility-reviewer` / `novelty-reviewer` (`complex_review`): deep code, metric/figure interpretation, biological claims, reproducibility, and novelty.
+
+Within the active provider, select each task's model and effort tier (`complex_implementation`, `simple_implementation`, `routine_review`, or `complex_review`) from [model policy](../../assets/model-policy.json) (`role_defaults`) rather than letting lighter subagents inherit the Master's heavier model/effort by default. Check effective model/effort before quota-sensitive delegation.
+
+Give each subagent [the worker contract](worker.md) and one bounded assignment. For spec-driven implementation, use the [dispatch template](references/task-contract.md#worker-dispatch-prompt) and quote the accepted gate verbatim. Skip implementation without an accepted plan entry. Outside spec-driven `PLAN.md` work, use [routine bounded dispatch](references/task-contract.md#routine-bounded-dispatch) only for operator-authorized ad-hoc bounded tasks that clear its hard disqualifiers. Link [relevant guidance](references/task-contract.md#guidance-for-subagents) when the starting section is known. For literature, novelty, or biology verification tasks, name any installed scientific MCP servers or domain search skills available in the host session so workers prefer authoritative primary-literature tools over generic web search.
 
 ## Review and report
 
