@@ -1,26 +1,42 @@
 # Research plan
 
+- **Status:** `DRAFT`
+- **Mode:** `research`
+- **Approved Spec:** `research/SPEC.md` (`DRAFT` — require operator approval before execution)
+- **References:** `RESEARCH.md`, `research/sources/SOURCES.tsv`
+
 ## Objective
 
 `UNKNOWN`
 
-## Approved spec
+## Ticket Board
 
-Link the accepted specification or protocol and record operator approval before execution.
+| ID | Type | Status | Owner | Depends | Checkpoint | Verify Tier | Reviewers | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `<R1-T1>` | `infra\|code\|exp\|report` | `TODO` | `<role>` | `None` | `-` | `T1` | `<reviewer>` | `-` |
 
-## Locked decisions
+## Architecture & Locked Decisions
 
-## Task graph
+Record immutable inputs, shared interfaces, and invariants locked by the approved spec.
 
-Each task declares owner, dependencies, resource class, inputs, outputs, pass/fail/inconclusive gates, verification tier, reviewers, and evidence invalidation.
+## Dependency Graph & Parallel Waves
 
-## Research checkpoints
+List ordered waves, parallel slots, and checkpoint barriers.
 
-For each round, record the checkpoint ID, accepted train and eval protocol, report task, and decision it informs. Later tasks list any checkpoint they wait for.
+## Risks, Blast Radius & Rollback
 
-## Active tasks
+Record high-risk boundaries, impacted artifacts, compute/storage hazards, and rollback or invalidation strategy.
 
-## Completed tasks
+## Research Checkpoints
 
-## Plan amendments
+| Checkpoint | After Ticket | Frozen Protocol / Scope | Decision Informed |
+| --- | --- | --- | --- |
+| `<R1>` | `<R1-REPORT>` | `<protocol + budget>` | `<decision before next round>` |
 
+## Ticket Breakdown
+
+Each ticket declares `Spec Ref`, `Owner / Profile`, `Depends / Wave` (plus `After Checkpoints` if gated), `Write Scope`, concrete `Inputs` (no placeholders in ready tickets), `Steps`, `Deliverables`, `Budget & Do Not`, `Verify Command & Tier`, `Execution Gate` (`VALID | INVALID | INCONCLUSIVE`), `Independent Review`, and `Review Attack Focus`. Add `Scientific Claim` and `Scientific Target` (`SUPPORTS | FALSIFIES | INCONCLUSIVE`) only on scientific/experiment/evaluation tickets.
+
+## Completed & Amendments
+
+Keep completed pointers to 1–2 concise lines linking canonical evidence files (`research/REPRODUCTION.md`, metrics JSON, or finding reports). Record approved plan amendments with date, decision ID, and invalidated downstream tickets.

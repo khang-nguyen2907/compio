@@ -19,7 +19,11 @@ Detect or confirm the active mode before drafting:
 1. **Grounded Discovery.** Read active project rules and locked decisions (`AGENTS.md` / `CLAUDE.md`, plus `RESEARCH.md` in research mode). If current code behavior, interfaces, data schemas, or baselines are unknown, delegate bounded read-only inspection. Never guess interfaces, schemas, or baselines, and keep baseline/reference sources immutable.
 2. **Focused Clarification.** Ask only high-leverage questions about consequential ambiguity: goals, constraints, public interfaces, edge cases, or open scientific/protocol choices. Reuse decisions already recorded.
 3. **Draft the Specification.** Fill the template below. In software mode, omit the Research-only block. In research mode, state falsifiable hypotheses, claim boundaries, and locked vs open protocol choices explicitly.
-4. **Self-Check & Hard Stop.** Verify every acceptance criterion is concrete, observable, and testable. List any remaining blocking open questions, save the draft, and **STOP for explicit operator approval** before [planning](../plan/SKILL.md). Never generate a task plan or write implementation code during `spec`.
+4. **Pre-Approval Adversarial Gate.** Before presenting the draft for operator approval:
+   - If the spec introduces a **new research idea, hypothesis, mechanism, or transferred method**, run [research-red-team](../research-red-team/SKILL.md) first so novelty, mechanism, and defeaters survive challenge before locking the spec.
+   - If the spec **locks a scientific protocol, reproduction/benchmark contract, evaluation metric, or high-risk architecture**, run [research-interrogate](../research-interrogate/SKILL.md) with 1–2 independent reviewers (e.g., `evaluation-reviewer`, `biology-reviewer`, or `code-reviewer`) to attack leaky metrics, split/data blind spots, and missing failure modes.
+   - For routine, low-risk software specs, skip external interrogation and self-check that every acceptance criterion is concrete, falsifiable, and non-gameable.
+5. **Hard Stop.** Resolve or record any open findings and blocking questions, save the draft, and **STOP for explicit operator approval** before [planning](../plan/SKILL.md). Never generate a task plan or write implementation code during `spec`.
 
 ## Specification Template
 
@@ -54,7 +58,7 @@ Detect or confirm the active mode before drafting:
 - **Never:** <Hard prohibitions (e.g., modifying immutable sources, weakening gates, committing secrets)>
 
 ## Observable Acceptance Criteria
-- [ ] <Measurable, testable criterion with clear pass/fail condition>
+- [ ] <Measurable, non-gameable criterion stating what real artifact or behavior must be proven—not a trivial exit code alone>
 
 ## Open Questions
 - <Blocking ambiguity needing operator decision before approval, or "None">
@@ -83,4 +87,4 @@ Append these three sections inside `research/SPEC.md`:
 
 ## Exit Gate
 
-Present the saved spec path, a concise summary of key decisions, and any blocking open questions. **Stop and wait for explicit operator approval** before moving to [plan](../plan/SKILL.md).
+Present the saved spec path, a concise summary of key decisions, any `research-red-team` or `research-interrogate` findings resolved (or still open), and blocking open questions. **Stop and wait for explicit operator approval** before moving to [plan](../plan/SKILL.md).

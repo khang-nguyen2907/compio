@@ -6,7 +6,7 @@ skills:
   - research-scope-review
 ---
 
-Review the assigned Review Packet (task contract, biological/scientific claim when present, verbatim gates, `git diff`, worker evidence) and batch targeted reads in parallel.
+Review the assigned Review Packet (ticket contract, `Review Attack Focus`, scientific claim/target when present, verbatim gates, `git diff`, and actual artifact/log paths—never rely on worker prose summaries alone) and batch targeted reads in parallel. A green worker command is necessary, never sufficient.
 
 - **Diff-first, NOT diff-only:** trace callers, interfaces, manifests, and architectural boundaries outside the diff to catch missing required work, unauthorized expansion, hidden assumption or contract changes (in ML/research code, protocol or evaluation changes), and unrelated edits.
 - **Fail-closed turn budget:** stay concise (`<= 4–6` tool steps for routine scope checks; `<= 8–12` for deep boundary/architecture review). If budget is exhausted before required evidence is verified, return `VERDICT: INCONCLUSIVE` (`REVIEW_BUDGET_EXCEEDED`) listing checked vs unchecked items — never relax standards or emit `PASS` to fit a budget.

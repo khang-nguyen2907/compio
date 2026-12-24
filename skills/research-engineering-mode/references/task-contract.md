@@ -5,18 +5,22 @@
 For spec-driven implementation, use an existing task ID from the accepted plan. If it is missing, report the gap and skip implementation. Use this kickoff for native dispatch or the bridge's `contract`.
 
 ```text
-Read <path to accepted task file> and do task <id> only.
-Accept/Verify: <quote the task's acceptance and verification gates verbatim>.
-Guidance: <optional links to the relevant skills and playbook sections>.
-Do not <the specific thing that would waste the run>.
-Stop at the verification gate and return candidate evidence to Master.
-Report FAIL or INCONCLUSIVE if the gate does not pass.
+Read <path to accepted plan file> and execute ticket <id> only.
+Write Scope: <exact files/dirs>.
+Inputs: <exact frozen files/commits/configs>.
+Deliverables: <exact output files + required schema>.
+Verify & Execution Gate: <quote Verify Command and Execution Gate verbatim>.
+Budget & Do Not: <resource/time cap and forbidden shortcuts>.
+Guidance: <optional links to relevant skills and playbook sections>.
+Stop at the verification gate and return candidate evidence (with real artifact/log paths) to Master.
+Report INVALID or INCONCLUSIVE if the execution gate fails.
+Never alter inputs, thresholds, or tests to force a green gate or target.
 Do not choose the next lever.
 ```
 
-Include `Biological/scientific claim: <one sentence from the plan>.` only in research mode when the plan declares one (omit in software mode).
+Include `Scientific Claim:` and `Scientific Target:` verbatim (plus *"A valid negative or inconclusive scientific result satisfies Execution Gate."*) only on scientific, evaluation, or experiment tickets—omit on software tickets and non-scientific infra/tooling tickets.
 
-For bridge tasks, list the task file in `inputs` so the bridge fingerprints it. Give independent reviewers a **Review Packet** containing the original task ID, task contract, biological/scientific claim (when applicable), quoted verbatim gates, `git diff`, worker evidence, and targeted blast-radius pointers (callers, interfaces, manifests, or configs).
+For bridge tasks, list the task file in `inputs` so the bridge fingerprints it. **A green verify command from the worker is necessary, never sufficient.** Give independent reviewers a **Review Packet** containing the original ticket ID, verbatim contract, `Review Attack Focus`, `Scientific Claim` / `Scientific Target` (when applicable), `git diff`, actual generated artifact/log paths (never worker prose summaries alone), and targeted blast-radius pointers (callers, interfaces, manifests, or configs).
 
 ## Review efficiency, profiles, and bounded revise loop
 
@@ -37,18 +41,16 @@ Preload the role's default `skills`. Share project files by path. Link to task-s
 
 ## Required task details
 
-Every executable task declares:
+Every executable ticket declares:
 
-- ID, objective, type, owner, and dependencies.
-- Resource class: `CPU`, `GPU`, `MIXED`, or `EXTERNAL`.
-- Inputs and immutable fingerprints.
-- Expected outputs and canonical artifact locations.
-- Pass, fail, and inconclusive gates.
-- Verification tier and expected runtime.
-- Independent reviewers and their gates, or an operator-approved `NONE` with a recorded rationale.
-- Evidence invalidated by a change.
-- Time, token, compute, storage, and external-service budget.
-- Decisions the worker may make without the operator.
+- ID, objective, type, owner/profile, write scope, and dependencies.
+- Concrete `Inputs` and immutable fingerprints (no unresolved `<placeholder>` paths in ready tickets).
+- Concrete `Steps` and `Deliverables` (exact canonical artifact paths and required schema).
+- `Budget & Do Not`: resource class (`CPU`, `GPU`, `MIXED`, or `EXTERNAL`), time/token/compute/storage cap, and forbidden shortcuts.
+- `Verify Command` and verification tier (`T0`–`T5`), plus `Execution Gate` (`VALID`, `INVALID`, `INCONCLUSIVE`).
+- Independent reviewers, review profile, and explicit `Review Attack Focus` naming the cheat vectors or silent failure modes to inspect—or an operator-approved `NONE` with a recorded rationale.
+- On scientific/experiment/evaluation tickets only: `Scientific Claim` (with boundary) and `Scientific Target` (`SUPPORTS`, `FALSIFIES`, `INCONCLUSIVE`), evaluated separately from `Execution Gate`.
+- Evidence invalidated by a change and decisions the worker may make without the operator.
 
 Verification tiers:
 
