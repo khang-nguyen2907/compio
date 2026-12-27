@@ -1,46 +1,44 @@
 # Handoff
 
 ## 1. Live State
-- **Timestamp:** 2026-12-25 02:32 +09:00
+- **Timestamp:** 2026-12-27 14:49 +09:00
 - **Outgoing Provider:** antigravity
 - **Mode:** software
-- **Git:** `main` @ `8623e1d` (synced to `origin/main` after committing this handoff)
+- **Git:** `main` @ `bca7a1c` (ahead of `origin/main` `eae9eff`; clean once this handoff commit lands)
 - **Dirty / Uncommitted:** None once this handoff commit lands
 - **Running Background / GPU Jobs:** None
 
 ## 2. Current Objective & Active Links
-Polish Compio for standalone single-provider use across Claude Code, Codex, and Antigravity (both Core Software Engineering and CompBio/ML Research), keeping cross-provider routing paused until single-provider UX, verification rigor, and token efficiency are solid.
+Harden Compio's standalone Master orchestration across Claude Code, Codex, and Antigravity so Master strictly uses LLM memory only to steer lookup, delegates bulk/multi-lane research and plan preflight in parallel, and backs every factual/design/architecture answer with verified local and external primary evidence.
 - **Repo Guidance:** [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [README.md](README.md)
+- **Master & Grounding:** [research-engineering-mode](skills/research-engineering-mode/SKILL.md), [evidence-grounding.md](skills/research-engineering-mode/principles/evidence-grounding.md), [task-contract.md](skills/research-engineering-mode/references/task-contract.md), [worker.md](skills/research-engineering-mode/worker.md)
+- **Research & Planning:** [research-literature-review](skills/research-literature-review/SKILL.md), [playbooks/literature-review.md](skills/research-engineering-mode/playbooks/literature-review.md), [research-arena](skills/research-arena/SKILL.md), [research-architect](skills/research-architect/SKILL.md), [research-teach](skills/research-teach/SKILL.md), [plan](skills/plan/SKILL.md)
 - **Install & Staging:** [docs/INSTALLATION.md](docs/INSTALLATION.md), [scripts/stage_plugin.py](scripts/stage_plugin.py), [assets/model-policy.json](assets/model-policy.json)
-- **Spec / Plan / Build / Interrogate:** [spec](skills/spec/SKILL.md), [plan](skills/plan/SKILL.md), [build](skills/build/SKILL.md), [research-interrogate](skills/research-interrogate/SKILL.md), [research-red-team](skills/research-red-team/SKILL.md)
-- **Review Backlog:** [REVIEW_FEEDBACK.md](REVIEW_FEEDBACK.md) (`#1`–`#14` resolved; only `#15` open P2)
 - **Archive Index:** `handoffs/INDEX.tsv` (only consult if historical context is needed)
 
 ## 3. Done & Verified
-- **`2626fbf`:** Fixed Claude standalone isolation in [scripts/stage_plugin.py](scripts/stage_plugin.py) (`disallowedTools` Web/MCP restriction for 9 offline roles; stripped Codex-only `policy` from staged Claude marketplace).
-- **`640f730`:** Implemented P2 `#14` (Core Engineering Engine vs CompBio Research Domain Pack logical layering across 17 files; unified `54` skills / `12` agents preserved).
-- **`18d2e9d` & `7af417a`:** Clarified Claude `--plugin-dir` vs local marketplace install and Antigravity install cwd / `agy plugin validate .compio/plugin-gemini --strict` flag order in [docs/INSTALLATION.md](docs/INSTALLATION.md).
-- **`8623e1d`:** Upgraded delegated verification, ticket structure, and adversarial review across 11 files ([spec](skills/spec/SKILL.md), [plan](skills/plan/SKILL.md), [build](skills/build/SKILL.md), [research-interrogate](skills/research-interrogate/SKILL.md), [assets/project-template/research/PLAN.md](assets/project-template/research/PLAN.md), [task-contract.md](skills/research-engineering-mode/references/task-contract.md), and all 5 `agents/*-reviewer.md` prompts):
-  - Added pre-approval `research-red-team` / `research-interrogate` gates in `spec` and `plan` for new ideas, protocol-locking, compute-heavy, or multi-wave work.
-  - Replaced prose-heavy task blocks with scannable **Ticket Board** + atomic tickets (`Inputs`, `Steps`, `Deliverables`, `Budget & Do Not`, `Verify Command & Tier`, `Execution Gate`, `Review Attack Focus`), separated `Execution Gate` (`VALID/INVALID/INCONCLUSIVE`) from `Scientific Target` (`SUPPORTS/FALSIFIES/INCONCLUSIVE`), and restricted `Scientific Claim`/`Scientific Target` to scientific/eval/experiment tickets only.
-  - Enforced `Green verify command != Acceptance`, reviewer-only `Review Attack Focus`, real artifact/log inspection, `FATAL/REPAIRABLE/UNVERIFIED -> VERDICT:` mapping, and Checkpoint Interrogation before `<ROUND>-REPORT`.
-  - Independent `code-reviewer` (Round 2) and `scope-reviewer` (Round 2) both returned `VERDICT: PASS`. Re-staged `.compio/plugin-{claude,codex,gemini}`, validated `agy plugin validate .compio/plugin-gemini --strict` PASS (`54 skills · 12 agents`), and reinstalled `/Users/khangnhg/.gemini/config/plugins/compio`.
-- **Verification:** `python3 scripts/validate.py` PASS (`54` skills, `12` agents), `python3 -m unittest discover -s evals` PASS (`70/70` tests), `git diff --check` PASS.
+- **`eae9eff` (committed & pushed):** Standalone Master delegation boundary, `## Routine bounded dispatch`, 12-agent Option A, and verified Antigravity `code-worker` PNG vision via `read_file`.
+- **`b7eb62c` (3 reviewed batches across 9 files, all independently reviewed `PASS`):**
+  1. **Parallel Research & Plan Preflight:** Updated [SKILL.md](skills/research-engineering-mode/SKILL.md) (bundle vs parallel fan-out), [research-literature-review](skills/research-literature-review/SKILL.md) & [playbooks/literature-review.md](skills/research-engineering-mode/playbooks/literature-review.md) (`2–3` parallel lanes: Lane A in-domain SOTA `literature-worker`, Lane B outer/cross-domain `literature-worker`, optional Lane C mapped strictly by permission contract—online `literature-worker` vs offline `code-explorer`/`data-worker`), [research-architect](skills/research-architect/SKILL.md) (contracts/interfaces only, does not replace literature review/red-team), [plan](skills/plan/SKILL.md) (`## Preflight Discovery` dispatching only needed `code-explorer`/`data-worker` in parallel, omitting `data-worker` on pure software plans). Reviewed `scope-reviewer` (`PASS`) + `code-reviewer` (`PASS` after Revise Round 1).
+  2. **Verify-Before-Answering & Escape-Hatch Closure:** Updated [SKILL.md](skills/research-engineering-mode/SKILL.md) (`150` lines), [evidence-grounding.md](skills/research-engineering-mode/principles/evidence-grounding.md) (`12` lines), [research-arena](skills/research-arena/SKILL.md) (`13` lines — frozen grounded evidence packet), [research-teach](skills/research-teach/SKILL.md) (`20` lines — external verification via `literature-worker`), and [evals/behavior-cases.json](evals/behavior-cases.json) (`master-escalates-architecture-proposal-to-parallel-research` + `master-verifies-discussion-qa-before-answering`). Closed default `[UNVERIFIED MODEL LEAD]` fallback (allowed only on explicit offline brainstorm request or blocked tools). Reviewed `scope-reviewer` (`PASS`) + `code-reviewer` (`PASS` after Revise Round 1).
+  3. **Two-Part Question & Uncited Draft Loophole Closure:** Patched [SKILL.md](skills/research-engineering-mode/SKILL.md) (lines 91–94) & [evidence-grounding.md](skills/research-engineering-mode/principles/evidence-grounding.md) (line 9) so local reads (`losses.py`, `DATA.md`) never substitute for external `literature-worker` verification when also proposing ML/research methods, losses, or architectures, and uncited internal design drafts (`DESIGN-*.md`) never count as verified primary evidence. Reviewed `code-reviewer` (`PASS`).
+- **`bca7a1c`:** Clarified official Codex CLI installer (`curl -fsSL https://chatgpt.com/codex/install.sh | sh`, avoiding old Snap `0.114.0`), `./.compio/plugin-codex`, and `codex plugin list --marketplace compio-local` in [docs/INSTALLATION.md](docs/INSTALLATION.md).
+- **Verification & Local Install:** `python3 scripts/validate.py` PASS (`54` skills, `12` agents), `python3 -m unittest discover -s evals` PASS (`70/70` tests), `git diff --check` PASS. Re-staged `.compio/plugin-gemini`, passed `agy plugin validate .compio/plugin-gemini --strict`, and reinstalled `/Users/khangnhg/.gemini/config/plugins/compio` (`54 skills · 12 agents`).
 
 ## 4. In-Progress / Unaccepted / Dirty State
 - None.
 
 ## 5. Locked Decisions & Gotchas
-- Keep cross-provider routing paused; every new capability must work standalone on Claude Code, Codex, and Antigravity independently.
-- Keep one-way `Master -> routed skills` architecture (no reverse links from `spec`/`plan`/`handoff` back to `research-engineering-mode/SKILL.md`).
-- Keep `Review Attack Focus` confidential to reviewers (never leak it into worker dispatch prompts) and keep `Execution Gate` strictly separate from `Scientific Target` so valid negative findings never trigger `REVISE` loops.
-- `agy plugin validate` expects `[target]` before `[--strict]`, and older Linux `agy` builds may reject `--strict` as a directory path.
-- `scripts/validate.py` validates all relative Markdown links inside `HANDOFF.md` and `handoffs/*.md` — archived handoffs must use `../` for root-relative links.
+- Keep cross-provider routing paused; keep 12 agents (Option A) and one-way `Master -> routed skills` architecture (zero reverse links to `research-engineering-mode/SKILL.md`).
+- Strictly align external MCP/web-search instructions to online roles (`literature-worker`, `novelty-reviewer`, `biology-reviewer` per `scripts/stage_plugin.py:42`); keep offline `code-explorer`/`data-worker` lanes local.
+- Model knowledge steers only; `[UNVERIFIED MODEL LEAD]` is restricted strictly to explicit offline brainstorm requests or blocked verification tools. Local code/data (`OBSERVED`) and uncited `DESIGN-*.md` drafts never replace external primary evidence for SOTA/method/loss/bio recommendations.
+- `scripts/validate.py` checks all relative Markdown links inside `HANDOFF.md` and `handoffs/*.md` — archived handoffs must use `../` for root-relative links.
 
 ## 6. Blockers & Operator Decisions
-- None.
+- None (push `main` to `origin/main` when ready to sync `lab-pc`).
 
 ## 7. Exact Resume Point
-1. Pull latest `main` on `lab-pc` (and re-stage/reinstall Compio on Claude Code / Codex / Antigravity there) to test the upgraded ticket & adversarial interrogation workflow on real research tasks (e.g., `foundation-mhc-ii`).
-2. Optional minor cleanups: sync older Review Packet phrasing in [research-code-review](skills/research-code-review/SKILL.md) and [research-scope-review](skills/research-scope-review/SKILL.md), add dedup-branch unit test in [evals/test_stage_plugin.py](evals/test_stage_plugin.py), fix duplicate `Layer` header in [docs/USER_GUIDE.md](docs/USER_GUIDE.md), and tackle `#15` (qualification diagnostics) when bridge work resumes.
+1. Run `git push origin main` when ready to publish `b7eb62c`, `bca7a1c`, and this handoff commit.
+2. On `lab-pc` (Linux Antigravity), run `git pull origin main`, re-stage `--target gemini`, validate, and `agy plugin install .compio/plugin-gemini`, then live-test on the real `BCE / MSE / triplet loss` prompt in a fresh `foundation-mhc-ii` session to verify parallel `literature-worker` dispatch.
+3. Optional follow-ups: update `agents/literature-worker.md:2` description if software-mode official-doc lookups will routinely route to it; re-stage `--target claude|codex` if needed; minor cleanups from earlier backlog (`research-code-review`/`research-scope-review` wording sync, `evals/test_stage_plugin.py` dedup test, `docs/USER_GUIDE.md` duplicate `Layer` header, `#15` when bridge resumes).
 - **Verify:** `python3 scripts/validate.py && python3 -m unittest discover -s evals && git diff --check`
