@@ -37,12 +37,28 @@ Official references:
 
 ## Codex and ChatGPT desktop
 
-The portable manifest supplies OpenAI metadata. [The Codex compatibility manifest](../.codex-plugin/plugin.json) points to the same `skills/`. From the Compio checkout, stage a Codex-adapted package and register its marketplace:
+The portable manifest supplies OpenAI metadata. [The Codex compatibility manifest](../.codex-plugin/plugin.json) points to the same `skills/`.
+
+Use a current [official Codex CLI](https://learn.chatgpt.com/docs/codex/cli). The Snap package from `jcat` at version `0.114.0` is too old for the commands below. On Linux or macOS, install or update Codex with OpenAI's installer, then check the executable your shell resolves and its available commands.
+
+```bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+hash -r
+type -a codex
+codex --version
+codex plugin marketplace add --help
+codex plugin add --help
+```
+
+If your shell still picks `/snap/bin/codex`, follow the installer's `PATH` instructions and open a new terminal before rerunning the checks.
+
+From the Compio checkout, stage a Codex-adapted package and register its marketplace. If staging already succeeded, reuse that directory and start with `codex plugin marketplace add`.
 
 ```bash
 python3 scripts/stage_plugin.py --target codex .compio/plugin-codex
-codex plugin marketplace add .compio/plugin-codex
+codex plugin marketplace add ./.compio/plugin-codex
 codex plugin add compio@compio-local
+codex plugin list --marketplace compio-local
 ```
 
 `--target codex` stages `.codex-plugin/plugin.json`, `skills/`, `.claude-plugin/marketplace.json`, and generates `codex-agents/*.toml` with per-role `model`, `model_reasoning_effort`, `sandbox_mode`, and `web_search` (`"live"` for `literature-worker`, `novelty-reviewer`, and `biology-reviewer`; `"disabled"` for the 9 offline roles). Host MCP inheritance follows `~/.codex/config.toml` unless isolated via the bridge. Copy `codex-agents/*.toml` into `~/.codex/agents/` (global across projects) or `<project>/.codex/agents/` (per project) so Codex subagents use role-appropriate models instead of inheriting the Master's settings:
@@ -55,7 +71,7 @@ cp .compio/plugin-codex/codex-agents/*.toml ~/.codex/agents/
 # cp .compio/plugin-codex/codex-agents/*.toml /path/to/project/.codex/agents/
 ```
 
-Staging copies only packaged files. Choose a new staging directory for a new snapshot. If your Codex CLI lacks `plugin add`, install Compio from the `compio-local` source in the desktop Plugins Directory. Start a new session after installing or updating. The installed plugin loads from Codex's cache.
+Staging copies only packaged files. Choose a new staging directory for a new snapshot. After registering the marketplace, you can also install Compio from the `compio-local` source in the desktop Plugins Directory. Start a new session after installing or updating. The installed plugin loads from Codex's cache.
 
 Use the Compio `spec`, `plan`, and `build` skills for general software work, including work on Compio itself. Invoke `research-engineering-mode` for the broader research workflow and run `research-setup` for a new research project.
 
@@ -63,6 +79,7 @@ The Master may use qualified native delegation or the optional bridge below. Nat
 
 Official references:
 
+- https://learn.chatgpt.com/docs/developer-commands#codex-plugin
 - https://developers.openai.com/plugins/build/plugins
 - https://developers.openai.com/plugins/build/skills
 - https://developers.openai.com/plugins/concepts/skills
