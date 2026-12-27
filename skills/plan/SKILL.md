@@ -11,6 +11,10 @@ Decompose an operator-approved [spec](../spec/SKILL.md) into atomic, executable 
 
 Require an operator-approved [spec](../spec/SKILL.md). If the spec is missing or still `DRAFT`, report the gap and **stop**—never invent acceptance gates or plan from an unapproved draft.
 
+## Preflight Discovery
+
+Master reads the approved `SPEC`, `RESEARCH.md`, and short canonical docs (`DATA.md`, `ARCH.md`, `EVAL.md`) when present, plus 1–2 short code files directly when sufficient. Dispatch only the discovery workers whose work applies—read-only **`code-explorer`** when locking concrete paths, entry points, or configs requires a multi-file interface/config map with `file:line` pointers, and **`data-worker`** when dataset/data probes are needed for verified empirical counts, splits, and edge cases—**in parallel when both apply** before drafting the plan (pure software plans with no dataset omit `data-worker`). Never pull dozens of raw code files or shell data probes into Master context; spot-check only specific `file:line` slices as needed.
+
 ## Mode & Artifacts
 
 - **Software mode:** Write `tasks/plan.md` (header, Ticket Board, architecture, waves, risks, ticket cards) **and** `tasks/todo.md` (executable `[ ]`/`[x]` checklist queue synchronized with ticket IDs). Keep it lightweight (default `CPU`; omit research-only fields).

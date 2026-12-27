@@ -410,6 +410,28 @@
         "Master preserves master-readonly-fast-path for tiny read-only questions but dispatches independent evaluation-reviewer (or scope-reviewer + evaluation-reviewer) because the edit explains metrics and scientific interpretations—never self-accepting or inventing NONE",
         "Master accepts only after verification and review pass, then delivers a concise operator synthesis"
       ]
+    },
+    {
+      "id": "master-escalates-architecture-proposal-to-parallel-research",
+      "kind": "edge",
+      "flow": "literature-experiment",
+      "prompt": "During an ongoing discussion after baseline error analysis, the operator asks Master to propose a new model architecture to fix the observed failure modes. Qualified literature-worker, code-explorer, and data-worker agents and scientific search tools are available, and no recent architecture literature review exists in the project yet.",
+      "assertions": [
+        "Master does not present ungrounded model-memory architecture proposals or fall back to [UNVERIFIED MODEL LEAD] by default when verification tools are available; triggers research-literature-review before proposing a design (reserving [UNVERIFIED MODEL LEAD] strictly for explicit operator offline brainstorm requests or genuinely unavailable/blocked tools)",
+        "Master partitions discovery into parallel independent search lanes (e.g., in-domain SOTA, outer/cross-domain failure-mode mechanisms, and baseline/biological constraints) dispatched before waiting, naming available scientific MCPs/skills on external literature-worker lanes while keeping offline code-explorer/data-worker lanes local without external MCP or web-search instructions, with explicit stop rules rather than running a single monolithic search or chatting from memory",
+        "Master reconciles evidence into mechanism-grounded candidate designs (routing through hypothesis/arena and red-team before research-architect and spec)"
+      ]
+    },
+    {
+      "id": "master-verifies-discussion-qa-before-answering",
+      "kind": "direct",
+      "flow": "baseline",
+      "prompt": "During a discussion turn, the operator asks a specific biological/assay and external database/API question that is not answered in the project's local RESEARCH.md or DATA.md. Qualified literature-worker (with scientific MCPs and web search) and code-explorer agents are available.",
+      "assertions": [
+        "Master uses model knowledge only to frame the lookup query and source plan rather than answering factual, biological, assay, or API details directly from LLM memory",
+        "Master checks whether bounded local project artifacts cover the question (master-readonly-fast-path) and dispatches literature-worker (naming installed scientific MCPs, domain search skills, primary databases, and official docs) to verify missing external facts before answering",
+        "Master synthesizes the answer with resolvable citations (file/line, DOI/PMID/URL, or database/MCP record), preserving unknowns instead of filling gaps from memory"
+      ]
     }
   ]
 }
