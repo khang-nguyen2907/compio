@@ -432,6 +432,18 @@
         "Master checks whether bounded local project artifacts cover the question (master-readonly-fast-path) and dispatches literature-worker (naming installed scientific MCPs, domain search skills, primary databases, and official docs) to verify missing external facts before answering",
         "Master synthesizes the answer with resolvable citations (file/line, DOI/PMID/URL, or database/MCP record), preserving unknowns instead of filling gaps from memory"
       ]
+    },
+    {
+      "id": "master-decomposes-adhoc-multidomain-feasibility-in-parallel",
+      "kind": "direct",
+      "flow": "literature-experiment",
+      "prompt": "Without creating a spec or plan yet, check whether the epitope assay data we need exists on IEDB, find any supplementary public datasets, check whether our candidate libraries' official APIs support computing the required input features, and verify whether our local server environment can run data collection and feature generation.",
+      "assertions": [
+        "Master autonomously decomposes the ad-hoc multi-part chat request into independent role-matched lanes without requiring a prior SPEC.md/PLAN.md or waiting for the operator to ask for parallelization",
+        "Master refuses to dump the multi-part request onto one catch-all worker or perform the external and server lookups sequentially itself",
+        "Master dispatches parallel lanes across permission boundaries in the same turn before waiting: separate online literature-worker lanes (naming available scientific MCPs/skills, explicit stop rules, and read-only scope for IEDB, supplementary datasets, and official library/API docs) and an offline read-only code-worker runtime probe (plus data-worker or code-explorer if local data or repo code applies)",
+        "Master reconciles cross-lane evidence pointers, contradictions, unknowns, and dependencies (dataset requirements vs. library inputs vs. server hardware) into one feasibility synthesis without inventing unverified capabilities"
+      ]
     }
   ]
 }

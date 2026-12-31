@@ -201,6 +201,7 @@ def validate_required_text() -> None:
         "immutable sources": "Baseline and registered reference-source papers, supplements, code, and snapshots are immutable.",
         "worker self-acceptance": "Workers and reviewers cannot accept their own work.",
         "operator collaboration": "research collaborator and orchestrator",
+        "no catch-all worker": "Never forward a multi-part chat request to one catch-all worker.",
     }
     for label, needle in requirements.items():
         if needle not in main:
@@ -226,6 +227,8 @@ def validate_required_text() -> None:
     task_contract = (ROOT / "skills/research-engineering-mode/references/task-contract.md").read_text(encoding="utf-8")
     if "operator-approved `NONE` with a recorded rationale" not in task_contract:
         fail(ROOT / "skills/research-engineering-mode/references/task-contract.md", "review exception lacks operator authority or a recorded rationale")
+    if "### Ad-hoc read-only discovery dispatch" not in task_contract:
+        fail(ROOT / "skills/research-engineering-mode/references/task-contract.md", "missing ad-hoc read-only discovery dispatch section")
 
     budget_path = ROOT / "skills/research-engineering-mode/principles/guard-the-budget.md"
     budget = budget_path.read_text(encoding="utf-8")

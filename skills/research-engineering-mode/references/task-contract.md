@@ -24,7 +24,7 @@ For bridge tasks, list the task file in `inputs` so the bridge fingerprints it. 
 
 ## Routine bounded dispatch
 
-- **When allowed:** Only for operator-authorized, bounded ad-hoc tasks outside `PLAN.md` (e.g., tiny mechanical text/fixture/doc/link fixes, updating documentation, adding figure reading guides or report clarifications, or running bounded read-only preflight/audits).
+- **When allowed:** Only for operator-authorized, bounded ad-hoc tasks outside `PLAN.md` (e.g., tiny mechanical text/fixture/doc/link fixes, updating documentation, or adding figure reading guides or report clarifications; for pure read-only preflight/audits, use [ad-hoc read-only discovery dispatch](#ad-hoc-read-only-discovery-dispatch)).
 - **Hard disqualifiers (MUST use `spec -> plan -> build` or protocol revision instead):** any `T<id>` spec-driven task, editing immutable baseline/reference sources or existing `research/sources/SOURCES.tsv` rows, changing splits/metrics/thresholds/losses/training/eval code, feature/architecture/multi-step code changes, altering locked protocols/configs or public interfaces, changing scientific conclusions/dispositions, multi-wave work, or compute beyond small local `CPU` checks.
 - **Compact contract template (strict projection of the full contract; never drop safety fields):**
 
@@ -40,7 +40,24 @@ Report INVALID or INCONCLUSIVE if the execution gate fails; never alter inputs, 
 Stop at the verification gate and return candidate evidence (with real file/diff/log paths) to Master. Do not self-accept.
 ```
 
-- **Proportional independent review (mandatory unless operator-approved `NONE`):** mechanical/formatting/link-only doc fixes -> `scope-reviewer` (`routine_review`); report edits explaining metrics, figure axes, or "so what" interpretations -> `evaluation-reviewer` (and `scope-reviewer` / `biology-reviewer` if scope or bio claims are affected) on `complex_review`, verifying claims against source scripts/data; executable script/code edits -> `code-reviewer`; reproducibility-command changes -> `reproducibility-reviewer`. Record any operator-approved `NONE` rationale in the accepted plan or `research/decisions/DECISIONS.tsv`—never Master-invented `NONE`.
+- **Proportional independent review (mandatory unless operator-approved `NONE`):** mechanical/formatting/link-only doc fixes -> `scope-reviewer` (`routine_review`); report edits explaining metrics, figure axes, or "so what" interpretations -> `evaluation-reviewer` (and `scope-reviewer` / `biology-reviewer` if scope or bio claims are affected) on `complex_review`, verifying claims against source scripts/data; executable script/code edits -> `code-reviewer`; reproducibility-command changes -> `reproducibility-reviewer`. Pure read-only discovery raised in chat uses [ad-hoc read-only discovery dispatch](#ad-hoc-read-only-discovery-dispatch) (no post-edit reviewer needed). Record any operator-approved `NONE` rationale in the accepted plan or `research/decisions/DECISIONS.tsv`—never Master-invented `NONE`.
+
+### Ad-hoc read-only discovery dispatch
+
+- **When allowed:** Any operator-authorized ad-hoc external database/dataset availability check, literature or library/API documentation lookup, local data/code audit, or read-only server/environment probe raised directly in chat. No `SPEC.md` or `PLAN.md` is required, but every lane must still clear all hard disqualifiers above (no `T<id>` gate execution, no compute beyond small local `CPU` non-mutating probes, and no changing locked protocols or scientific dispositions).
+- **Mandatory decomposition:** If the request spans `>= 2` independent sources/questions or crosses role permission boundaries, decompose it into `2–4` parallel role-matched lanes before dispatching—never send a multi-part request to one catch-all worker. Keep online lookups (`literature-worker`) separate from offline probes (`code-worker` read-only shell using non-mutating checks only—no package installs, scripts, or mutating/heavy model smokes—plus `data-worker`, `code-explorer`, and `paper-analyst`).
+- **Compact read-only prompt template:**
+
+```text
+Execute this operator-authorized read-only discovery lane only.
+Lane & Question: <single bounded question this lane answers>.
+Source Scope & Tools: <exact local paths, URLs, databases, or repos; for literature-worker name approved scientific MCPs/domain skills; offline roles make no external calls>.
+Inclusion & Stop Rule: <criteria for relevant evidence and when to stop>.
+Expected Evidence: <resolvable pointers (file:line, DOI/PMID/URL, MCP/DB record, command output), versions/limits, contradictions, and unknowns>.
+Read-only: no writes, package installs, scripts, or mutating/heavy model smokes (prompt-enforced on native `code-worker`, which retains write tools; use `access: "read-only"` on the bridge). Never alter project files, credentials, or baseline sources. Do not delegate.
+```
+
+- **Review boundary:** No post-edit reviewer is needed for pure read-only discovery; Master reconciles cross-lane evidence pointers, contradictions, and unknowns directly (spot-checking key pointers as needed). Ad-hoc discovery never substitutes for ticket verification or independent review of candidate changes/reports. If the operator requests a follow-up written report, inventory, or code change, dispatch one bundled `code-worker` using `Routine bounded dispatch` (or `spec -> plan -> build` if it crosses a hard disqualifier) with proportional independent review.
 
 ## Review efficiency, profiles, and bounded revise loop
 
