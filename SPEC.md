@@ -1,6 +1,6 @@
 # Compio Wave 2: Transferable Routing in `SKILL.md` and Leaf-Contract Hardening
 
-- **Status:** DRAFT
+- **Status:** APPROVED
 - **Mode:** software
 - **References:** [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [HANDOFF.md](HANDOFF.md), [skills/research-engineering-mode/SKILL.md](skills/research-engineering-mode/SKILL.md), [scripts/validate.py](scripts/validate.py)
 

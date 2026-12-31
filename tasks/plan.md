@@ -1,8 +1,8 @@
 # Plan: Compio Wave 2 — Transferable Routing in `SKILL.md` and Leaf-Contract Hardening
 
-- **Spec:** [SPEC.md](../SPEC.md) (`DRAFT` — approve with this plan before running `build`)
+- **Spec:** [SPEC.md](../SPEC.md) (`APPROVED`)
 - **Mode:** software
-- **Status:** DRAFT
+- **Status:** APPROVED
 - **Baseline Commit:** `e843bac` (`main`, post-Wave 1 `ad76e9b`)
 
 ## Ticket Board

@@ -1,7 +1,7 @@
 # Todo Queue — Compio Wave 2: Transferable Routing & Leaf-Contract Hardening
 
-- **Plan:** [tasks/plan.md](plan.md) (`DRAFT`)
-- **Spec:** [SPEC.md](../SPEC.md) (`DRAFT`)
+- **Plan:** [tasks/plan.md](plan.md) (`APPROVED`)
+- **Spec:** [SPEC.md](../SPEC.md) (`APPROVED`)
 
 ## Wave 1 (Parallel, 5 disjoint scopes)
 - [ ] `W2-T1` — Upgrade `SKILL.md` routing with transferable signals, playbook micro-narratives, and skill intent cues

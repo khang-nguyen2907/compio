@@ -1,16 +1,16 @@
 # Handoff
 
 ## 1. Live State
-- **Timestamp:** 2026-12-31 16:09 +09:00
+- **Timestamp:** 2026-12-31 16:34 +09:00
 - **Outgoing Provider:** antigravity
 - **Mode:** software
-- **Git:** `main` @ `e843bac` (+ Wave 2 spec/plan commit below; ahead of `origin/main` `59cd79d`, not pushed)
-- **Dirty / Uncommitted:** None after committing Wave 2 `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`, and this `HANDOFF.md`
+- **Git:** `main` @ `dbd2fb0` (+ approval commit below; ahead of `origin/main` `e843bac`, not pushed)
+- **Dirty / Uncommitted:** None after committing `APPROVED` status update
 - **Running Background / GPU Jobs:** None
 
 ## 2. Current Objective & Active Links
-Execute **Maintenance Wave 2** (`SPEC.md` + `tasks/plan.md` + `tasks/todo.md`, drafted and independently interrogated `PASS`, awaiting operator approval before `build`): upgrade `skills/research-engineering-mode/SKILL.md` routing while preserving transferability under Antigravity's `24,000`-byte strict body cap, upgrade the 25 skeleton playbooks to compact `12–22`-line operational contracts, sharpen the 7 aphoristic principles to `6–10` lines, and lock a `<= 24,000` body-byte guard in `scripts/validate.py`.
-- **Active Wave 2 Spec & Plan (`DRAFT`, Interrogation `PASS`):** [SPEC.md](SPEC.md), [tasks/plan.md](tasks/plan.md), [tasks/todo.md](tasks/todo.md)
+Execute **Maintenance Wave 2** (`SPEC.md` + `tasks/plan.md` + `tasks/todo.md`, independently interrogated `PASS` and operator-`APPROVED` — ready to start `build` directly): upgrade `skills/research-engineering-mode/SKILL.md` routing while preserving transferability under Antigravity's `24,000`-byte strict body cap, upgrade the 25 skeleton playbooks to compact `12–22`-line operational contracts, sharpen the 7 aphoristic principles to `6–10` lines, and lock a `<= 24,000` body-byte guard in `scripts/validate.py`.
+- **Active Wave 2 Spec & Plan (`APPROVED`, Interrogation `PASS`):** [SPEC.md](SPEC.md), [tasks/plan.md](tasks/plan.md), [tasks/todo.md](tasks/todo.md)
 - **Repo Guidance:** [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [README.md](README.md)
 - **Primary Targets:** [SKILL.md](skills/research-engineering-mode/SKILL.md), [scripts/validate.py](scripts/validate.py), [evals/test_validate.py](evals/test_validate.py), [evals/behavior-cases.json](evals/behavior-cases.json)
 - **Archive Index:** `handoffs/INDEX.tsv` (only consult if historical context is needed)
@@ -25,8 +25,8 @@ Execute **Maintenance Wave 2** (`SPEC.md` + `tasks/plan.md` + `tasks/todo.md`, d
   - [SPEC.md](SPEC.md), [tasks/plan.md](tasks/plan.md) (`W2-T1`..`W2-T5` parallel Wave 1 across `33` disjoint files; `W2-T6` Wave 2 validator/tests/evals), and [tasks/todo.md](tasks/todo.md) passed `validate.py` and live `zsh` syntax verification.
 
 ## 4. In-Progress / Unaccepted / Dirty State
-- Wave 2 [SPEC.md](SPEC.md) and [tasks/plan.md](tasks/plan.md) are `Status: DRAFT` (interrogation `PASS`) awaiting explicit operator approval before starting `build`.
-- Local `main` is ahead of `origin/main` (not yet pushed); local Antigravity plugin (`/Users/khangnhg/.gemini/config/plugins/compio`) is still on `59cd79d` until re-staged & reinstalled.
+- Wave 2 [SPEC.md](SPEC.md) and [tasks/plan.md](tasks/plan.md) are `Status: APPROVED` (interrogation `PASS`), `W2-T1`..`W2-T5` are `READY` to execute via `build`.
+- Local `main` is ahead of `origin/main` (`e843bac`); local Antigravity plugin (`/Users/khangnhg/.gemini/config/plugins/compio`) is still on `59cd79d` until re-staged & reinstalled.
 
 ## 5. Locked Decisions & Gotchas
 - **Antigravity `24,000`-byte strict body cap:** `SKILL.md` is currently `163/220` lines and `22,602/24,000` UTF-8 body bytes (`1,398` headroom, measured after closing `\n---\n`). Reclaiming `Read` + `principle-<slug>` boilerplate across 31 principles frees `1,297` bytes (`2,695` total headroom to `24,000` / `~23–29` bytes per entry across `39` playbooks + `42` routed skills).
@@ -35,10 +35,10 @@ Execute **Maintenance Wave 2** (`SPEC.md` + `tasks/plan.md` + `tasks/todo.md`, d
 - **Never reintroduce `\bcheap[a-z]*\b`** in active prompts; preserve verbatim `evals/test_validate.py` fixture substrings in `SKILL.md` and `session-pickup.md`.
 
 ## 6. Blockers & Operator Decisions
-- Operator approval of Wave 2 [SPEC.md](SPEC.md) + [tasks/plan.md](tasks/plan.md) (`DRAFT` -> `APPROVED`) to start `build`.
+- None — Wave 2 `SPEC.md` and `tasks/plan.md` are `APPROVED` and ready for immediate `build` execution.
 
 ## 7. Exact Resume Point
-1. Ask operator to approve Wave 2 [SPEC.md](SPEC.md) and [tasks/plan.md](tasks/plan.md) (already interrogated `PASS`), mark both `APPROVED`, and execute **`build`**:
+1. Start **`build`** directly on the `APPROVED` Wave 2 [SPEC.md](SPEC.md) and [tasks/plan.md](tasks/plan.md):
    - Wave 1 (parallel): `W2-T1`, `W2-T2`, `W2-T3`, `W2-T4`, `W2-T5` + independent reviews.
    - Wave 2 (after Wave 1 accepted): `W2-T6` (`<= 24,000` body-byte guard + Wave 2 validator/tests/evals) + `code-reviewer`.
 2. After Wave 2 completes, commit, push `main` to `origin/main`, and re-stage/reinstall local plugin (`rm -rf .compio/plugin-gemini && python3 scripts/stage_plugin.py .compio/plugin-gemini --target gemini && agy plugin validate .compio/plugin-gemini --strict && agy plugin install .compio/plugin-gemini`).
