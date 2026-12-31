@@ -15,17 +15,19 @@
 
 ## Immutable baseline
 
-- Paper: `UNKNOWN`
+- Codebase configuration: `immutable_baseline_plus_new_code` | `immutable_baseline_plus_mutable_code` | `mutable_handed_over_no_baseline`
+- Paper: `UNKNOWN` *(or `NONE` with rationale when using a mutable handed-over codebase without a frozen baseline)*
 - Supplement: `UNKNOWN`
 - Original code: `UNKNOWN`
 - Source snapshots: `UNKNOWN`
-- Registry ID: `B001`
+- Registry ID: `B001` or `NONE` *(for registered frozen baselines only; never register mutable working or handed-over project code as `B001`)*
+- Mutable working / handed-over code: `NONE` *(path when active)*
 
 ## Evidence boundaries
 
 - Baseline and reference-source paths are immutable.
 - Analysis belongs in `research/`.
-- Implementation code stays frozen during baseline investigation.
+- Registered baseline and reference code stays permanently immutable, and implementation code tied to a baseline stays frozen during baseline investigation; mutable working or handed-over project code (not registered as a baseline source) is editable under accepted task scope.
 - Model knowledge provides leads, not unmarked evidence.
 
 ## Artifact map
@@ -35,6 +37,7 @@
 | Required biology and terminology | `research/DOMAIN.md` |
 | Data provenance, schema, splits, and leakage | `research/DATA.md` |
 | Representations, mathematics, architecture, and consequences | `research/ARCH.md` |
+| Repo topology, entrypoints, core module boundaries, and run/test commands (optional, SHA-stamped) | `CODEBASE.md` *(created/refreshed on demand by `code-worker`; distinct from `research/ARCH.md`)* |
 | Metrics, controls, uncertainty, and claim alignment | `research/EVAL.md` |
 | Paper claims and evidence state | `research/CLAIMS.md` |
 | Reproduction specification and status | `research/REPRODUCTION.md` |

@@ -44,6 +44,7 @@ Transfer or reset Master session state cleanly using plain project files and ord
 <1-2 sentence objective.>
 - **Spec:** `SPEC.md` or `research/SPEC.md`
 - **Plan / Todo / Index:** `tasks/plan.md`, `tasks/todo.md`, or `RESEARCH.md`, `research/PLAN.md`
+- **Codebase Map (if present):** `CODEBASE.md` *(note `Indexed @ <short-sha>` and whether stale)*
 - **Decisions:** `research/decisions/DECISIONS.tsv` (if applicable)
 
 ## 3. Done & Verified
@@ -68,8 +69,8 @@ Transfer or reset Master session state cleanly using plain project files and ord
 ## Mode 2 — Resume / Pickup (`handoff resume` / starting a new Master session)
 
 1. **Read `HANDOFF.md` first.** Do **not** read `handoffs/` archive files by default.
-2. **Reconcile with live reality.** Check `git status --short`, `git log -n 3 --oneline`, and running processes (plus `compio status --summary` only if `.compio/` exists). **If `HANDOFF.md` disagrees with live git/disk state, trust live reality and report the discrepancy before acting.**
-3. **Open only what is needed.** Read only the linked spec, plan, todo, or research sections required for `Exact Resume Point`. Search `handoffs/INDEX.tsv` by `area_tags` or `git_head` only if a specific historical decision or prior failure needs lookup, then read only the matching archive file.
+2. **Reconcile with live reality.** For standalone sessions, run `git status --short`, `git log -n 3 --oneline`, and check running processes. For guarded bridge sessions (when `.compio/` is active), run `compio status --summary` and delegate any needed git or process checks to a worker. **If `HANDOFF.md` disagrees with live git/disk state, trust live reality and report the discrepancy before acting.**
+3. **Open only what is needed.** If `CODEBASE.md` is present, check its `Indexed @ <short-sha>` header via `git diff --name-only <short-sha>..HEAD` (directly in standalone mode, or delegated to `code-worker` when a Master guard restricts shell/git); delegate any map refresh to `code-worker`. Read only the linked spec, plan, todo, or research sections required for `Exact Resume Point`. Search `handoffs/INDEX.tsv` by `area_tags` or `git_head` only if a specific historical decision or prior failure needs lookup, then read only the matching archive file.
 4. **Report a concise 5-line pickup summary** and proceed per operator instruction:
    - **Current state:** branch, `HEAD`, mode, and any discrepancy vs `HANDOFF.md`
    - **Still valid:** verified completed work and active objective

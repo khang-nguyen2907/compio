@@ -9,4 +9,4 @@ Use after an idea has a stated baseline gap, mechanism, novelty claim, and initi
 
 Follow [the idea red-team playbook](../research-engineering-mode/playbooks/idea-red-team.md). Keep the idea advocate out of reviewer roles. Give every lane the same frozen claim package and evidence boundary, not the desired verdict.
 
-The goal is not performative criticism or a majority vote. Find credible defeaters, distinguish fatal attacks from repairable gaps, and name the cheapest decisive evidence. The Master resolves conflicts and decides whether the idea proceeds, is revised, or is rejected.
+The goal is not performative criticism or a majority vote. Find credible defeaters, distinguish fatal attacks from repairable gaps, and name the most direct decisive distinguishing evidence without penalizing stronger ideas that require deeper verification. The Master resolves conflicts and decides whether the idea proceeds, is revised, or is rejected.

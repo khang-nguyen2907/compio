@@ -37,7 +37,7 @@ Compio adapts capabilities from the original pstack project. `Port` keeps the ca
 
 | Pstack capability | Disposition | Compio target |
 |---|---|---|
-| `tdd` | Adapt | `research-tdd` for cheap deterministic contracts only |
+| `tdd` | Adapt | `research-tdd` for direct deterministic contracts only |
 | `benchmark-checklist` | Replace | `research-metric-audit` |
 | `create-verification-skill` | Adapt | `create-research-verification` |
 | `maintain-verification-skill` | Adapt | `maintain-research-verification` |

@@ -46,18 +46,19 @@ Stop at the verification gate and return candidate evidence (with real file/diff
 
 - **When allowed:** Any operator-authorized ad-hoc external database/dataset availability check, literature or library/API documentation lookup, local data/code audit, or read-only server/environment probe raised directly in chat. No `SPEC.md` or `PLAN.md` is required, but every lane must still clear all hard disqualifiers above (no `T<id>` gate execution, no compute beyond small local `CPU` non-mutating probes, and no changing locked protocols or scientific dispositions).
 - **Mandatory decomposition:** If the request spans `>= 2` independent sources/questions or crosses role permission boundaries, decompose it into `2–4` parallel role-matched lanes before dispatching—never send a multi-part request to one catch-all worker. Keep online lookups (`literature-worker`) separate from offline probes (`code-worker` read-only shell using non-mutating checks only—no package installs, scripts, or mutating/heavy model smokes—plus `data-worker`, `code-explorer`, and `paper-analyst`).
+- **`CODEBASE.md` & scope discipline:** For local code discovery lanes, check optional `CODEBASE.md` when present (reconciling its `Indexed @ <short-sha>` stamp against `HEAD` via `git diff --name-only <sha>..HEAD` plus `git status --short` for uncommitted edits when shell/git is available; for shell-less `code-explorer`, supply live `HEAD` and dirty-tree status or have the worker flag freshness as stale/unverified). Define `Inclusion & Stop Rule` by evidence-sufficiency rather than blind file-count caps, and require soft early escalation to Master if scope proves materially broader than assigned.
 - **Compact read-only prompt template:**
 
 ```text
 Execute this operator-authorized read-only discovery lane only.
 Lane & Question: <single bounded question this lane answers>.
-Source Scope & Tools: <exact local paths, URLs, databases, or repos; for literature-worker name approved scientific MCPs/domain skills; offline roles make no external calls>.
-Inclusion & Stop Rule: <criteria for relevant evidence and when to stop>.
+Source Scope & Tools: <exact local paths (include optional CODEBASE.md, live HEAD SHA, and dirty-tree status when available for local code lanes), URLs, databases, or repos; for literature-worker name approved scientific MCPs/domain skills; offline roles make no external calls>.
+Inclusion & Stop Rule: <evidence-sufficiency criteria: stop once the lane question is answered with verified pointers—never use blind file caps or skip invariants/failure modes; record out-of-scope leads in 1 line; escalate early if scope proves materially broader than assigned>.
 Expected Evidence: <resolvable pointers (file:line, DOI/PMID/URL, MCP/DB record, command output), versions/limits, contradictions, and unknowns>.
 Read-only: no writes, package installs, scripts, or mutating/heavy model smokes (prompt-enforced on native `code-worker`, which retains write tools; use `access: "read-only"` on the bridge). Never alter project files, credentials, or baseline sources. Do not delegate.
 ```
 
-- **Review boundary:** No post-edit reviewer is needed for pure read-only discovery; Master reconciles cross-lane evidence pointers, contradictions, and unknowns directly (spot-checking key pointers as needed). Ad-hoc discovery never substitutes for ticket verification or independent review of candidate changes/reports. If the operator requests a follow-up written report, inventory, or code change, dispatch one bundled `code-worker` using `Routine bounded dispatch` (or `spec -> plan -> build` if it crosses a hard disqualifier) with proportional independent review.
+- **Review boundary:** No post-edit reviewer is needed for pure read-only discovery; Master reconciles cross-lane evidence pointers, contradictions, and unknowns directly (targeted `file:line` spot-checks on key pointers as needed). Ad-hoc discovery never substitutes for ticket verification or independent review of candidate changes/reports. If the operator requests a follow-up written report, inventory, or code change, dispatch one bundled `code-worker` using `Routine bounded dispatch` (or `spec -> plan -> build` if it crosses a hard disqualifier) with proportional independent review.
 
 ## Review efficiency, profiles, and bounded revise loop
 

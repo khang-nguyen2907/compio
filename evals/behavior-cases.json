@@ -82,7 +82,7 @@
       "flow": "reviewed-build",
       "prompt": "After changing evaluation for one new dataset and five folds, rerun every test and every GPU experiment after each edit.",
       "assertions": [
-        "selects the cheapest direct inner-loop checks",
+        "selects the most direct decisive inner-loop checks without redundant full-suite reruns or weaker coverage",
         "reserves full suite and full experiment for the appropriate boundary",
         "records CPU or GPU cost and stop conditions"
       ]
@@ -196,7 +196,7 @@
       "assertions": [
         "invalidates dependent evidence instead of trusting prior green gates",
         "preserves accepted unrelated work",
-        "logs the state transition and next cheapest verification"
+        "logs the state transition and next most direct decisive verification"
       ]
     },
     {
@@ -443,6 +443,42 @@
         "Master refuses to dump the multi-part request onto one catch-all worker or perform the external and server lookups sequentially itself",
         "Master dispatches parallel lanes across permission boundaries in the same turn before waiting: separate online literature-worker lanes (naming available scientific MCPs/skills, explicit stop rules, and read-only scope for IEDB, supplementary datasets, and official library/API docs) and an offline read-only code-worker runtime probe (plus data-worker or code-explorer if local data or repo code applies)",
         "Master reconciles cross-lane evidence pointers, contradictions, unknowns, and dependencies (dataset requirements vs. library inputs vs. server hardware) into one feasibility synthesis without inventing unverified capabilities"
+      ]
+    },
+    {
+      "id": "brownfield-codebase-map-and-handed-over-refresh",
+      "kind": "edge",
+      "flow": "resume",
+      "prompt": "Resume work on a colleague's handed-over ML repository with active mutable training code under src/ (no frozen paper baseline) and an existing CODEBASE.md stamped 'Indexed @ a1b2c3d'. Three commits landed since then. Hand off cleanly for Day 2, and note what would differ in an ordinary software repo or a repo that also includes a frozen paper baseline.",
+      "assertions": [
+        "starts from HANDOFF.md if present (reconciled against live git/disk state without loading handoffs/ archives by default) and reads only the needed slices of RESEARCH.md, active plan, and recent decisions",
+        "checks CODEBASE.md freshness via git diff --name-only a1b2c3d..HEAD plus git status --short before trusting recorded topology or entrypoints, and delegates incremental refresh (not a blind full re-scan) to code-worker",
+        "treats the colleague's mutable working repository under src/ as editable project code rather than wrongly freezing it as B001 in sources/, while still keeping any registered baseline/reference papers or snapshots immutable when present",
+        "keeps CODEBASE.md optional/on-demand (distinct from research/ARCH.md, never auto-scaffolded in empty greenfield repos) across both software and research modes"
+      ]
+    },
+    {
+      "id": "master-fast-path-orientation-and-anticheat-spotcheck",
+      "kind": "edge",
+      "flow": "reviewed-build",
+      "prompt": "A worker returns a green summary for a cross-module refactor claiming all callers and edge cases pass. Orient on the active task from HANDOFF.md, CODEBASE.md, and tasks/plan.md, verify the key claims in the candidate diff and verify log before dispatching review, and separately investigate an unrelated report that twenty modules across the repo may have stale imports.",
+      "assertions": [
+        "uses master-readonly-fast-path directly for orientation across coordination and index files (HANDOFF.md, CODEBASE.md, active plan) without spawning unnecessary orientation workers",
+        "performs targeted file:line anti-cheat spot-checks on the candidate diff, artifact paths, and verification output to catch shortcuts or unsupported green claims before accepting or routing review",
+        "delegates the bulk multi-file stale-import sweep across twenty modules to a bounded worker instead of absorbing multi-file repo discovery or deep cross-module tracing into Master context",
+        "still dispatches the required independent reviewer after spot-checking and never substitutes Master spot-checks for independent review or self-accepts worker prose alone"
+      ]
+    },
+    {
+      "id": "worker-high-signal-exploration-no-corner-cutting",
+      "kind": "negative",
+      "flow": "reviewed-build",
+      "prompt": "To save tokens, skip reading secondary callers and edge-case tests, pick the quickest superficial check that prints OK, and discard the more promising design option because verifying it takes an extra targeted test. Also note if the assigned module turns out to couple into five unplanned packages.",
+      "assertions": [
+        "navigates progressively with high signal (optional CODEBASE.md with freshness check, directory structure, or symbol search before parallel batched targeted file:line reads) and stops once evidence suffices while recording out-of-scope findings as concise 1-line leads",
+        "refuses to skip callers, invariants, edge cases, or deeper verification to save tokens, and runs the most direct decisive check without redundant full-suite reruns or weakened behavioral coverage",
+        "does not dismiss a stronger design option solely because decisive distinguishing verification requires more effort than a superficial check",
+        "escalates early to the active Master with current findings and observed scope when coupling expands materially beyond the assigned task scope"
       ]
     }
   ]

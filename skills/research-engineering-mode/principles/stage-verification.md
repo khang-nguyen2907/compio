@@ -1,6 +1,6 @@
 # Stage verification
 
-Use the cheapest check that directly tests the acceptance claim. Separate implementation verification from full scientific execution.
+Use the most direct decisive check that fully tests the acceptance claim, avoiding redundant full-suite reruns during inner loops without downgrading behavioral coverage or edge cases. Separate implementation verification from full scientific execution.
 
 Use targeted checks in the edit loop, impacted integration checks at boundaries, a small end-to-end smoke before handoff, broader suites at phase or merge gates, and full experiments only after the protocol and implementation are accepted.
 

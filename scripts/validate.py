@@ -11,6 +11,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ERRORS: list[str] = []
+FORBIDDEN_CHEAP_RE = re.compile(r"\bcheap[a-z]*\b", re.IGNORECASE)
+IGNORED_SCAN_PARTS = {".git", ".compio", ".pstack", "__pycache__"}
+
+
+def _read_text_or_fail(path: Path) -> str | None:
+    if not path.is_file():
+        fail(path, "required file is missing")
+        return None
+    return path.read_text(encoding="utf-8")
+
+
+def _extract_section(text: str, heading: str) -> str | None:
+    match = re.search(rf"^{re.escape(heading)}[ \t]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return match.group(1) if match else None
 
 
 def fail(path: Path | str, message: str) -> None:
@@ -188,8 +202,28 @@ def validate_links() -> None:
                     fail(path, f"missing heading in link: {raw_target}")
 
 
+def validate_no_cheap_wording() -> None:
+    for rel_root in ("skills", "agents", "assets/project-template"):
+        root_dir = ROOT / rel_root
+        if not root_dir.is_dir():
+            fail(root_dir, "missing directory for forbidden cost-shortcut wording scan")
+            continue
+        for path in sorted(root_dir.rglob("*")):
+            if not path.is_file() or IGNORED_SCAN_PARTS.intersection(path.relative_to(root_dir).parts):
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for lineno, line in enumerate(text.splitlines(), 1):
+                match = FORBIDDEN_CHEAP_RE.search(line)
+                if match:
+                    fail(
+                        path,
+                        f"forbidden cost-shortcut wording {match.group(0)!r} on line {lineno}; use direct decisive / high-signal wording",
+                    )
+
+
 def validate_required_text() -> None:
-    main = (ROOT / "skills/research-engineering-mode/SKILL.md").read_text(encoding="utf-8")
+    main_path = ROOT / "skills/research-engineering-mode/SKILL.md"
+    main = _read_text_or_fail(main_path)
     requirements = {
         "Master execution boundary": "Briefly plan and delegate bounded work, including read-only preflight",
         "dispatch before waiting": "Dispatch ready independent tasks before waiting for results",
@@ -203,48 +237,152 @@ def validate_required_text() -> None:
         "operator collaboration": "research collaborator and orchestrator",
         "no catch-all worker": "Never forward a multi-part chat request to one catch-all worker.",
     }
-    for label, needle in requirements.items():
-        if needle not in main:
-            fail(ROOT / "skills/research-engineering-mode/SKILL.md", f"missing invariant: {label}")
+    if main is not None:
+        for label, needle in requirements.items():
+            if needle not in main:
+                fail(main_path, f"missing invariant: {label}")
+
+        enter_section = _extract_section(main, "## Enter a project")
+        if enter_section is None:
+            fail(main_path, "missing startup section: ## Enter a project")
+        else:
+            for label, pattern in (
+                ("HANDOFF.md-first startup", r"`?HANDOFF\.md`?\s+first"),
+                ("no default handoffs archive reads", r"(?:never|do not)\s+(?:read\s+)?`?handoffs/`?\s+archive"),
+                ("live-state reconciliation", r"reconcil"),
+                ("optional CODEBASE.md orientation", r"\bCODEBASE\.md\b"),
+            ):
+                if not re.search(pattern, enter_section, re.IGNORECASE):
+                    fail(main_path, f"## Enter a project missing marker: {label}")
+
+        delegate_section = _extract_section(main, "## Delegate")
+        if delegate_section is None:
+            fail(main_path, "missing delegation section: ## Delegate")
+        else:
+            for label, pattern in (
+                ("master-readonly-fast-path boundary", r"master-readonly-fast-path"),
+                ("orientation purpose", r"\borientation\b"),
+                ("anti-cheat spot-check purpose", r"anti-cheat spot-check"),
+                ("file:line spot-check pointer", r"file:line"),
+                ("delegate bulk sweeps", r"(?:route|delegate)\s+bulk\b"),
+            ):
+                if not re.search(pattern, delegate_section, re.IGNORECASE):
+                    fail(main_path, f"## Delegate missing marker: {label}")
+
+    for startup_rel in (
+        "assets/project-template/AGENTS.md",
+        "assets/project-template/CLAUDE.md",
+        "skills/research-recall/SKILL.md",
+        "skills/research-engineering-mode/playbooks/session-pickup.md",
+    ):
+        startup_path = ROOT / startup_rel
+        startup_text = _read_text_or_fail(startup_path)
+        if startup_text is None:
+            continue
+        for label, pattern in (
+            ("HANDOFF.md-first startup", r"`?HANDOFF\.md`?\s+first"),
+            ("no default handoffs archive reads", r"(?:never|do not)\s+(?:read\s+)?`?handoffs/`?\s+archive"),
+            ("live-state reconciliation", r"reconcil"),
+            ("optional CODEBASE.md orientation", r"\bCODEBASE\.md\b"),
+        ):
+            if not re.search(pattern, startup_text, re.IGNORECASE):
+                fail(startup_path, f"missing startup marker: {label}")
 
     routing_path = ROOT / "skills/research-engineering-mode/references/provider-orchestration.md"
-    if "Run `status --summary` at startup and before dispatch." not in routing_path.read_text(encoding="utf-8"):
+    routing_text = _read_text_or_fail(routing_path)
+    if routing_text is not None and "Run `status --summary` at startup and before dispatch." not in routing_text:
         fail(routing_path, "missing invariant: state before dispatch")
 
-    worker = (ROOT / "skills/research-engineering-mode/worker.md").read_text(encoding="utf-8")
-    if "No delegation authority: never spawn" not in worker:
-        fail(ROOT / "skills/research-engineering-mode/worker.md", "worker delegation prohibition missing")
+    worker_path = ROOT / "skills/research-engineering-mode/worker.md"
+    worker = _read_text_or_fail(worker_path)
+    if worker is not None:
+        if "No delegation authority: never spawn" not in worker:
+            fail(worker_path, "worker delegation prohibition missing")
+        for label, pattern in (
+            ("high-signal navigation", r"high signal"),
+            ("coarse-to-fine navigation", r"coarse-to-fine"),
+            ("parallel batching", r"batch independent"),
+            ("stop-on-sufficiency", r"stop once evidence suffices"),
+            ("no skipped invariants or edge cases", r"never skip files, callers, invariants, or edge cases"),
+            ("early scope escalation", r"escalate early"),
+            ("direct decisive verification", r"direct decisive check"),
+        ):
+            if not re.search(pattern, worker, re.IGNORECASE):
+                fail(worker_path, f"missing worker exploration/verification marker: {label}")
+
     for agent in sorted((ROOT / "agents").glob("*.md")):
-        if "No recursive delegation" not in agent.read_text():
+        if "No recursive delegation" not in agent.read_text(encoding="utf-8"):
             fail(agent, "canonical role lacks no-recursive-delegation boundary")
 
-    metric_path = ROOT / "skills/research-engineering-mode/principles/explain-the-number.md"
-    metric = metric_path.read_text(encoding="utf-8")
-    for needle in ("baseline", "candidate", "difference", "uncertainty", "threshold"):
-        if needle not in metric.lower():
-            fail(metric_path, f"metric contract lacks {needle}")
+    explorer_path = ROOT / "agents/code-explorer.md"
+    explorer = _read_text_or_fail(explorer_path)
+    if explorer is not None:
+        for label, pattern in (
+            ("high-signal exploration", r"high signal"),
+            ("optional CODEBASE.md check", r"\bCODEBASE\.md\b"),
+            ("CODEBASE.md SHA stamp check", r"Indexed @"),
+            ("parallel batching", r"batch independent"),
+            ("stop-on-sufficiency", r"stop once"),
+            ("no skipped invariants or edge cases", r"never skip files, callers, or edge cases"),
+            ("early scope escalation", r"escalate early"),
+        ):
+            if not re.search(pattern, explorer, re.IGNORECASE):
+                fail(explorer_path, f"missing code-explorer discipline marker: {label}")
 
-    task_contract = (ROOT / "skills/research-engineering-mode/references/task-contract.md").read_text(encoding="utf-8")
-    if "operator-approved `NONE` with a recorded rationale" not in task_contract:
-        fail(ROOT / "skills/research-engineering-mode/references/task-contract.md", "review exception lacks operator authority or a recorded rationale")
-    if "### Ad-hoc read-only discovery dispatch" not in task_contract:
-        fail(ROOT / "skills/research-engineering-mode/references/task-contract.md", "missing ad-hoc read-only discovery dispatch section")
+    metric_path = ROOT / "skills/research-engineering-mode/principles/explain-the-number.md"
+    metric = _read_text_or_fail(metric_path)
+    if metric is not None:
+        for needle in ("baseline", "candidate", "difference", "uncertainty", "threshold"):
+            if needle not in metric.lower():
+                fail(metric_path, f"metric contract lacks {needle}")
+
+    task_contract_path = ROOT / "skills/research-engineering-mode/references/task-contract.md"
+    task_contract = _read_text_or_fail(task_contract_path)
+    if task_contract is not None:
+        if "operator-approved `NONE` with a recorded rationale" not in task_contract:
+            fail(task_contract_path, "review exception lacks operator authority or a recorded rationale")
+        if "### Ad-hoc read-only discovery dispatch" not in task_contract:
+            fail(task_contract_path, "missing ad-hoc read-only discovery dispatch section")
+        for label, pattern in (
+            ("optional CODEBASE.md check", r"\bCODEBASE\.md\b"),
+            ("CODEBASE.md SHA stamp check", r"Indexed @"),
+            ("CODEBASE.md git diff refresh", r"git diff --name-only"),
+            ("evidence-sufficiency stop rule", r"evidence-sufficiency"),
+            ("no blind file caps", r"never use blind file caps"),
+            ("early scope escalation", r"early escalation"),
+        ):
+            if not re.search(pattern, task_contract, re.IGNORECASE):
+                fail(task_contract_path, f"missing task-contract discovery marker: {label}")
 
     budget_path = ROOT / "skills/research-engineering-mode/principles/guard-the-budget.md"
-    budget = budget_path.read_text(encoding="utf-8")
-    if "Never use it to lower the evidence bar" not in budget:
-        fail(budget_path, "80/20 evidence boundary is missing")
+    budget = _read_text_or_fail(budget_path)
+    if budget is not None:
+        if "Never use it to lower the evidence bar" not in budget:
+            fail(budget_path, "80/20 evidence boundary is missing")
+        for label, pattern in (
+            ("master-readonly-fast-path boundary", r"master-readonly-fast-path"),
+            ("orientation purpose", r"\borientation\b"),
+            ("anti-cheat spot-check purpose", r"anti-cheat spot-check"),
+            ("file:line spot-check pointer", r"file:line"),
+            ("delegate bulk work", r"(?:route|delegate)\s+bulk\b"),
+            ("non-corner-cutting depth boundary", r"never cut substantive depth"),
+        ):
+            if not re.search(pattern, budget, re.IGNORECASE):
+                fail(budget_path, f"missing budget read-boundary marker: {label}")
 
-    setup = (ROOT / "skills/research-setup/SKILL.md").read_text(encoding="utf-8")
-    for needle in ("Copy only the missing core", "only when the first real entity exists"):
-        if needle not in setup:
-            fail(ROOT / "skills/research-setup/SKILL.md", f"progressive instantiation rule is missing: {needle}")
+    setup_path = ROOT / "skills/research-setup/SKILL.md"
+    setup = _read_text_or_fail(setup_path)
+    if setup is not None:
+        for needle in ("Copy only the missing core", "only when the first real entity exists"):
+            if needle not in setup:
+                fail(setup_path, f"progressive instantiation rule is missing: {needle}")
 
 
 def validate_project_template() -> None:
     template = ROOT / "assets" / "project-template"
     required = [
         "RESEARCH.md",
+        "CODEBASE.md",
         "research/sources/SOURCES.tsv",
         "research/papers/PAPER_TEMPLATE.md",
         "research/ideas/IDEA_TEMPLATE.md",
@@ -256,16 +394,26 @@ def validate_project_template() -> None:
         if not (template / relative).is_file():
             fail(template / relative, "required project-template artifact is missing")
 
-    index = (template / "RESEARCH.md").read_text(encoding="utf-8")
-    for needle in ("## Program state", "## Active workstreams", "research/sources/SOURCES.tsv", "research/papers/", "research/ideas/", "research/hypotheses/", "research/findings/"):
-        if needle not in index:
-            fail(template / "RESEARCH.md", f"missing project-index route: {needle}")
+    codebase_path = template / "CODEBASE.md"
+    if codebase_path.is_file():
+        codebase = codebase_path.read_text(encoding="utf-8")
+        for needle in ("Indexed @", "git diff --name-only"):
+            if needle not in codebase:
+                fail(codebase_path, f"missing CODEBASE.md refresh marker: {needle}")
+
+    index_path = template / "RESEARCH.md"
+    if index_path.is_file():
+        index = index_path.read_text(encoding="utf-8")
+        for needle in ("## Program state", "## Active workstreams", "research/sources/SOURCES.tsv", "research/papers/", "research/ideas/", "research/hypotheses/", "research/findings/"):
+            if needle not in index:
+                fail(index_path, f"missing project-index route: {needle}")
 
     registry = template / "research" / "sources" / "SOURCES.tsv"
-    header = registry.read_text(encoding="utf-8").splitlines()[0].split("\t")
-    for field in ("source_id", "role", "paper_path", "supplement_path", "code_revision", "status", "evidence_fingerprint"):
-        if field not in header:
-            fail(registry, f"source registry lacks {field}")
+    if registry.is_file():
+        header = registry.read_text(encoding="utf-8").splitlines()[0].split("\t")
+        for field in ("source_id", "role", "paper_path", "supplement_path", "code_revision", "status", "evidence_fingerprint"):
+            if field not in header:
+                fail(registry, f"source registry lacks {field}")
 
 
 def validate_evals() -> None:
@@ -414,6 +562,7 @@ def main() -> int:
     validate_principles()
     agents = validate_agents(skills)
     validate_links()
+    validate_no_cheap_wording()
     validate_required_text()
     validate_project_template()
     validate_model_policy(agents)

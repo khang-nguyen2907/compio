@@ -11,7 +11,7 @@ Use this gate before calling an idea novel or committing a novelty-bearing idea 
    - **Data and evaluation:** attack provenance, leakage, split, statistical unit, metric, checkpoint selection, shortcuts, and claim alignment.
    - **Falsification and value:** find the smallest observation that defeats the mechanism and ask whether success would be scientifically or practically meaningful.
 3. Require primary or authoritative evidence for prior-art and biological attacks. Label unresolved searches and inaccessible evidence; absence of a found paper is not proof of novelty.
-4. Build a closest-prior-art matrix and an attack register. Each attack records evidence, affected claim, severity, `FATAL`, `REPAIRABLE`, or `OPEN`, and the cheapest decisive check.
+4. Build a closest-prior-art matrix and an attack register. Each attack records evidence, affected claim, severity, `FATAL`, `REPAIRABLE`, or `OPEN`, and the most direct decisive check without penalizing stronger ideas that require deeper verification.
 5. Separate verdicts:
    - `NOVELTY`: `SURVIVES`, `PARTIAL`, `NOT_NOVEL`, or `INCONCLUSIVE`;
    - `MECHANISM`: `PLAUSIBLE`, `WEAK`, `CONTRADICTED`, or `UNTESTABLE`;

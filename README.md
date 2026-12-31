@@ -9,8 +9,8 @@ The Master collaborates with the operator, routes work, challenges assumptions, 
 
 | Layer | Agents | Skill families | Key artifacts |
 |---|---|---|---|
-| **Core Engineering Engine** (5 agents) | `code-worker`, `code-explorer`, `code-reviewer`, `scope-reviewer`, `reproducibility-reviewer` | `spec-driven-development` (`spec`, `plan`, `build`), control plane & handoff (`research-engineering-mode`, `research-help`, `customize-research-mode`, `handoff`), explanation, design & challenge (except `research-red-team`), core review (`research-code-review`, `research-scope-review`, `research-reproducibility-review`, `research-constraint-review`), verification/TDD, writing | `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`, `HANDOFF.md` |
-| **CompBio Research Domain Pack** (7 agents) | `biology-reviewer`, `data-worker`, `evaluation-reviewer`, `experiment-worker`, `literature-worker`, `novelty-reviewer`, `paper-analyst` | `research-setup`, `scientific-investigation` (13 skills: data/claim/eval audits, paper study, literature, hypothesis, experiment, interpretability, error analysis, metric audit), `research-red-team`, `research-biology-review`, `research-evaluation-review` | `RESEARCH.md`, `research/sources/SOURCES.tsv`, `research/SPEC.md`, `research/PLAN.md`, checkpoints |
+| **Core Engineering Engine** (5 agents) | `code-worker`, `code-explorer`, `code-reviewer`, `scope-reviewer`, `reproducibility-reviewer` | `spec-driven-development` (`spec`, `plan`, `build`), control plane & handoff (`research-engineering-mode`, `research-help`, `customize-research-mode`, `handoff`), explanation, design & challenge (except `research-red-team`), core review (`research-code-review`, `research-scope-review`, `research-reproducibility-review`, `research-constraint-review`), verification/TDD, writing | `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`, `HANDOFF.md`, optional `CODEBASE.md` |
+| **CompBio Research Domain Pack** (7 agents) | `biology-reviewer`, `data-worker`, `evaluation-reviewer`, `experiment-worker`, `literature-worker`, `novelty-reviewer`, `paper-analyst` | `research-setup`, `scientific-investigation` (13 skills: data/claim/eval audits, paper study, literature, hypothesis, experiment, interpretability, error analysis, metric audit), `research-red-team`, `research-biology-review`, `research-evaluation-review` | `RESEARCH.md`, `research/sources/SOURCES.tsv`, `research/SPEC.md`, `research/PLAN.md`, checkpoints, optional `CODEBASE.md` |
 
 Compio adapts workflows and principles from the original **pstack** project. See the [Compio capability map](docs/COMPIO_CAPABILITY_MAP.md) for how those capabilities were carried forward.
 
@@ -63,7 +63,9 @@ Compio opens the provider's native interactive CLI, grants Master authority, ver
 
 > Use research-setup to initialize this research project.
 
-The Master locates the baseline paper, code and data, confirms immutable sources, and creates only missing project artifacts (`RESEARCH.md` and `research/sources/SOURCES.tsv`). Then run baseline investigation or `spec` → `plan` → `build` (which stops at each reviewed research checkpoint). Do not repeat setup on an existing project unless something actually needs to change.
+The Master identifies the codebase configuration (immutable baseline `sources/` + new code, immutable baseline + mutable working code, or mutable handed-over codebase without a frozen baseline), confirms any immutable sources (never registering mutable project code as `B001`), and creates only missing core artifacts (`RESEARCH.md` and `research/sources/SOURCES.tsv`). Then run baseline investigation or `spec` → `plan` → `build` (which stops at each reviewed research checkpoint). Do not repeat setup on an existing project unless something actually needs to change.
+
+- **Optional `CODEBASE.md` (either mode):** For existing, handed-over, or multi-module repos, delegate a `code-worker` to create and incrementally refresh `CODEBASE.md` (`<= 120` lines target, stamped with `Indexed @ <short-sha>`, refreshed via `git diff --name-only <short-sha>..HEAD`, and distinct from `research/ARCH.md`). Omit it on empty greenfield repos.
 
 ### 4. Enable cross-provider workers
 
@@ -108,13 +110,13 @@ compio status --summary
 
 Use `--takeover` to resume or switch when an active Master is already recorded, including after its previous native session has closed. The runtime rotates authority and preserves tasks, results and project state; the new Master does not have to repeat completed tasks or receive a manually copied token. Use `status --summary` for outstanding work and `status` for full task and attempt history. The operator chooses the destination Master; the launcher does not autonomously replace an unavailable provider.
 
-For standalone usage without enabling the cross-provider bridge, use [handoff](skills/handoff/SKILL.md) to reset a long session or switch providers independently (Claude Code, Codex, Antigravity) via `HANDOFF.md` and `handoffs/INDEX.tsv`.
+For standalone usage without enabling the cross-provider bridge, use [handoff](skills/handoff/SKILL.md) to reset a long session or switch providers independently (Claude Code, Codex, Antigravity) via `HANDOFF.md` (checked first on pickup and reconciled against live git/disk state; search `handoffs/INDEX.tsv` only for historical context, never reading `handoffs/` archives by default).
 
 ## Project and development notes
 
 Install Compio as a standalone plugin in [Claude Code, Codex, or Antigravity](docs/INSTALLATION.md). This checkout's `AGENTS.md` applies the same workflow to Compio development.
 
-The immutable baseline remains outside generated research artifacts. Project evidence, plans, decisions, and experiment contracts live under `research/`.
+Registered baseline and reference sources stay immutable outside generated research artifacts; mutable working or handed-over project code stays editable under accepted task scope (never registered as `B001`). Project evidence, plans, decisions, and experiment contracts live under `research/`.
 
 Run `python3 scripts/validate.py` before packaging or installing a revision.
 

@@ -20,10 +20,12 @@
 
 ## Attack register
 
-| ID | Lane | Attack | Evidence | Affected claim | Severity | State | Cheapest decisive check |
+| ID | Lane | Attack | Evidence | Affected claim | Severity | State | Decisive check |
 |---|---|---|---|---|---|---|---|
 
 `State`: `FATAL`, `REPAIRABLE`, or `OPEN`.
+
+`Decisive check`: most direct distinguishing evidence; do not penalize stronger ideas for needing deeper verification.
 
 ## Required revisions and controls
 

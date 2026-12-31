@@ -13,8 +13,8 @@ Compio ships as one unified package (`54` skills, `12` agents) organized into tw
 
 | Layer | Agents | Skill families | Key artifacts |
 |---|---|---|---|
-| **Core Engineering Engine** (5 agents) | `code-worker`, `code-explorer`, `code-reviewer`, `scope-reviewer`, `reproducibility-reviewer` | `spec-driven-development` (`spec`, `plan`, `build`), control plane & handoff (`research-engineering-mode`, `research-help`, `customize-research-mode`, `handoff`), explanation, design & challenge (except `research-red-team`), core review (`research-code-review`, `research-scope-review`, `research-reproducibility-review`, `research-constraint-review`), verification/TDD, writing | `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`, `HANDOFF.md` |
-| **CompBio Research Domain Pack** (7 agents) | `biology-reviewer`, `data-worker`, `evaluation-reviewer`, `experiment-worker`, `literature-worker`, `novelty-reviewer`, `paper-analyst` | `research-setup`, `scientific-investigation` (13 skills), `research-red-team`, `research-biology-review`, `research-evaluation-review` | `RESEARCH.md`, `research/sources/SOURCES.tsv`, `research/SPEC.md`, `research/PLAN.md`, checkpoints |
+| **Core Engineering Engine** (5 agents) | `code-worker`, `code-explorer`, `code-reviewer`, `scope-reviewer`, `reproducibility-reviewer` | `spec-driven-development` (`spec`, `plan`, `build`), control plane & handoff (`research-engineering-mode`, `research-help`, `customize-research-mode`, `handoff`), explanation, design & challenge (except `research-red-team`), core review (`research-code-review`, `research-scope-review`, `research-reproducibility-review`, `research-constraint-review`), verification/TDD, writing | `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`, `HANDOFF.md`, optional `CODEBASE.md` |
+| **CompBio Research Domain Pack** (7 agents) | `biology-reviewer`, `data-worker`, `evaluation-reviewer`, `experiment-worker`, `literature-worker`, `novelty-reviewer`, `paper-analyst` | `research-setup`, `scientific-investigation` (13 skills), `research-red-team`, `research-biology-review`, `research-evaluation-review` | `RESEARCH.md`, `research/sources/SOURCES.tsv`, `research/SPEC.md`, `research/PLAN.md`, checkpoints, optional `CODEBASE.md` |
 
 Within those layers, execution guidance has three depths:
 
@@ -24,7 +24,7 @@ Within those layers, execution guidance has three depths:
 | Playbooks | Ordered internal workflows for a project state | Master | You normally do not call these by filename |
 | Principles | Small conditional rules for evidence, metrics, shapes, budgets, testing, and execution | Master | They load only when their trigger applies |
 
-`RESEARCH.md` is the project index in research mode (omitted in ordinary software projects). It routes the Master to canonical artifacts without forcing every artifact into context.
+`RESEARCH.md` is the project index in research mode (omitted in ordinary software projects). It routes the Master to canonical artifacts without forcing every artifact into context. Both modes also support an optional, SHA-stamped `CODEBASE.md` (`<= 120` lines target, created and incrementally refreshed via `git diff --name-only <short-sha>..HEAD` by a delegated `code-worker` for existing, handed-over, or multi-module repos; never auto-scaffolded on empty greenfield repos, and distinct from `research/ARCH.md`).
 
 The optional local bridge enables cross-provider dispatch using the same agent role and task contract. Inspect registered state before dispatch and select eligible providers; the bridge reserves a slot and records results. Use [installation and qualification](INSTALLATION.md) to enable it. Standalone mode needs no bridge. A native worker is not a Master even if it is the root of a CLI session.
 
@@ -36,7 +36,7 @@ Install the plugin first using [INSTALLATION.md](INSTALLATION.md), then pick the
 
 **Software project (Core Engineering Engine):**
 
-1. Skip `research-setup` and `RESEARCH.md`.
+1. Skip `research-setup` and `RESEARCH.md` (add optional `CODEBASE.md` via a delegated `code-worker` when onboarding an existing or multi-module repo).
 2. Run `spec` in the Master session and approve `SPEC.md`.
 3. Run `plan` and approve `tasks/plan.md` and `tasks/todo.md`.
 4. Run `build` to execute the approved task graph with independent review to completion.
@@ -44,12 +44,16 @@ Install the plugin first using [INSTALLATION.md](INSTALLATION.md), then pick the
 **Research project (CompBio Research Domain Pack):**
 
 1. Invoke `research-setup` once.
-2. Fill the project goal and immutable paper, code, supplement, checkpoint, and data paths in `RESEARCH.md` (and `research/sources/SOURCES.tsv`).
+2. Record the project goal, codebase configuration (`immutable_baseline_plus_new_code`, `immutable_baseline_plus_mutable_code`, or `mutable_handed_over_no_baseline`), and any immutable paper, code, supplement, checkpoint, and data paths in `RESEARCH.md` (and `research/sources/SOURCES.tsv` for frozen baselines; never register mutable working or handed-over project code as `B001`).
 3. Begin with `research-engineering-mode` to investigate the baseline, or run `spec` → `plan` → `build` (which stops at each reviewed research checkpoint).
 
 Example (research mode):
 
 > Use research-engineering-mode. The baseline sources are listed in RESEARCH.md. Help me understand the paper before we decide whether it is ready for reproduction.
+
+### Resume a session
+
+Start from `HANDOFF.md` first and reconcile it against live git/disk state (run `compio status --summary` when `.compio/` bridge state is active, and delegate needed git/process checks to a worker in guarded bridge sessions). Do not read `handoffs/` archives by default; search `handoffs/INDEX.tsv` only for specific historical context. If `CODEBASE.md` is present, verify `Indexed @ <short-sha>` with `git diff --name-only <short-sha>..HEAD` plus `git status --short` (delegated to `code-worker` when Master shell/git is guarded) before relying on it, then open only the `RESEARCH.md`, `SPEC.md`, `PLAN.md`, or recent `DECISIONS.tsv` slices needed for the resume point.
 
 ### Ask a focused question
 
@@ -101,7 +105,7 @@ These skills may be invoked directly. When `research-engineering-mode` is active
 | `research-teach` | Teaches at progressive depth by combining only the needed how and why | Learn an unfamiliar biological, mathematical, or ML concept |
 | `research-plain-language` | Rewrites the last technical explanation in concrete plain English without losing precision | When an explanation is too dense |
 | `research-in-your-own-words` | Restates your goal, constraints, and success condition before work begins | Detect misunderstanding before planning |
-| `research-recall` | Reconstructs project context from canonical artifacts and active state | Resume a project after time away |
+| `research-recall` | Checks `HANDOFF.md` first (reconciled against live state), verifies optional `CODEBASE.md` freshness, and loads only needed artifact slices | Resume a project after time away |
 | `research-catchup` | Reports what changed, why it matters, failures, decisions, and items waiting for you | Return after agents worked unattended |
 | `research-reframe` | Supplies precise domain language and rewrites an informal problem statement | Turn a rough idea into technical language |
 | `research-sharpen` | Makes a task more testable and technically precise without expanding its objective | Improve a vague research request |
@@ -156,8 +160,8 @@ Review depth follows the consequence of the task. Routine candidates receive a t
 
 | Skill | Function | Typical use |
 |---|---|---|
-| `research-tdd` | Uses the cheapest deterministic failing test before a research-software fix | Regressions and deterministic behaviors, not scientific hypotheses |
-| `create-research-verification` | Creates a map from behaviors and scientific contracts to the cheapest direct checks | Establish project verification strategy |
+| `research-tdd` | Uses a direct deterministic failing test before a research-software fix (avoiding redundant full-suite reruns without weakening coverage) | Regressions and deterministic behaviors, not scientific hypotheses |
+| `create-research-verification` | Creates a map from behaviors and scientific contracts to the most direct decisive checks | Establish project verification strategy |
 | `maintain-research-verification` | Updates that map after code, data, protocol, or artifact changes | Prevent stale verification |
 | `create-invariant-verification` | Creates a stronger project-local check for a costly invariant ordinary examples cannot cover | High-risk state, schema, or protocol invariant |
 | `maintain-invariant-verification` | Reconciles invariant checks after structural or protocol changes | Keep formal checks aligned |
@@ -182,7 +186,7 @@ Principles are internal reference documents under `skills/research-engineering-m
 |---|---|
 | `principle-evidence-grounding` | An answer or judgment needs evidence; label source evidence, local observation, inference, hypothesis, and unknown separately |
 | `principle-progressive-disclosure` | A complete analysis would overload you; answer directly, give the mental model and consequence, then expose deeper branches |
-| `principle-guard-the-budget` | Human attention, context, tokens, or compute can grow without changing a decision; spend only where information value justifies it |
+| `principle-guard-the-budget` | Context, tokens, attention, or compute can grow without changing a decision; eliminate mechanical waste (blind/redundant reads, duplicate sweeps), never substantive depth, and keep `master-readonly-fast-path` for orientation and targeted `file:line` anti-cheat spot-checks |
 | `principle-minimal-change` | Scope is expanding; keep the smallest change or experiment that answers the accepted question |
 | `principle-foundational-thinking` | Entities, units, states, or ownership are undecided; define them before building on them |
 | `principle-attack-the-premise` | Repeated attempts sharing one assumption fail; challenge that assumption before another retry |
@@ -209,7 +213,7 @@ Principles are internal reference documents under `skills/research-engineering-m
 
 | Principle | Trigger and effect |
 |---|---|
-| `principle-stage-verification` | A check must be selected; use the cheapest direct tier and reserve full suites or experiments for phase gates |
+| `principle-stage-verification` | A check must be selected; use the most direct decisive check (avoiding redundant full-suite reruns without downgrading behavioral coverage) and reserve full suites or experiments for phase gates |
 | `principle-fix-root-causes` | A defect or discrepancy appears; trace the first incorrect state rather than patching the final symptom |
 | `principle-prove-the-artifact` | Completion is claimed; require evidence tied to current code, data, config, environment, and checkpoint fingerprints |
 | `principle-sequence-verifiable-units` | Work has dependencies; parallelize independent units and leave a verifiable state after each dependent unit |
@@ -281,7 +285,7 @@ Playbooks are selected by the Master according to project state. They are not in
 | `autopilot-parallel` | Runs independent tasks with isolated state and reconciles results | Parallel accepted evidence without shared-write corruption |
 | `autopilot-stack` | Runs a dependent chain only after each upstream gate is accepted | Verifiable ordered progress |
 | `run-babysit` | Watches meaningful run state, applies declared retry policy, and preserves failures | Completion, declared recovery, or escalated failure |
-| `session-pickup` | Reconstructs accepted, candidate, stale, partial, and live state | Safe resume point and next task |
+| `session-pickup` | Starts from `HANDOFF.md` and live state, checks optional `CODEBASE.md` freshness, loads needed slices only, and classifies accepted, candidate, stale, partial, failed, and unknown work | Safe resume point and next task |
 | `pause-safely` | Stops dispatch, finishes or terminates atomic work, and records recoverable state | Durable handoff without ambiguous partial evidence |
 | `urgent-plan-amendment` | Inserts urgent work through blast-radius and integration analysis | Isolated amendment or rejected insertion |
 
@@ -389,10 +393,12 @@ stateDiagram-v2
 
 - Do not ask the Master to treat baseline code as writable implementation code.
 - Do not modify registered reference code or use it as the project implementation.
+- Do not register mutable working or handed-over project code as `B001`; keep registered baseline and reference sources immutable.
 - Do not keep the only copy of an idea or hypothesis inside a paper note.
 - Do not start training before the experiment specification and gates are frozen.
 - Do not report only a metric delta.
 - Do not interpret reviewer `PASS` as scientific validation.
 - Do not run the full suite or full experiment after every small edit.
+- Do not cut verification depth, invariants, edge cases, or valuable ideas to save tokens.
 - Do not let independent workers write the same artifact or output directory.
 - Do not allow unattended work to change the scientific objective, locked protocol, material compute budget, or external systems without delegated authority.

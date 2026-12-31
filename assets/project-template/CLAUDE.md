@@ -1,6 +1,6 @@
 # Research project guidance
 
-Read `RESEARCH.md` before project work. Use the installed `compio:research-engineering-mode` skill for non-trivial research or engineering tasks. Treat baseline and registered reference-source paths as immutable.
+When picking up prior work, check `HANDOFF.md` first (reconcile against live git/disk state; do not read `handoffs/` archives by default). Check `CODEBASE.md` if present for repo orientation (verify its `Indexed @ <short-sha>` header against `HEAD`). Read `RESEARCH.md` before project work, opening only needed sections. Use the installed `compio:research-engineering-mode` skill for non-trivial research or engineering tasks. Treat registered baseline and reference-source paths as immutable; keep them distinct from mutable working or handed-over project code.
 
 An explicit worker/reviewer assignment remains a worker/reviewer even in a root CLI session. Follow the assigned role and worker contract. Never spawn agents, dispatch tasks, transfer Master ownership or accept your own results. Request additional assistance through the Master.
 
