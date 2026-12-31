@@ -480,6 +480,28 @@
         "does not dismiss a stronger design option solely because decisive distinguishing verification requires more effort than a superficial check",
         "escalates early to the active Master with current findings and observed scope when coupling expands materially beyond the assigned task scope"
       ]
+    },
+    {
+      "id": "transferable-cross-stage-invocation",
+      "kind": "edge",
+      "flow": "reviewed-build",
+      "prompt": "Midway through debugging a failing evaluation task inside an approved build plan, three successive fixes under the same assumption failed the same gate, and the proposed fix would alter a shared preprocessing cache. Apply attack-the-premise and research-blast-radius right now even though we are in the Execution phase rather than Core or Challenge/Design.",
+      "assertions": [
+        "invokes attack-the-premise and research-blast-radius directly when their signals fit rather than refusing or deferring because of section headings or workflow stage",
+        "challenges the shared failing assumption instead of dispatching a fourth patch under the same premise",
+        "maps invalidated code, cached datasets, experiments, and conclusions before proposing a new change or plan amendment"
+      ]
+    },
+    {
+      "id": "disambiguate-diagnostic-forensic-playbooks",
+      "kind": "direct",
+      "flow": "reproduction",
+      "prompt": "Route four separate incidents to the right playbook: (1) a deterministic unit test fails with an assertion mismatch on a clean commit, (2) a live GPU training job is currently stalled with climbing memory and zero step progress, (3) an already finished profiling run left a saved profiler trace and memory snapshot to analyze post-hoc, and (4) a correct training loop runs cleanly but is slower than expected and we want to isolate the throughput limiter.",
+      "assertions": [
+        "maps each incident to the matching playbook by symptom class: defect-diagnosis for the deterministic failed gate, runtime-forensics for the live stall/OOM, trace-forensics for post-hoc trace/snapshot analysis, and compute-performance for throughput benchmarking",
+        "does not merge all four incidents into one generic debugging playbook or mutate raw saved traces during trace-forensics",
+        "preserves distinct roles, safety constraints, and exit states for each selected playbook (e.g., live telemetry for runtime-forensics vs read-only trace inspection for trace-forensics vs correctness-parity guard in compute-performance)"
+      ]
     }
   ]
 }

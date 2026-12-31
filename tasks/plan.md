@@ -2,19 +2,19 @@
 
 - **Spec:** [SPEC.md](../SPEC.md) (`APPROVED`)
 - **Mode:** software
-- **Status:** APPROVED
+- **Status:** COMPLETED
 - **Baseline Commit:** `e843bac` (`main`, post-Wave 1 `ad76e9b`)
 
 ## Ticket Board
 
 | ID | Type | Status | Owner | Depends | Checkpoint | Verify Tier | Reviewers | Evidence |
 |---|---|---|---|---|---|---|---|---|
-| `W2-T1` | software | `READY` | `code-worker` (`complex_implementation`) | None | — | `T1` | `code-reviewer` (`complex_review`), `scope-reviewer` (`routine_review`) | — |
-| `W2-T2` | software | `READY` | `code-worker` (`complex_implementation`) | None | — | `T1` | `code-reviewer` (`complex_review`), `scope-reviewer` (`routine_review`) | — |
-| `W2-T3` | software | `READY` | `code-worker` (`simple_implementation`) | None | — | `T1` | `scope-reviewer` (`routine_review`) | — |
-| `W2-T4` | software | `READY` | `code-worker` (`complex_implementation`) | None | — | `T1` | `code-reviewer` (`complex_review`), `scope-reviewer` (`routine_review`) | — |
-| `W2-T5` | software | `READY` | `code-worker` (`simple_implementation`) | None | — | `T1` | `scope-reviewer` (`routine_review`) | — |
-| `W2-T6` | software | `PENDING` | `code-worker` (`complex_implementation`) | `W2-T1, W2-T2, W2-T3, W2-T4, W2-T5` | — | `T4` | `code-reviewer` (`complex_review`) | — |
+| `W2-T1` | software | `ACCEPTED` | `code-worker` (`complex_implementation`) | None | — | `T1` | `code-reviewer` (`complex_review`), `scope-reviewer` (`routine_review`) | `167L / 23,275B` (`agy --strict`, `code`+`scope` PASS) |
+| `W2-T2` | software | `ACCEPTED` | `code-worker` (`complex_implementation`) | None | — | `T1` | `code-reviewer` (`complex_review`), `scope-reviewer` (`routine_review`) | `11` Group A playbooks `16–17L` (`R1` fix + `code`+`scope` PASS) |
+| `W2-T3` | software | `ACCEPTED` | `code-worker` (`simple_implementation`) | None | — | `T1` | `scope-reviewer` (`routine_review`) | `5` Group B playbooks `15L` + companion links (`scope` PASS) |
+| `W2-T4` | software | `ACCEPTED` | `code-worker` (`complex_implementation`) | None | — | `T1` | `code-reviewer` (`complex_review`), `scope-reviewer` (`routine_review`) | `9` Group C playbooks `15L` + safety gates (`code`+`scope` PASS) |
+| `W2-T5` | software | `ACCEPTED` | `code-worker` (`simple_implementation`) | None | — | `T1` | `scope-reviewer` (`routine_review`) | `7` principles `7L`, total `31` (`scope` PASS) |
+| `W2-T6` | software | `ACCEPTED` | `code-worker` (`complex_implementation`) | `W2-T1, W2-T2, W2-T3, W2-T4, W2-T5` | — | `T4` | `code-reviewer` (`complex_review`) | `<=24KB` raw guard + `14` neg tests + `44` cases (`84/84` `T4`, `R1` fix + `code` PASS) |
 
 ## Architecture & Interface Decisions
 

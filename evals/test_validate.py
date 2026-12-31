@@ -38,6 +38,8 @@ class TestValidateInvariants(unittest.TestCase):
     def test_baseline_validators_pass_on_repo(self) -> None:
         errors: list[str] = []
         with patch.object(validate, "ERRORS", errors):
+            validate.validate_skills()
+            validate.validate_playbooks()
             validate.validate_no_cheap_wording()
             validate.validate_required_text()
             validate.validate_project_template()
@@ -385,6 +387,235 @@ class TestValidateInvariants(unittest.TestCase):
                         any(rel in err and expected in err for err in errors),
                         f"expected {expected!r} failure for {rel}, got: {errors}",
                     )
+
+    def test_skill_body_byte_limit_measures_utf8_body_not_frontmatter_or_lines(self) -> None:
+        rel = "skills/research-tdd/SKILL.md"
+        with self.subTest(case="body_exceeds_24000_utf8_bytes_with_short_lines_and_chars"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                target = tmp_root / rel
+                header = "---\nname: research-tdd\ndescription: Test skill exceeding body byte limit with UTF-8.\n---\n"
+                # 8,001 em-dashes (3 UTF-8 bytes each) + newline = 8,002 chars, 1 line, 24,004 UTF-8 bytes
+                body = "—" * 8001 + "\n"
+                self.assertLess(len(body), 24000)
+                self.assertGreater(len(body.encode("utf-8")), 24000)
+                target.write_text(header + body, encoding="utf-8")
+                errors = self._run_validator(tmp_root, validate.validate_skills)
+                self.assertTrue(
+                    any(rel in err and "24004 UTF-8 bytes" in err and "24000-byte limit" in err for err in errors),
+                    errors,
+                )
+
+        with self.subTest(case="body_at_limit_passes_even_when_total_file_exceeds_24000"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                target = tmp_root / rel
+                header = (
+                    "---\nname: research-tdd\n"
+                    f"description: {'A' * 600}\n---\n"
+                )
+                body = "x" * 24000
+                self.assertEqual(len(body.encode("utf-8")), 24000)
+                self.assertGreater(len((header + body).encode("utf-8")), 24000)
+                target.write_text(header + body, encoding="utf-8")
+                errors = self._run_validator(tmp_root, validate.validate_skills)
+                self.assertEqual(errors, [])
+
+        with self.subTest(case="crlf_body_counts_raw_bytes_including_cr"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                target = tmp_root / rel
+                body = ("line1\r\nline2\r\n" + ("y" * 23987)).encode("utf-8")
+                self.assertEqual(len(body), 24001)
+                self.assertEqual(len(body.replace(b"\r\n", b"\n")), 23999)
+                content = (
+                    b"---\r\nname: research-tdd\r\n"
+                    b"description: Test skill using CRLF frontmatter and body delimiters.\r\n---\r\n"
+                    + body
+                )
+                target.write_bytes(content)
+                errors = self._run_validator(tmp_root, validate.validate_skills)
+                self.assertTrue(
+                    any(rel in err and "24001 UTF-8 bytes" in err and "24000-byte limit" in err for err in errors),
+                    errors,
+                )
+
+        with self.subTest(case="crlf_raw_body_at_24000_bytes_passes_limit"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                target = tmp_root / rel
+                body = ("line1\r\nline2\r\n" + ("z" * 23986)).encode("utf-8")
+                self.assertEqual(len(body), 24000)
+                content = (
+                    b"---\nname: research-tdd\n"
+                    b"description: " + (b"A" * 600) + b"\n---\n"
+                    + body
+                )
+                self.assertGreater(len(content), 24000)
+                target.write_bytes(content)
+                errors = self._run_validator(tmp_root, validate.validate_skills)
+                self.assertEqual(errors, [])
+
+    def test_wave2_skill_routing_invariants_required(self) -> None:
+        rel = "skills/research-engineering-mode/SKILL.md"
+        with self.subTest(missing="transferability_rule"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                target = tmp_root / rel
+                original = target.read_text(encoding="utf-8")
+                needle = "Groupings organize by typical use, not rigid stages; invoke any principle, playbook, or routed skill whenever its signal or problem fits."
+                self.assertIn(needle, original)
+                target.write_text(
+                    original.replace(needle, "Follow each grouping below in listed order.", 1),
+                    encoding="utf-8",
+                )
+                errors = self._run_validator(tmp_root, validate.validate_required_text)
+                self.assertTrue(
+                    any(rel in err and "transferability routing rule" in err for err in errors),
+                    errors,
+                )
+
+        with self.subTest(missing="playbook_link"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                target = tmp_root / rel
+                original = target.read_text(encoding="utf-8")
+                needle = "[defect diagnosis](playbooks/defect-diagnosis.md)"
+                self.assertIn(needle, original)
+                target.write_text(original.replace(needle, "defect diagnosis", 1), encoding="utf-8")
+                errors = self._run_validator(tmp_root, validate.validate_playbooks)
+                self.assertTrue(
+                    any("defect-diagnosis.md" in err and "not linked" in err for err in errors),
+                    errors,
+                )
+
+        with self.subTest(missing="routed_skill_link_in_section"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                target = tmp_root / rel
+                original = target.read_text(encoding="utf-8")
+                needle = "[TDD](../research-tdd/SKILL.md)"
+                self.assertIn(needle, original)
+                target.write_text(original.replace(needle, "TDD", 1), encoding="utf-8")
+                errors = self._run_validator(tmp_root, validate.validate_required_text)
+                self.assertTrue(
+                    any(rel in err and "routed skill link count dropped" in err for err in errors),
+                    errors,
+                )
+                self.assertTrue(
+                    any(rel in err and "## Routed skills link count dropped" in err for err in errors),
+                    errors,
+                )
+
+        with self.subTest(missing="routed_skill_link_in_reply_body"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                target = tmp_root / rel
+                original = target.read_text(encoding="utf-8")
+                needle = "[unslop](../research-unslop/SKILL.md)"
+                self.assertIn(needle, original)
+                target.write_text(original.replace(needle, "unslop", 1), encoding="utf-8")
+                errors = self._run_validator(tmp_root, validate.validate_required_text)
+                self.assertTrue(
+                    any(rel in err and "routed skill link count dropped" in err for err in errors),
+                    errors,
+                )
+
+    def test_wave2_upgraded_playbook_contract_invariants_required(self) -> None:
+        with self.subTest(case="missing_exit_line"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                rel = "skills/research-engineering-mode/playbooks/defect-diagnosis.md"
+                target = tmp_root / rel
+                lines = [l for l in target.read_text(encoding="utf-8").splitlines() if "Exit:" not in l]
+                target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                errors = self._run_validator(tmp_root, validate.validate_playbooks)
+                self.assertTrue(
+                    any(rel in err and "Exit:" in err for err in errors),
+                    errors,
+                )
+
+        with self.subTest(case="missing_roles_line"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                rel = "skills/research-engineering-mode/playbooks/open-pr.md"
+                target = tmp_root / rel
+                lines = [l for l in target.read_text(encoding="utf-8").splitlines() if "**Roles:**" not in l]
+                target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                errors = self._run_validator(tmp_root, validate.validate_playbooks)
+                self.assertTrue(
+                    any(rel in err and "Roles:" in err for err in errors),
+                    errors,
+                )
+
+        with self.subTest(case="missing_group_b_companion_link"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                rel = "skills/research-engineering-mode/playbooks/error-analysis.md"
+                target = tmp_root / rel
+                original = target.read_text(encoding="utf-8")
+                companion = "../../research-error-analysis/SKILL.md"
+                self.assertIn(f"({companion})", original)
+                target.write_text(
+                    original.replace(f"({companion})", "(../../research-how/SKILL.md)", 1),
+                    encoding="utf-8",
+                )
+                errors = self._run_validator(tmp_root, validate.validate_playbooks)
+                self.assertTrue(
+                    any(rel in err and "companion link" in err and companion in err for err in errors),
+                    errors,
+                )
+
+        with self.subTest(case="exceeds_22_lines"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                rel = "skills/research-engineering-mode/playbooks/session-pickup.md"
+                target = tmp_root / rel
+                original = target.read_text(encoding="utf-8")
+                target.write_text(original + ("\n" * 10), encoding="utf-8")
+                errors = self._run_validator(tmp_root, validate.validate_playbooks)
+                self.assertTrue(
+                    any(rel in err and "expected 12-22 lines" in err for err in errors),
+                    errors,
+                )
+
+        with self.subTest(case="below_12_lines"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                rel = "skills/research-engineering-mode/playbooks/prototype.md"
+                target = tmp_root / rel
+                lines = [l for l in target.read_text(encoding="utf-8").splitlines() if l.strip()]
+                target.write_text("\n".join(lines[:11]) + "\n", encoding="utf-8")
+                errors = self._run_validator(tmp_root, validate.validate_playbooks)
+                self.assertTrue(
+                    any(rel in err and "expected 12-22 lines" in err for err in errors),
+                    errors,
+                )
+
+        with self.subTest(case="missing_playbook_file_changes_count"):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                _copy_scanned_trees(tmp_root)
+                rel = "skills/research-engineering-mode/playbooks/data-audit.md"
+                (tmp_root / rel).unlink()
+                errors = self._run_validator(tmp_root, validate.validate_playbooks)
+                self.assertTrue(
+                    any("expected 39 internal playbook docs, found 38" in err for err in errors),
+                    errors,
+                )
 
 
 if __name__ == "__main__":

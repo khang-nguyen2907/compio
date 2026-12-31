@@ -13,6 +13,78 @@ ROOT = Path(__file__).resolve().parents[1]
 ERRORS: list[str] = []
 FORBIDDEN_CHEAP_RE = re.compile(r"\bcheap[a-z]*\b", re.IGNORECASE)
 IGNORED_SCAN_PARTS = {".git", ".compio", ".pstack", "__pycache__"}
+MAX_SKILL_BODY_BYTES = 24000
+TRANSFERABILITY_RULE_RE = re.compile(
+    r"(?i)(transferab|not rigid|regardless of (phase|stage)|whenever its .*fits)"
+)
+UPGRADED_PLAYBOOKS_GROUP_A = (
+    "paper-parity.md",
+    "defect-diagnosis.md",
+    "runtime-forensics.md",
+    "trace-forensics.md",
+    "compute-performance.md",
+    "prototype.md",
+    "refactoring.md",
+    "research-feature.md",
+    "data-preparation.md",
+    "model-implementation.md",
+    "evaluation-implementation.md",
+)
+UPGRADED_PLAYBOOKS_GROUP_B = (
+    ("hypothesis-design.md", "../../research-hypothesis-design/SKILL.md"),
+    ("experiment-design.md", "../../research-experiment-design/SKILL.md"),
+    ("interpretability.md", "../../research-interpretability/SKILL.md"),
+    ("error-analysis.md", "../../research-error-analysis/SKILL.md"),
+    ("model-improvement.md", "../../research-model-improvement/SKILL.md"),
+)
+UPGRADED_PLAYBOOKS_GROUP_C = (
+    "autopilot-parallel.md",
+    "autopilot-stack.md",
+    "run-babysit.md",
+    "session-pickup.md",
+    "pause-safely.md",
+    "urgent-plan-amendment.md",
+    "milestone-shipping.md",
+    "open-pr.md",
+    "workspace-cleanup.md",
+)
+UPGRADED_PLAYBOOKS = (
+    *UPGRADED_PLAYBOOKS_GROUP_A,
+    *(name for name, _ in UPGRADED_PLAYBOOKS_GROUP_B),
+    *UPGRADED_PLAYBOOKS_GROUP_C,
+)
+PLAYBOOK_EXIT_RE = re.compile(
+    r"(?m)^(?:- )?(?:\*\*Exit:\*\*|\*\*Exit\*\*:|Exit:)\s*`?[A-Z][A-Z0-9_]+"
+)
+PLAYBOOK_ROLE_RE = re.compile(
+    r"(?m)^(?:- )?(?:\*\*Roles:\*\*|\*\*Roles\*\*:|Roles:)\s+\S"
+)
+
+
+RAW_FRONTMATTER_CLOSE_RE = re.compile(rb"\r?\n---\r?\n")
+
+
+def _extract_skill_body(text: str) -> str | None:
+    normalized = text.replace("\r\n", "\n")
+    if not normalized.startswith("---\n"):
+        return None
+    end = normalized.find("\n---\n", 4)
+    if end < 0:
+        return None
+    return normalized[end + 5:]
+
+
+def _extract_raw_skill_body_bytes(raw: bytes) -> bytes | None:
+    if raw.startswith(b"---\r\n"):
+        start = 5
+    elif raw.startswith(b"---\n"):
+        start = 4
+    else:
+        return None
+    match = RAW_FRONTMATTER_CLOSE_RE.search(raw, start - 1)
+    if match is None:
+        return None
+    return raw[match.end():]
 
 
 def _read_text_or_fail(path: Path) -> str | None:
@@ -129,8 +201,18 @@ def validate_skills() -> set[str]:
             names.add(name)
         if not isinstance(description, str) or len(description.strip()) < 20:
             fail(path, "description is missing or too vague")
-        if len(path.read_text(encoding="utf-8").splitlines()) > 220:
+        raw_bytes = path.read_bytes()
+        text = raw_bytes.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        if len(text.splitlines()) > 220:
             fail(path, "SKILL.md exceeds 220 lines; move detail to references")
+        raw_body = _extract_raw_skill_body_bytes(raw_bytes)
+        if raw_body is not None:
+            body_bytes = len(raw_body)
+            if body_bytes > MAX_SKILL_BODY_BYTES:
+                fail(
+                    path,
+                    f"SKILL.md body is {body_bytes} UTF-8 bytes; exceeds {MAX_SKILL_BODY_BYTES}-byte limit",
+                )
     if not names:
         fail(ROOT / "skills", "no skills discovered")
     return names
@@ -150,6 +232,40 @@ def validate_principles() -> None:
             fail(path, "principle document must begin with a '# ' title")
         if f"(principles/{path.name})" not in index:
             fail(path, "principle is not linked from skills/research-engineering-mode/SKILL.md")
+
+
+def validate_playbooks() -> None:
+    playbooks_dir = ROOT / "skills" / "research-engineering-mode" / "playbooks"
+    if not playbooks_dir.is_dir():
+        fail(playbooks_dir, "required playbooks directory is missing")
+        return
+    playbooks = sorted(playbooks_dir.glob("*.md"))
+    if len(playbooks) != 39:
+        fail(playbooks_dir, f"expected 39 internal playbook docs, found {len(playbooks)}")
+    main_path = ROOT / "skills/research-engineering-mode/SKILL.md"
+    main_text = _read_text_or_fail(main_path)
+    if main_text is not None:
+        main_body = _extract_skill_body(main_text)
+        routing_text = main_body if main_body is not None else main_text
+        for pb in playbooks:
+            if f"(playbooks/{pb.name})" not in routing_text:
+                fail(pb, "playbook is not linked from skills/research-engineering-mode/SKILL.md")
+    companion_by_name = dict(UPGRADED_PLAYBOOKS_GROUP_B)
+    for name in UPGRADED_PLAYBOOKS:
+        path = playbooks_dir / name
+        text = _read_text_or_fail(path)
+        if text is None:
+            continue
+        lines = text.splitlines()
+        if not (12 <= len(lines) <= 22):
+            fail(path, f"upgraded playbook has {len(lines)} lines; expected 12-22 lines")
+        if not PLAYBOOK_ROLE_RE.search(text):
+            fail(path, "upgraded playbook is missing standardized 'Roles:' marker")
+        if not PLAYBOOK_EXIT_RE.search(text):
+            fail(path, "upgraded playbook is missing standardized 'Exit:' uppercase state enum")
+        companion = companion_by_name.get(name)
+        if companion is not None and f"({companion})" not in text:
+            fail(path, f"skill-paired playbook is missing companion link: {companion}")
 
 
 def validate_agents(skill_names: set[str]) -> set[str]:
@@ -268,6 +384,29 @@ def validate_required_text() -> None:
             ):
                 if not re.search(pattern, delegate_section, re.IGNORECASE):
                     fail(main_path, f"## Delegate missing marker: {label}")
+
+        main_body = _extract_skill_body(main)
+        routing_text = main_body if main_body is not None else main
+        if not TRANSFERABILITY_RULE_RE.search(routing_text):
+            fail(main_path, "missing Wave 2 invariant: transferability routing rule")
+
+        routed_body = set(re.findall(r"\(\.\./([a-z0-9-]+)/SKILL\.md\)", routing_text))
+        if len(routed_body) < 44:
+            fail(
+                main_path,
+                f"routed skill link count dropped across SKILL.md body: found {len(routed_body)}, expected >= 44",
+            )
+
+        routed_section = _extract_section(routing_text, "## Routed skills")
+        if routed_section is None:
+            fail(main_path, "missing routed skills section: ## Routed skills")
+        else:
+            routed_in_section = set(re.findall(r"\(\.\./([a-z0-9-]+)/SKILL\.md\)", routed_section))
+            if len(routed_in_section) < 42:
+                fail(
+                    main_path,
+                    f"## Routed skills link count dropped: found {len(routed_in_section)}, expected >= 42",
+                )
 
     for startup_rel in (
         "assets/project-template/AGENTS.md",
@@ -560,6 +699,7 @@ def main() -> int:
     validate_manifest()
     skills = validate_skills()
     validate_principles()
+    validate_playbooks()
     agents = validate_agents(skills)
     validate_links()
     validate_no_cheap_wording()

@@ -30,50 +30,50 @@ Route spec-driven work through [spec](../spec/SKILL.md), [plan](../plan/SKILL.md
 
 ## Principles
 
-Read a leaf only when its trigger applies.
+Groupings organize by typical use, not rigid stages; invoke any principle, playbook, or routed skill whenever its signal or problem fits. Read a leaf only when triggered.
 
 ### Core
 
-- **Evidence grounding.** Answering, teaching, or judging a claim. Read [principle-evidence-grounding](principles/evidence-grounding.md).
-- **Progressive disclosure.** Writing to the operator or updating a long artifact. Read [principle-progressive-disclosure](principles/progressive-disclosure.md).
-- **Guard the budget.** Large files, fan-out, repeated reads, long replies, or expensive runs. Read [principle-guard-the-budget](principles/guard-the-budget.md).
-- **Minimal change.** Scope, abstractions, or extra experiments are growing. Read [principle-minimal-change](principles/minimal-change.md).
-- **Foundational thinking.** Choosing entities, units, states, or ownership. Read [principle-foundational-thinking](principles/foundational-thinking.md).
-- **Attack the premise.** Repeated attempts with one premise fail the same gate. Read [principle-attack-the-premise](principles/attack-the-premise.md).
-- **Subtract before adding.** Adding a path, adapter, artifact, or validator. Read [principle-subtract-before-you-add](principles/subtract-before-you-add.md).
-- **Minimize reader load.** Code or artifacts require hidden context. Read [principle-minimize-reader-load](principles/minimize-reader-load.md).
-- **Usefulness first.** Scientific value and implementation convenience conflict. Read [principle-usefulness-first](principles/usefulness-first.md).
-- **Exhaust the design space.** A novel design has no trusted precedent. Read [principle-exhaust-the-design-space](principles/exhaust-the-design-space.md).
-- **Build the lever.** Work or verification will repeat. Read [principle-build-the-lever](principles/build-the-lever.md).
+- [Evidence grounding](principles/evidence-grounding.md): answering/judging claims; cite primary evidence.
+- [Progressive disclosure](principles/progressive-disclosure.md): long reply or multi-view artifact.
+- [Guard the budget](principles/guard-the-budget.md): large files, fan-out, repeated reads, or costly runs.
+- [Minimal change](principles/minimal-change.md): scope, abstractions, or experiments drifting past goal.
+- [Foundational thinking](principles/foundational-thinking.md): choosing entities, units, states, or ownership.
+- [Attack the premise](principles/attack-the-premise.md): repeated tries under one premise fail same gate.
+- [Subtract before adding](principles/subtract-before-you-add.md): adding paths/checks; drop dead ones first.
+- [Minimize reader load](principles/minimize-reader-load.md): hidden context or shifting names obscure outputs.
+- [Usefulness first](principles/usefulness-first.md): scientific value vs implementation convenience.
+- [Exhaust the design space](principles/exhaust-the-design-space.md): novel design lacks precedent; compare 2–3 options.
+- [Build the lever](principles/build-the-lever.md): work, check, or harness will repeat.
 
 ### Research
 
-- **Trace representation state.** Data or tensors cross a preprocessing, module, mathematical, ML, or biological boundary. Read [principle-trace-representation-state](principles/trace-representation-state.md).
-- **Explain the number.** Measuring, trusting, reporting, or acting on a metric. Read [principle-explain-the-number](principles/explain-the-number.md).
-- **Protocol before results.** Designing or changing an experiment. Read [principle-protocol-before-results](principles/protocol-before-results.md).
-- **Controlled comparison.** Attributing a result to an intervention. Read [principle-controlled-comparison](principles/controlled-comparison.md).
-- **Scientific claim boundary.** Turning computation into a biological or causal claim. Read [principle-scientific-claim-boundary](principles/scientific-claim-boundary.md).
-- **Model the domain.** Entities, evidence, states, or shapes branch across files. Read [principle-model-the-domain](principles/model-the-domain.md).
-- **Boundary discipline.** External data, configs, APIs, or checkpoints enter the system. Read [principle-boundary-discipline](principles/boundary-discipline.md).
+- [Trace representation state](principles/trace-representation-state.md): data/tensors cross ML/bio boundary.
+- [Explain the number](principles/explain-the-number.md): trusting, reporting, or acting on a metric.
+- [Protocol before results](principles/protocol-before-results.md): designing or altering an experiment.
+- [Controlled comparison](principles/controlled-comparison.md): attributing a delta to one factor.
+- [Scientific claim boundary](principles/scientific-claim-boundary.md): computation/checks vs bio/causal claims.
+- [Model the domain](principles/model-the-domain.md): entity/state assumptions branch across files.
+- [Boundary discipline](principles/boundary-discipline.md): external data, configs, APIs, or checkpoints enter.
 
 ### Execution
 
-- **Stage verification.** Choosing tests, checks, or experiment runs. Read [principle-stage-verification](principles/stage-verification.md).
-- **Fix root causes.** Debugging a defect, discrepancy, or failed gate. Read [principle-fix-root-causes](principles/fix-root-causes.md).
-- **Prove the artifact.** Declaring a task or result complete. Read [principle-prove-the-artifact](principles/prove-the-artifact.md).
-- **Sequence verifiable units.** Planning dependent and independent work. Read [principle-sequence-verifiable-units](principles/sequence-verifiable-units.md).
-- **Test behavior.** Writing or reviewing a deterministic test. Read [principle-test-behavior-not-implementation](principles/test-behavior-not-implementation.md).
-- **Idempotent operations.** Runs can retry, resume, or partially complete. Read [principle-idempotent-operations](principles/idempotent-operations.md).
-- **Separate shared state.** Workers or runs can write the same state. Read [principle-separate-shared-state](principles/separate-shared-state.md).
-- **Outcome-oriented execution.** A multi-phase target state is accepted. Read [principle-outcome-oriented-execution](principles/outcome-oriented-execution.md).
-- **Redesign from first principles.** A requirement conflicts with foundational assumptions. Read [principle-redesign-from-first-principles](principles/redesign-from-first-principles.md).
-- **Migrate then delete.** Replacing an internal schema, API, or artifact. Read [principle-migrate-then-delete](principles/migrate-then-delete.md).
-- **Type discipline.** Designing identifiers, units, records, or states. Read [principle-type-discipline](principles/type-discipline.md).
-- **Never block on the human.** A reversible choice fits accepted boundaries. Read [principle-never-block-on-the-human](principles/never-block-on-the-human.md).
+- [Stage verification](principles/stage-verification.md): picking direct decisive check or run tier.
+- [Fix root causes](principles/fix-root-causes.md): debugging defect, discrepancy, or failed gate.
+- [Prove the artifact](principles/prove-the-artifact.md): declaring done from proxies, not real outputs.
+- [Sequence verifiable units](principles/sequence-verifiable-units.md): ordering deps, parallelizing independent units.
+- [Test behavior](principles/test-behavior-not-implementation.md): writing or reviewing deterministic tests.
+- [Idempotent operations](principles/idempotent-operations.md): retries, resumes, or partial completions.
+- [Separate shared state](principles/separate-shared-state.md): concurrent writers share files or state.
+- [Outcome-oriented execution](principles/outcome-oriented-execution.md): converging on target without throwaway shims.
+- [Redesign from first principles](principles/redesign-from-first-principles.md): requirement fights core assumptions.
+- [Migrate then delete](principles/migrate-then-delete.md): replacing internal schema, API, or artifact.
+- [Type discipline](principles/type-discipline.md): explicit units, IDs, versions, missing/run states.
+- [Never block on the human](principles/never-block-on-the-human.md): reversible choice inside accepted bounds.
 
 ### Meta
 
-- **Encode lessons in structure.** A correction repeats or a high-risk rule is mechanical. Read [principle-encode-lessons-in-structure](principles/encode-lessons-in-structure.md).
+- [Encode lessons in structure](principles/encode-lessons-in-structure.md): repeated correction or mechanical rule.
 
 ## Enter a project
 
@@ -138,23 +138,27 @@ Queue or report blocked work when qualified execution or review capacity is unav
 
 ## Playbooks
 
-- **Understand:** [baseline investigation](playbooks/baseline-investigation.md), [data audit](playbooks/data-audit.md), [claim audit](playbooks/claim-audit.md), [evaluation audit](playbooks/evaluation-audit.md), [paper parity](playbooks/paper-parity.md).
-- **Reproduce and diagnose:** [reproduction](playbooks/reproduction.md), [defect diagnosis](playbooks/defect-diagnosis.md), [runtime forensics](playbooks/runtime-forensics.md), [trace forensics](playbooks/trace-forensics.md), [refactoring](playbooks/refactoring.md), [prototype](playbooks/prototype.md), [compute performance](playbooks/compute-performance.md).
-- **Discover and test ideas:** [reference paper study](playbooks/reference-paper-study.md), [literature review](playbooks/literature-review.md), [hypothesis design](playbooks/hypothesis-design.md), [idea red team](playbooks/idea-red-team.md), [experiment design](playbooks/experiment-design.md), [interpretability](playbooks/interpretability.md), [error analysis](playbooks/error-analysis.md), [model improvement](playbooks/model-improvement.md).
-- **Build:** [multi-phase plan](playbooks/multi-phase-plan.md), [research feature](playbooks/research-feature.md), [environment setup](playbooks/environment-setup.md), [data preparation](playbooks/data-preparation.md), [model implementation](playbooks/model-implementation.md), [evaluation implementation](playbooks/evaluation-implementation.md), [experiment run](playbooks/experiment-run.md).
-- **Operate:** [autonomous run](playbooks/autonomous-run.md), [parallel autopilot](playbooks/autopilot-parallel.md), [stack autopilot](playbooks/autopilot-stack.md), [run babysit](playbooks/run-babysit.md), [session pickup](playbooks/session-pickup.md), [pause safely](playbooks/pause-safely.md), [urgent amendment](playbooks/urgent-plan-amendment.md).
-- **Deliver and maintain:** [milestone shipping](playbooks/milestone-shipping.md), [open PR](playbooks/open-pr.md), [workspace cleanup](playbooks/workspace-cleanup.md), [skill authoring](playbooks/skill-authoring.md), [workflow evaluation](playbooks/workflow-evaluation.md).
+Invoke by goal or symptom, not linear order.
+
+- **Understand:** [baseline investigation](playbooks/baseline-investigation.md) (read-only baseline map), [data audit](playbooks/data-audit.md) (source/split/leakage), [claim audit](playbooks/claim-audit.md) (claim-to-evidence), [evaluation audit](playbooks/evaluation-audit.md) (metric/stat validity), [paper parity](playbooks/paper-parity.md) (diff outputs vs paper table/metric).
+- **Reproduce and diagnose:** [reproduction](playbooks/reproduction.md) (reimplement & eval frozen baseline), [defect diagnosis](playbooks/defect-diagnosis.md) (repro bug/failed gate to first bad state), [runtime forensics](playbooks/runtime-forensics.md) (live stall/OOM/NaN/deadlock), [trace forensics](playbooks/trace-forensics.md) (post-hoc trace/profiler/memory dump), [refactoring](playbooks/refactoring.md) (contract-preserving cleanup), [prototype](playbooks/prototype.md) (scratch design choice), [compute performance](playbooks/compute-performance.md) (benchmark throughput/limiter).
+- **Discover and test ideas:** [reference paper study](playbooks/reference-paper-study.md) (one supplied paper), [literature review](playbooks/literature-review.md) (cross-domain scan), [hypothesis design](playbooks/hypothesis-design.md) (failure to testable claim), [idea red team](playbooks/idea-red-team.md) (novelty/value gate), [experiment design](playbooks/experiment-design.md) (locked protocol/controls), [interpretability](playbooks/interpretability.md) (mechanistic probe), [error analysis](playbooks/error-analysis.md) (failure slices), [model improvement](playbooks/model-improvement.md) (controlled metric loop).
+- **Build:** [multi-phase plan](playbooks/multi-phase-plan.md) (project-shaping scope), [research feature](playbooks/research-feature.md) (new behavior/contract), [environment setup](playbooks/environment-setup.md) (runtime/GPU deps), [data preparation](playbooks/data-preparation.md) (fingerprinted transforms), [model implementation](playbooks/model-implementation.md) (accepted model math), [evaluation implementation](playbooks/evaluation-implementation.md) (locked metrics), [experiment run](playbooks/experiment-run.md) (execute frozen run).
+- **Operate:** [autonomous run](playbooks/autonomous-run.md) (full task-graph loop: dispatch/review/accept), [parallel autopilot](playbooks/autopilot-parallel.md) (independent concurrent tasks), [stack autopilot](playbooks/autopilot-stack.md) (ordered dependent chain), [run babysit](playbooks/run-babysit.md) (monitor live run; transient retries), [session pickup](playbooks/session-pickup.md) (resume via `HANDOFF.md`), [pause safely](playbooks/pause-safely.md) (stop & keep partials), [urgent amendment](playbooks/urgent-plan-amendment.md) (mid-plan disruption; operator gate).
+- **Deliver and maintain:** [milestone shipping](playbooks/milestone-shipping.md) (freeze & verify release), [open PR](playbooks/open-pr.md) (operator-approved remote PR), [workspace cleanup](playbooks/workspace-cleanup.md) (confirmed branch/artifact pruning), [skill authoring](playbooks/skill-authoring.md) (edit framework skill), [workflow evaluation](playbooks/workflow-evaluation.md) (behavioral eval).
 
 Do not improvise an undeclared playbook. Add one only after its workflow is designed and tested.
 
 ## Routed skills
 
-- **Spec-driven delivery:** [spec](../spec/SKILL.md), [plan](../plan/SKILL.md), [build](../build/SKILL.md), [handoff](../handoff/SKILL.md).
-- **Understand and explain:** [how](../research-how/SKILL.md), [why](../research-why/SKILL.md), [teach](../research-teach/SKILL.md), [plain language](../research-plain-language/SKILL.md), [recall](../research-recall/SKILL.md), [reframe](../research-reframe/SKILL.md), [in your own words](../research-in-your-own-words/SKILL.md).
-- **Challenge and design:** [architect](../research-architect/SKILL.md), [arena](../research-arena/SKILL.md), [swarm](../research-swarm/SKILL.md), [interrogate](../research-interrogate/SKILL.md), [research red team](../research-red-team/SKILL.md), [blast radius](../research-blast-radius/SKILL.md), [figure it out](../research-figure-it-out/SKILL.md).
-- **Research:** [paper study](../research-paper-study/SKILL.md), [literature review](../research-literature-review/SKILL.md), [hypothesis design](../research-hypothesis-design/SKILL.md), [experiment design](../research-experiment-design/SKILL.md), [interpretability](../research-interpretability/SKILL.md), [metric audit](../research-metric-audit/SKILL.md), [reproduce](../research-reproduce/SKILL.md), [error analysis](../research-error-analysis/SKILL.md), [model improvement](../research-model-improvement/SKILL.md), [run experiment](../research-run-experiment/SKILL.md).
-- **Review:** [code](../research-code-review/SKILL.md), [scope](../research-scope-review/SKILL.md), [biology](../research-biology-review/SKILL.md), [evaluation](../research-evaluation-review/SKILL.md), [reproducibility](../research-reproducibility-review/SKILL.md), [constraints](../research-constraint-review/SKILL.md).
-- **Operate and improve:** [help](../research-help/SKILL.md), [sharpen](../research-sharpen/SKILL.md), [catch up](../research-catchup/SKILL.md), [decision log](../research-decision-log/SKILL.md), [TDD](../research-tdd/SKILL.md), [reflect](../research-reflect/SKILL.md), [correct](../research-correct/SKILL.md), [customize](../customize-research-mode/SKILL.md).
+Use any skill when its intent fits. The 10 playbook-paired `research-*` skills below are operator-invocable entry points; `playbooks/` define Master orchestration.
+
+- **Spec-driven delivery:** [spec](../spec/SKILL.md) (draft spec), [plan](../plan/SKILL.md) (ticket plan), [build](../build/SKILL.md) (execute plan), [handoff](../handoff/SKILL.md) (save/resume state).
+- **Understand and explain:** [how](../research-how/SKILL.md) (system mechanics), [why](../research-why/SKILL.md) (recorded rationale), [teach](../research-teach/SKILL.md) (guided walkthrough), [plain language](../research-plain-language/SKILL.md) (precise plain restate), [recall](../research-recall/SKILL.md) (project context), [reframe](../research-reframe/SKILL.md) (expert terminology), [in your own words](../research-in-your-own-words/SKILL.md) (restate goal).
+- **Challenge and design:** [architect](../research-architect/SKILL.md) (settle contracts), [arena](../research-arena/SKILL.md) (compare designs), [swarm](../research-swarm/SKILL.md) (parallel fan-out), [interrogate](../research-interrogate/SKILL.md) (adversarial audit), [research red team](../research-red-team/SKILL.md) (novelty/value challenge), [blast radius](../research-blast-radius/SKILL.md) (invalidation scope), [figure it out](../research-figure-it-out/SKILL.md) (custom playbook).
+- **Research:** [paper study](../research-paper-study/SKILL.md) (one paper), [literature review](../research-literature-review/SKILL.md) (lit scan), [hypothesis design](../research-hypothesis-design/SKILL.md) (falsifiable claim), [experiment design](../research-experiment-design/SKILL.md) (controlled protocol), [interpretability](../research-interpretability/SKILL.md) (probe limits), [metric audit](../research-metric-audit/SKILL.md) (vet number), [reproduce](../research-reproduce/SKILL.md) (frozen baseline repro), [error analysis](../research-error-analysis/SKILL.md) (failure patterns), [model improvement](../research-model-improvement/SKILL.md) (metric loop), [run experiment](../research-run-experiment/SKILL.md) (frozen run).
+- **Review:** [code](../research-code-review/SKILL.md) (code/contracts), [scope](../research-scope-review/SKILL.md) (diff bounds), [biology](../research-biology-review/SKILL.md) (bio claims), [evaluation](../research-evaluation-review/SKILL.md) (metrics/stats), [reproducibility](../research-reproducibility-review/SKILL.md) (rerun check), [constraints](../research-constraint-review/SKILL.md) (hidden rules).
+- **Operate and improve:** [help](../research-help/SKILL.md) (pick workflow), [sharpen](../research-sharpen/SKILL.md) (deepen test rigor), [catch up](../research-catchup/SKILL.md) (away summary), [decision log](../research-decision-log/SKILL.md) (append decisions), [TDD](../research-tdd/SKILL.md) (failing test first), [reflect](../research-reflect/SKILL.md) (extract lessons), [correct](../research-correct/SKILL.md) (block repeats), [customize](../customize-research-mode/SKILL.md) (personal mode).
 
 ## Reply
 
