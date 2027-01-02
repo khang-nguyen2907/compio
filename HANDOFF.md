@@ -1,45 +1,43 @@
 # Handoff
 
 ## 1. Live State
-- **Timestamp:** 2026-12-31 16:34 +09:00
+- **Timestamp:** 2027-01-02 11:51 +09:00
 - **Outgoing Provider:** antigravity
 - **Mode:** software
-- **Git:** `main` @ `dbd2fb0` (+ approval commit below; ahead of `origin/main` `e843bac`, not pushed)
-- **Dirty / Uncommitted:** None after committing `APPROVED` status update
+- **Git:** `main` @ `0b8f1c7` (1 commit ahead of `origin/main` @ `9a08da6` before committing this handoff)
+- **Dirty / Uncommitted:** Clean after committing this handoff snapshot & archives
 - **Running Background / GPU Jobs:** None
 
 ## 2. Current Objective & Active Links
-Execute **Maintenance Wave 2** (`SPEC.md` + `tasks/plan.md` + `tasks/todo.md`, independently interrogated `PASS` and operator-`APPROVED` — ready to start `build` directly): upgrade `skills/research-engineering-mode/SKILL.md` routing while preserving transferability under Antigravity's `24,000`-byte strict body cap, upgrade the 25 skeleton playbooks to compact `12–22`-line operational contracts, sharpen the 7 aphoristic principles to `6–10` lines, and lock a `<= 24,000` body-byte guard in `scripts/validate.py`.
-- **Active Wave 2 Spec & Plan (`APPROVED`, Interrogation `PASS`):** [SPEC.md](SPEC.md), [tasks/plan.md](tasks/plan.md), [tasks/todo.md](tasks/todo.md)
-- **Repo Guidance:** [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [README.md](README.md)
-- **Primary Targets:** [SKILL.md](skills/research-engineering-mode/SKILL.md), [scripts/validate.py](scripts/validate.py), [evals/test_validate.py](evals/test_validate.py), [evals/behavior-cases.json](evals/behavior-cases.json)
+Shipped one-command plugin updater **[scripts/update_plugin.py](scripts/update_plugin.py)** (for Antigravity, Codex, and Claude Code) and updated **Codex (`gpt-6.1-terra` + `gpt-6.2-sol`)** and **Claude Code (`claude-opus-5-6` + `claude-sonnet-5-6`)** model policies (`0b8f1c7`), following `9a08da6` (Gemini Helium, `data-worker`/`paper-analyst` upgrade, and cross-provider bridge soft-lock). Next up is pushing `main` to `origin/main` and running `scripts/update_plugin.py` on Codex / Claude machines (or scoping Wave 3 / backlog cleanup).
+- **Updater & Staging:** [scripts/update_plugin.py](scripts/update_plugin.py), [scripts/stage_plugin.py](scripts/stage_plugin.py), [evals/test_update_plugin.py](evals/test_update_plugin.py)
+- **Model Policy & Runtime:** [assets/model-policy.json](assets/model-policy.json), [assets/task-example.json](assets/task-example.json), [scripts/compio.py](scripts/compio.py), [scripts/validate.py](scripts/validate.py)
+- **Guidance & Docs:** [SKILL.md](skills/research-engineering-mode/SKILL.md), [provider-orchestration.md](skills/research-engineering-mode/references/provider-orchestration.md), [README.md](README.md), [docs/INSTALLATION.md](docs/INSTALLATION.md)
 - **Archive Index:** `handoffs/INDEX.tsv` (only consult if historical context is needed)
 
 ## 3. Done & Verified
-- **`ad76e9b` (Wave 1 completed & committed locally; 38 files; `T1`–`T5` all `ACCEPTED`):**
-  - Removed all `\bcheap[a-z]*\b` wording across active prompts/templates/evals/docs + enforced in [scripts/validate.py](scripts/validate.py) with 11 negative tests in [evals/test_validate.py](evals/test_validate.py).
-  - Added optional SHA-stamped [assets/project-template/CODEBASE.md](assets/project-template/CODEBASE.md) (`40` lines) + 3 research codebase configurations (supporting mutable handed-over codebases without freezing as `B001`).
-  - Synced `HANDOFF.md`-first startup, purpose-based `master-readonly-fast-path` (orientation + bounded accepted artifacts + targeted `file:line` anti-cheat spot-checks), and high-signal non-corner-cutting worker exploration (`worker.md`, `agents/code-explorer.md`).
-  - Verified: `python3 scripts/validate.py` PASS (`54` skills, `12` agents), `python3 -m unittest discover -s evals` PASS (`81/81` tests), `git diff --check` PASS.
-- **Wave 2 Spec & Plan ready (drafted & interrogated `PASS` by independent `code-reviewer`):**
-  - [SPEC.md](SPEC.md), [tasks/plan.md](tasks/plan.md) (`W2-T1`..`W2-T5` parallel Wave 1 across `33` disjoint files; `W2-T6` Wave 2 validator/tests/evals), and [tasks/todo.md](tasks/todo.md) passed `validate.py` and live `zsh` syntax verification.
+- **`9a08da6` (on `origin/main`):** Adopted `gemini-helium` for Gemini `default_model`/`simple_implementation`/`routine_review` (keeping `code-worker` on `gemini-4-neon`), upgraded `data-worker` and `paper-analyst` to `complex_implementation` (`pro`), and soft-locked `scripts/compio.py` behind `COMPIO_ENABLE_BRIDGE=1` for standalone-only mode.
+- **`0b8f1c7` (committed locally; dual-reviewed `PASS` by `code-reviewer` + `scope-reviewer`):**
+  - **One-command updater (`scripts/update_plugin.py`, `0755`, stdlib):** Runs `git pull --ff-only` (`--no-pull`), `validate.py` (`--skip-validate`), atomic `.compio/` staging with `BaseException` rollback, and host install/sync flows across `gemini` (`agy`), `codex` (`codex` + `~/.codex/agents/*.toml`), and `claude` (`claude` marketplace add + update/install fallback). Supports `--target auto|all|gemini|codex|claude`, `--target {codex,gemini}` (unquoted/quoted/comma/repeated), `--dry-run`, and `--codex-agents-dir`. Covered by `16` isolated offline tests in `evals/test_update_plugin.py` and documented in `docs/INSTALLATION.md` & `README.md`.
+  - **Codex & Claude 5.6 policy refresh:** Switched Codex `simple_implementation` (`medium`) and `routine_review` (`high`) from `gpt-6-luna` to `gpt-6.1-terra` (keeping `gpt-6.2-sol` on heavy roles and `gpt-6-luna` as fallback); upgraded Claude Code catalog & `role_defaults` from Opus/Sonnet 5.5 to `claude-opus-5-6` and `claude-sonnet-5-6` (`low`/`medium`/`high`/`xhigh`, `max` excluded; `claude-haiku-5-5` kept for light roles).
+  - **Verification (`T4`):** `python3 scripts/validate.py` PASS (`54` skills, `12` agents), `python3 -m unittest discover -s evals` PASS (`103/103` tests), `git diff --check` PASS.
+  - **Plugins:** Live `python3 scripts/update_plugin.py --no-pull --target gemini` succeeded and installed to `/Users/khangnhg/.gemini/config/plugins/compio` (`54` skills, `12` agents); `.compio/plugin-codex` and `.compio/plugin-claude` re-staged and verified.
 
 ## 4. In-Progress / Unaccepted / Dirty State
-- Wave 2 [SPEC.md](SPEC.md) and [tasks/plan.md](tasks/plan.md) are `Status: APPROVED` (interrogation `PASS`), `W2-T1`..`W2-T5` are `READY` to execute via `build`.
-- Local `main` is ahead of `origin/main` (`e843bac`); local Antigravity plugin (`/Users/khangnhg/.gemini/config/plugins/compio`) is still on `59cd79d` until re-staged & reinstalled.
+- None (zero unfinished tasks or unaccepted candidates). Local `main` is ahead of `origin/main` until pushed.
 
 ## 5. Locked Decisions & Gotchas
-- **Antigravity `24,000`-byte strict body cap:** `SKILL.md` is currently `163/220` lines and `22,602/24,000` UTF-8 body bytes (`1,398` headroom, measured after closing `\n---\n`). Reclaiming `Read` + `principle-<slug>` boilerplate across 31 principles frees `1,297` bytes (`2,695` total headroom to `24,000` / `~23–29` bytes per entry across `39` playbooks + `42` routed skills).
-- **Transferable 3-layer routing (no extra `routing-catalog.md`):** Signal-based `Principles`, 2–4 word intent cues on `Routed skills` (preserving all `44` unique links across body / `42` in `## Routed skills`, clarifying the `10` playbook-paired skills; `3` audit skills stay unlinked for byte budget), goal/symptom cues on `Playbooks`, headed by an explicit transferability rule.
-- **Upgraded-leaf contracts:** 25 skeleton playbooks standardized at `12–22` lines (target `12–20`, hard cap `<= 22`, new `Exit:` uppercase enum prefix scoped only to the 25 upgraded playbooks; 5 Group B playbooks link companion `../../research-*/SKILL.md`); 7 aphoristic principles sharpened to `6–10` lines.
-- **Never reintroduce `\bcheap[a-z]*\b`** in active prompts; preserve verbatim `evals/test_validate.py` fixture substrings in `SKILL.md` and `session-pickup.md`.
+- **Standalone-only focus:** `scripts/compio.py` is soft-locked behind `COMPIO_ENABLE_BRIDGE=1` (`CROSS_PROVIDER_DISABLED`); standalone sessions use native subagents + `handoff`.
+- **Official model IDs verified:** OpenAI Terra is `gpt-6.1-terra` (no `gpt-6.2-terra` exists); Claude 5.6 IDs are `claude-opus-5-6` / `claude-sonnet-5-6`; Antigravity Helium CLI slugs are `gemini-helium-{low,medium,high,xhigh}`.
+- **Role tiers (`assets/model-policy.json`):** 9 `pro` / `complex` agents (`code-worker`, `experiment-worker`, `data-worker`, `paper-analyst`, plus 5 specialist reviewers) and 3 lighter agents (`code-explorer`, `literature-worker`, `scope-reviewer`).
+- **Raw UTF-8 `24,000`-byte cap:** `SKILL.md` is `23,386B` (`614B` headroom); zero `\bcheap[a-z]*\b` wording enforced by `scripts/validate.py`.
+- **Deferred backlog leads:** `agents/data-worker.md:9` and `playbooks/data-audit.md:8` still mention writing `DATA.md` while `data-worker.md` frontmatter disallows writes; minor wording syncs (`research-code-review`/`research-scope-review`, `SKILL.md:51,160`).
 
 ## 6. Blockers & Operator Decisions
-- None — Wave 2 `SPEC.md` and `tasks/plan.md` are `APPROVED` and ready for immediate `build` execution.
+- None. Push local commits to `origin/main` when ready.
 
 ## 7. Exact Resume Point
-1. Start **`build`** directly on the `APPROVED` Wave 2 [SPEC.md](SPEC.md) and [tasks/plan.md](tasks/plan.md):
-   - Wave 1 (parallel): `W2-T1`, `W2-T2`, `W2-T3`, `W2-T4`, `W2-T5` + independent reviews.
-   - Wave 2 (after Wave 1 accepted): `W2-T6` (`<= 24,000` body-byte guard + Wave 2 validator/tests/evals) + `code-reviewer`.
-2. After Wave 2 completes, commit, push `main` to `origin/main`, and re-stage/reinstall local plugin (`rm -rf .compio/plugin-gemini && python3 scripts/stage_plugin.py .compio/plugin-gemini --target gemini && agy plugin validate .compio/plugin-gemini --strict && agy plugin install .compio/plugin-gemini`).
+1. Run `git push origin main` to sync `0b8f1c7` (and this handoff commit) to `origin/main`.
+2. On Codex / Claude / other machines, run `python3 /path/to/compio/scripts/update_plugin.py` (or `--target {codex,gemini}` / `--target claude`) to pull and update all installed plugins + `~/.codex/agents/*.toml` in one command.
+3. If starting Wave 3 / backlog cleanup (`data-worker`/`data-audit` wording alignment, minor wording syncs), start via `spec` -> `plan` -> `build`.
 - **Verify:** `python3 scripts/validate.py && python3 -m unittest discover -s evals && git diff --check`
