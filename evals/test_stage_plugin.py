@@ -208,9 +208,9 @@ class TestStagePlugin(unittest.TestCase):
             scope_meta, _ = parse_frontmatter_and_body(dest / "agents" / "scope-reviewer.md")
             self.assertEqual((scope_meta["model"], scope_meta["effort"]), ("claude-haiku-5-5", "high"))
             reviewer_meta, _ = parse_frontmatter_and_body(dest / "agents" / "code-reviewer.md")
-            self.assertEqual((reviewer_meta["model"], reviewer_meta["effort"]), ("claude-sonnet-5-5", "medium"))
+            self.assertEqual((reviewer_meta["model"], reviewer_meta["effort"]), ("claude-sonnet-5-6", "medium"))
             worker_meta, _ = parse_frontmatter_and_body(dest / "agents" / "code-worker.md")
-            self.assertEqual((worker_meta["model"], worker_meta["effort"]), ("claude-sonnet-5-5", "high"))
+            self.assertEqual((worker_meta["model"], worker_meta["effort"]), ("claude-sonnet-5-6", "high"))
 
     def test_gemini_target(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -320,8 +320,9 @@ class TestStagePlugin(unittest.TestCase):
             for role, expected_pair in (
                 ("data-worker", ("gpt-6.2-sol", "high")),
                 ("paper-analyst", ("gpt-6.2-sol", "high")),
-                ("code-explorer", ("gpt-6-luna", "medium")),
-                ("literature-worker", ("gpt-6-luna", "medium")),
+                ("code-explorer", ("gpt-6.1-terra", "medium")),
+                ("literature-worker", ("gpt-6.1-terra", "medium")),
+                ("scope-reviewer", ("gpt-6.1-terra", "high")),
             ):
                 parsed = tomllib.loads((dest / "codex-agents" / f"{role}.toml").read_text(encoding="utf-8"))
                 self.assertEqual((parsed["model"], parsed["model_reasoning_effort"]), expected_pair, role)

@@ -100,6 +100,33 @@ If an older `agy` CLI build rejects `--strict` (for example, treating it as a di
 
 The root portable manifest exposes the shared skills. Use `agy plugin list` to verify discovery (`54` skills, `12` agents). Once installed globally, both Antigravity App/IDE and `agy` CLI load Compio automatically in every workspace—invoke `/research-engineering-mode`, `/research-setup`, `/spec`, `/plan`, `/build`, or `/handoff` directly (without a `compio:` prefix). [Antigravity plugin documentation](https://antigravity.google/docs/plugins/)
 
+## One-command plugin update
+
+Use `scripts/update_plugin.py` from any working directory to pull updates (optional), run `scripts/validate.py`, stage snapshots atomically under `.compio/` without overwriting a working snapshot before staging (and Antigravity validation) succeeds, and update the installed host plugins (including copying `codex-agents/*.toml` into `~/.codex/agents/` for Codex):
+
+```bash
+# Auto-detect installed CLIs (agy, codex, claude)
+python3 /absolute/path/to/compio/scripts/update_plugin.py
+
+# Update specific targets (all three forms are accepted)
+python3 scripts/update_plugin.py --target gemini
+python3 scripts/update_plugin.py --target {codex,gemini}
+python3 scripts/update_plugin.py --target '{codex,gemini}'
+python3 scripts/update_plugin.py --target codex,gemini
+python3 scripts/update_plugin.py --target all
+
+# Useful flags
+python3 scripts/update_plugin.py --no-pull          # skip git pull --ff-only
+python3 scripts/update_plugin.py --skip-validate    # skip scripts/validate.py
+python3 scripts/update_plugin.py --dry-run          # preview commands without changes
+```
+
+Optional shell alias (add to `~/.zshrc`):
+
+```bash
+alias compio-update='python3 /absolute/path/to/compio/scripts/update_plugin.py'
+```
+
 ## Using Compio standalone in another project (single-provider, no bridge needed)
 
 Once the plugin is installed or loaded on your chosen provider, you can use Compio directly in any project without setting up the optional cross-provider bridge (use [handoff](../skills/handoff/SKILL.md) to move between providers or sessions):
@@ -132,7 +159,7 @@ python3 "$COMPIO_ROOT/scripts/compio.py" --project "$PROJECT" doctor --quota
 
 Sign in through each official CLI: `claude auth status`, `codex login status`, `agy login --status`. Check that the intended subscription, not metered API or Cloud billing, is active. Disable extra usage, automatic credit purchases and paid fallback in account settings. The bridge removes common billing environment overrides, pins the OpenAI provider, and disables Antigravity AI credits per run; it cannot verify every account-level overage setting. Quota percentages are not equivalent to tokens across accounts. Unknown quota is reported as UNKNOWN; actual exhaustion is handled from provider terminal errors, not guesswork.
 
-Use [model-policy.json](../assets/model-policy.json) for the operator's initial subscription-specific candidate catalog and official sources. Defaults are Sonnet 5.5, GPT-6.2 Sol and Gemini Helium (`gemini-helium`), not mutable CLI defaults. Fable and Astra are outside this initial catalog. Inspect `/model` in Claude Code and Codex, and `agy models` plus `agy usage --json` in Antigravity, to assess actual account availability and quota groups before qualifying. Paid Google AI Pro documentation lists Hydrogen, Carbon and Neon; standard trial entitlements may differ. The operator's January 2, 2027 `agy models` output lists four Gemini model families (Helium, Hydrogen, Carbon and Neon) and all 15 effort-specific variants in the catalog; the earlier usage output listed only Hydrogen. Selector visibility is not proof of successful pinned execution or quota entitlement. Do not treat the public model list, a model alias, or a generic quota percentage as proof of access. The catalog is a conservative candidate policy, editable by the operator as models change, not a permanent cross-provider rank. Native Orchestrator modes and partner Claude models exposed in Antigravity are not catalog leaf routes.
+Use [model-policy.json](../assets/model-policy.json) for the operator's initial subscription-specific candidate catalog and official sources. Defaults are Sonnet 5.6, GPT-6.2 Sol and Gemini Helium (`gemini-helium`), not mutable CLI defaults. Fable and Astra are outside this initial catalog. Inspect `/model` in Claude Code and Codex, and `agy models` plus `agy usage --json` in Antigravity, to assess actual account availability and quota groups before qualifying. Paid Google AI Pro documentation lists Hydrogen, Carbon and Neon; standard trial entitlements may differ. The operator's January 2, 2027 `agy models` output lists four Gemini model families (Helium, Hydrogen, Carbon and Neon) and all 15 effort-specific variants in the catalog; the earlier usage output listed only Hydrogen. Selector visibility is not proof of successful pinned execution or quota entitlement. Do not treat the public model list, a model alias, or a generic quota percentage as proof of access. The catalog is a conservative candidate policy, editable by the operator as models change, not a permanent cross-provider rank. Native Orchestrator modes and partner Claude models exposed in Antigravity are not catalog leaf routes.
 
 Prepare a synthetic qualification project and task based on [task example](../assets/task-example.json). Choose the exact role, access mode, model and provider and inspect the invocation:
 

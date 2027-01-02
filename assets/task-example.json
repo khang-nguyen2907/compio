@@ -6,7 +6,7 @@
   "inputs": ["research/DOMAIN.md"],
   "guides": ["skills/research-engineering-mode/principles/progressive-disclosure.md"],
   "providers": ["claude", "codex", "gemini"],
-  "models": {"claude": "claude-haiku-5-5", "codex": "gpt-6-luna", "gemini": "gemini-helium"},
+  "models": {"claude": "claude-haiku-5-5", "codex": "gpt-6.1-terra", "gemini": "gemini-helium"},
   "efforts": {"claude": "low", "codex": "high", "gemini": "low"},
   "access": "read-only",
   "timeout_s": 120,

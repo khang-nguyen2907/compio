@@ -759,13 +759,16 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(rc,0,r)
         self.assertEqual(json.loads((self.project/r['result']).read_text())['response'],'continued after assistance')
     def test_model_effort_are_pinned_in_native_argv(self):
-        task={'access':'read-only','models':{'claude':'claude-opus-5-5','codex':'gpt-6.2-sol','gemini':'gemini-4-hydrogen'},'efforts':{'claude':'high','codex':'xhigh','gemini':'low'}}
-        for provider, model, effort_arg in [('claude','claude-opus-5-5','--effort'),('codex','gpt-6.2-sol','model_reasoning_effort="xhigh"'),('gemini','gemini-4-hydrogen-low',None)]:
+        task={'access':'read-only','models':{'claude':'claude-opus-5-6','codex':'gpt-6.2-sol','gemini':'gemini-4-hydrogen'},'efforts':{'claude':'high','codex':'xhigh','gemini':'low'}}
+        for provider, model, effort_arg in [('claude','claude-opus-5-6','--effort'),('codex','gpt-6.2-sol','model_reasoning_effort="xhigh"'),('gemini','gemini-4-hydrogen-low',None)]:
             argv=bridge.command(provider,bridge.PROVIDERS[provider],task,self.project)
             self.assertEqual(argv[argv.index('--model')+1],model)
             if effort_arg: self.assertIn(effort_arg,argv)
+        sonnet_xhigh=bridge.command('claude','claude',{'access':'read-only','models':{'claude':'claude-sonnet-5-6'},'efforts':{'claude':'xhigh'}},self.project)
+        self.assertEqual(sonnet_xhigh[sonnet_xhigh.index('--model')+1],'claude-sonnet-5-6')
+        self.assertEqual(sonnet_xhigh[sonnet_xhigh.index('--effort')+1],'xhigh')
         default=bridge.command('claude','claude',{'access':'read-only'},self.project)
-        self.assertEqual(default[default.index('--model')+1],'claude-sonnet-5-5')
+        self.assertEqual(default[default.index('--model')+1],'claude-sonnet-5-6')
         for gemini_task, expected_model in [
             ({'access':'read-only'}, 'gemini-helium-medium'),
             ({'access':'read-only','model_profile':'simple_implementation'}, 'gemini-helium-medium'),
@@ -859,15 +862,19 @@ class BridgeTests(unittest.TestCase):
             self.assertEqual(rc,2,r); self.assertIn('not in subscription policy',r['reason'])
         rc,r=self.call('dispatch',self.task(providers=['gemini'],models={'gemini':'gemini-4-carbon'},efforts={'gemini':'xhigh'}))
         self.assertEqual(rc,2,r); self.assertIn('not in policy',r['reason'])
+        for claude_model in ('claude-sonnet-5-6','claude-opus-5-6'):
+            with self.subTest(claude_model=claude_model):
+                with self.assertRaises(ValueError):
+                    bridge.model_selection('claude',{'models':{'claude':claude_model},'efforts':{'claude':'max'}})
         self.assertEqual(self.call('status')[1]['tasks'],{})
     def test_model_qualification_coexists_and_unqualified_model_is_blocked(self):
         self.qualify('claude')
         rc,r=self.call('qualify','claude','--model','claude-haiku-5-5','--access','read-only','--evidence',str(self.evidence),'--confirm')
         self.assertEqual(rc,0,r)
-        for model in ('claude-sonnet-5-5','claude-haiku-5-5'):
+        for model in ('claude-sonnet-5-6','claude-haiku-5-5'):
             rc,r=self.call('dispatch',self.task(tid=model,providers=['claude'],models={'claude':model}))
             self.assertEqual(rc,0,r); self.assertEqual(r['model_requested'],model)
-        rc,r=self.call('dispatch',self.task(providers=['claude'],models={'claude':'claude-opus-5-5'}))
+        rc,r=self.call('dispatch',self.task(providers=['claude'],models={'claude':'claude-opus-5-6'}))
         self.assertEqual(rc,2,r); self.assertEqual(r['status'],'BLOCKED')
     def test_model_switch_preserves_task_and_records_attempt_effort(self):
         self.qualify('claude')
@@ -877,7 +884,7 @@ class BridgeTests(unittest.TestCase):
         rc,r=self.call('dispatch',path,'--retry','--provider','claude','--model','claude-haiku-5-5','--effort','medium','--resume-evidence','Master reviewed assistance and approved continuation')
         self.assertEqual(rc,0,r)
         attempts=self.call('status')[1]['tasks']['T1']['attempts']
-        self.assertEqual([(a['model_requested'],a['effort_requested']) for a in attempts],[('claude-sonnet-5-5','medium'),('claude-haiku-5-5','medium')])
+        self.assertEqual([(a['model_requested'],a['effort_requested']) for a in attempts],[('claude-sonnet-5-6','medium'),('claude-haiku-5-5','medium')])
     def test_native_discovery_without_inline_input(self):
         self.qualify('claude','codex','gemini')
         (self.project/'nested').mkdir(); marker='DISCOVERED_SECRET_MARKER'
@@ -904,16 +911,16 @@ class BridgeTests(unittest.TestCase):
     def test_model_profile_resolution_across_providers(self):
         expected = {
             'claude': {
-                'complex_implementation': ('claude-sonnet-5-5', 'high'),
+                'complex_implementation': ('claude-sonnet-5-6', 'high'),
                 'simple_implementation': ('claude-haiku-5-5', 'medium'),
                 'routine_review': ('claude-haiku-5-5', 'high'),
-                'complex_review': ('claude-sonnet-5-5', 'medium'),
-                'review': ('claude-sonnet-5-5', 'medium'),
+                'complex_review': ('claude-sonnet-5-6', 'medium'),
+                'review': ('claude-sonnet-5-6', 'medium'),
             },
             'codex': {
                 'complex_implementation': ('gpt-6.2-sol', 'high'),
-                'simple_implementation': ('gpt-6-luna', 'medium'),
-                'routine_review': ('gpt-6-luna', 'high'),
+                'simple_implementation': ('gpt-6.1-terra', 'medium'),
+                'routine_review': ('gpt-6.1-terra', 'high'),
                 'complex_review': ('gpt-6.2-sol', 'medium'),
                 'review': ('gpt-6.2-sol', 'medium'),
             },
@@ -938,15 +945,15 @@ class BridgeTests(unittest.TestCase):
 
         legacy_loaded, _, _ = compio.task_load(self.project, self.task(tid='legacy', providers=['claude']))
         self.assertNotIn('model_profile', legacy_loaded)
-        self.assertEqual(legacy_loaded['models']['claude'], 'claude-sonnet-5-5')
+        self.assertEqual(legacy_loaded['models']['claude'], 'claude-sonnet-5-6')
         self.assertEqual(legacy_loaded['efforts']['claude'], 'medium')
 
     def test_model_profile_override_precedence(self):
         # Overriding model to a different model without effort uses the overridden model's default_effort, not role_effort.
-        # For claude/simple_implementation: role_defaults is (claude-haiku-5-5, medium); claude-opus-5-5 default_effort is high.
+        # For claude/simple_implementation: role_defaults is (claude-haiku-5-5, medium); claude-opus-5-6 default_effort is high.
         self.assertEqual(
-            bridge.model_selection('claude', {'model_profile': 'simple_implementation', 'models': {'claude': 'claude-opus-5-5'}}),
-            ('claude-opus-5-5', 'high'),
+            bridge.model_selection('claude', {'model_profile': 'simple_implementation', 'models': {'claude': 'claude-opus-5-6'}}),
+            ('claude-opus-5-6', 'high'),
         )
         # For codex/complex_implementation: role_defaults is (gpt-6.2-sol, high); gpt-6.1-terra default_effort is medium.
         self.assertEqual(
@@ -966,8 +973,8 @@ class BridgeTests(unittest.TestCase):
         )
         # Explicit model + effort both override role_defaults.
         self.assertEqual(
-            bridge.model_selection('claude', {'model_profile': 'simple_implementation', 'models': {'claude': 'claude-opus-5-5'}, 'efforts': {'claude': 'xhigh'}}),
-            ('claude-opus-5-5', 'xhigh'),
+            bridge.model_selection('claude', {'model_profile': 'simple_implementation', 'models': {'claude': 'claude-opus-5-6'}, 'efforts': {'claude': 'xhigh'}}),
+            ('claude-opus-5-6', 'xhigh'),
         )
 
     def test_invalid_model_profile_rejected(self):

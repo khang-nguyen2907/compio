@@ -39,7 +39,7 @@ alias compio='python3 "$COMPIO_ROOT/scripts/compio.py"'
 
 To keep the command across terminal sessions, add the export (with the absolute package path) and alias to `~/.zshrc`.
 
-> **Single-provider standalone usage (no bridge):** If you want to use Compio on a single provider (for either a research project or an ordinary software project, without the cross-provider bridge), see the `scripts/stage_plugin.py --target claude|gemini|codex` plugin staging commands and standalone project instructions in [docs/INSTALLATION.md](docs/INSTALLATION.md).
+> **Single-provider standalone usage (no bridge):** If you want to use Compio on a single provider (for either a research project or an ordinary software project, without the cross-provider bridge), see the `scripts/stage_plugin.py --target claude|gemini|codex` plugin staging commands and standalone project instructions in [docs/INSTALLATION.md](docs/INSTALLATION.md). To update installed plugins in one command from any directory (with optional `--target gemini`, `--target {codex,gemini}`, `--no-pull`, `--dry-run`), run `python3 scripts/update_plugin.py` — see [one-command plugin update](docs/INSTALLATION.md#one-command-plugin-update).
 
 For an existing project, see [upgrading the local registry](docs/INSTALLATION.md#upgrading-the-local-registry).
 
