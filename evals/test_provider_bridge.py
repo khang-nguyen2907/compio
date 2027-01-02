@@ -4,6 +4,7 @@ import os
 import errno
 import pty
 import select
+import shlex
 from pathlib import Path
 import subprocess
 import sys
@@ -21,7 +22,7 @@ from gemini_worker_guard import decision as guard_decision
 import claude_master_guard
 
 FAKE = """#!{python}
-import json,os,sys,time,subprocess,re
+import json,os,sys,time,subprocess,re,shlex
 from pathlib import Path
 name=Path(sys.argv[0]).name
 argv=sys.argv[1:]
@@ -36,6 +37,7 @@ if argv[:2]==['login','--status']:
 if argv[:2]==['usage','--json']:
  print('{{"remaining":50}}');sys.exit(0)
 if os.environ.get('COMPIO_EXECUTION_ROLE')=='master':
+ assert os.environ.get('COMPIO_ENABLE_BRIDGE')=='1'
  assert os.environ.get('COMPIO_MASTER_SESSION')
  assert 'COMPIO_MASTER_AUTHORITY' not in os.environ
  assert 'COMPIO_MASTER_TOKEN' not in os.environ
@@ -80,16 +82,20 @@ if os.environ.get('COMPIO_EXECUTION_ROLE')=='master':
   assert decision('Agent',dict(prompt='Inspect repository')) is None
  # Emulate native shell tool execution which strips ALL inherited Compio env.
  env={{k:v for k,v in os.environ.items() if not k.startswith('COMPIO_')}}
- prefix=[sys.executable,os.environ['TEST_MASTER_RUNTIME'],'--project',str(Path.cwd()),'--master-session',session]
- subprocess.run(prefix+['verify-master'],env=env,check=True)
+ master_prefix_str=re.search(r'`([^`]+ verify-master)`',argv[-1]).group(1).removesuffix(' verify-master')
+ assert master_prefix_str.startswith('env COMPIO_ENABLE_BRIDGE=1 ')
+ master_prefix=shlex.split(master_prefix_str)
+ assert master_prefix[-1]==session and Path(master_prefix[master_prefix.index('--project')+1])==Path.cwd()
+ subprocess.run(master_prefix+['verify-master'],env=env,check=True)
  assert 'status --summary` at startup and before each dispatch' in argv[-1]
- snapshot=json.loads(subprocess.check_output(prefix+['status','--summary'],env=env))
+ snapshot=json.loads(subprocess.check_output(master_prefix+['status','--summary'],env=env))
  assert snapshot['master']['provider'] == ('gemini' if name == 'agy' else name)
  task=os.environ.get('TEST_MASTER_ACCEPT_TASK','T1')
  if task=='none': sys.exit(0)
- result=subprocess.run(prefix+['accept',task,'--evidence','native Master handoff fixture'],env=env,check=False)
+ result=subprocess.run(master_prefix+['accept',task,'--evidence','native Master handoff fixture'],env=env,check=False)
  sys.exit(result.returncode)
 assert os.environ.get('COMPIO_EXECUTION_ROLE')=='worker'
+assert 'COMPIO_ENABLE_BRIDGE' not in os.environ
 assert 'COMPIO_MASTER_TOKEN' not in os.environ
 assert 'COMPIO_MASTER_AUTHORITY' not in os.environ
 assert 'COMPIO_MASTER_SESSION' not in os.environ
@@ -99,7 +105,7 @@ assert '--model' in argv
 selected_model=argv[argv.index('--model')+1]
 if name=='claude': assert selected_model.startswith('claude-') and '--effort' in argv
 if name=='codex': assert selected_model.startswith('gpt-') and any(a.startswith('model_reasoning_effort=') for a in argv)
-if name=='agy': assert selected_model.startswith('gemini-4-') and 'orchestrator' not in selected_model
+if name=='agy': assert selected_model.startswith(('gemini-helium-','gemini-4-')) and 'orchestrator' not in selected_model
 prompt=sys.stdin.read()
 if name=='agy':
  message=json.loads(prompt)
@@ -181,7 +187,11 @@ class BridgeTests(unittest.TestCase):
         for name in ('claude','codex','agy'):
             p=self.bin/name; p.write_text(FAKE.format(python=sys.executable)); p.chmod(0o700)
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(('COMPIO_', 'PSTACK_'))}
-        self.env.update(PATH=str(self.bin)+os.pathsep+os.environ.get('PATH',''), OPENAI_API_KEY='must-not-leak')
+        self.env.update(
+            PATH=str(self.bin)+os.pathsep+os.environ.get('PATH',''),
+            OPENAI_API_KEY='must-not-leak',
+            COMPIO_ENABLE_BRIDGE='1',
+        )
         (self.project/'excerpt.md').write_text('original evidence')
         self.evidence=self.project/'qualification.txt'; self.evidence.write_text('SYNTHETIC TEST ONLY')
         self.token=self.call('claim','--provider','claude')[1]['master_token']
@@ -756,6 +766,16 @@ class BridgeTests(unittest.TestCase):
             if effort_arg: self.assertIn(effort_arg,argv)
         default=bridge.command('claude','claude',{'access':'read-only'},self.project)
         self.assertEqual(default[default.index('--model')+1],'claude-sonnet-5-5')
+        for gemini_task, expected_model in [
+            ({'access':'read-only'}, 'gemini-helium-medium'),
+            ({'access':'read-only','model_profile':'simple_implementation'}, 'gemini-helium-medium'),
+            ({'access':'read-only','model_profile':'routine_review'}, 'gemini-helium-high'),
+            ({'access':'read-only','models':{'gemini':'gemini-helium'},'efforts':{'gemini':'high'}}, 'gemini-helium-high'),
+            ({'access':'read-only','models':{'gemini':'gemini-4-hydrogen'},'efforts':{'gemini':'medium'}}, 'gemini-4-hydrogen-medium'),
+        ]:
+            with self.subTest(gemini_task=gemini_task):
+                argv=bridge.command('gemini','agy',gemini_task,self.project)
+                self.assertEqual(argv[argv.index('--model')+1],expected_model)
     def test_codex_registry_path_is_inline_table_not_dotted_override(self):
         state_root=str(self.project/'.compio')
         argv=bridge.command('codex','codex',{'access':'candidate-write','_state_root':state_root},self.project)
@@ -892,15 +912,15 @@ class BridgeTests(unittest.TestCase):
             },
             'codex': {
                 'complex_implementation': ('gpt-6.2-sol', 'high'),
-                'simple_implementation': ('gpt-6-luna', 'low'),
+                'simple_implementation': ('gpt-6-luna', 'medium'),
                 'routine_review': ('gpt-6-luna', 'high'),
                 'complex_review': ('gpt-6.2-sol', 'medium'),
                 'review': ('gpt-6.2-sol', 'medium'),
             },
             'gemini': {
                 'complex_implementation': ('gemini-4-neon', 'medium'),
-                'simple_implementation': ('gemini-4-hydrogen', 'medium'),
-                'routine_review': ('gemini-4-hydrogen', 'high'),
+                'simple_implementation': ('gemini-helium', 'medium'),
+                'routine_review': ('gemini-helium', 'high'),
                 'complex_review': ('gemini-4-neon', 'medium'),
                 'review': ('gemini-4-neon', 'medium'),
             },
@@ -1114,5 +1134,135 @@ class BridgeTests(unittest.TestCase):
             validate.validate_model_policy()
         self.assertTrue(any('routine_review' in err for err in errors), errors)
         self.assertTrue(any('complex_review' in err for err in errors), errors)
+
+    def test_bridge_soft_locked_by_default_without_touching_disk(self):
+        fresh = self.root / 'locked-fresh'
+        fresh.mkdir()
+        legacy_project = self.root / 'locked-legacy'
+        (legacy_project / '.pstack').mkdir(parents=True)
+        task_path = self.root / 'locked-task.json'
+        task_path.write_text(json.dumps({
+            'id': 'LOCKED',
+            'role': 'paper-analyst',
+            'objective': 'Should never run while locked',
+            'contract': 'read only',
+            'providers': ['claude'],
+            'access': 'read-only',
+        }), encoding='utf-8')
+        subcommands = (
+            ('status',),
+            ('doctor',),
+            ('claim', '--provider', 'claude'),
+            ('preview', 'claude', str(task_path), '--workspace', str(fresh)),
+            ('master', 'claude'),
+            ('dispatch', str(task_path)),
+        )
+        base_env = {k: v for k, v in os.environ.items() if not k.startswith(('COMPIO_', 'PSTACK_'))}
+        base_env['PATH'] = str(self.bin) + os.pathsep + os.environ.get('PATH', '')
+        for value in (None, '', '0', 'false', 'no'):
+            env = dict(base_env)
+            if value is not None:
+                env['COMPIO_ENABLE_BRIDGE'] = value
+            for args in subcommands:
+                with self.subTest(value=value, cmd=args[0]):
+                    p = subprocess.run(
+                        [sys.executable, str(ROOT / 'scripts/compio.py'), '--project', str(fresh), *args],
+                        env=env, text=True, capture_output=True, timeout=15,
+                    )
+                    self.assertEqual(p.returncode, 2, p.stderr or p.stdout)
+                    payload = json.loads(p.stdout)
+                    self.assertEqual(payload['status'], 'BLOCKED')
+                    self.assertIn('CROSS_PROVIDER_DISABLED', payload['reason'])
+                    self.assertFalse((fresh / '.compio').exists())
+                    self.assertFalse((fresh / '.pstack').exists())
+        # Legacy .pstack/ must not be migrated while locked.
+        p = subprocess.run(
+            [sys.executable, str(ROOT / 'scripts/compio.py'), '--project', str(legacy_project), 'status'],
+            env=base_env, text=True, capture_output=True, timeout=15,
+        )
+        self.assertEqual(p.returncode, 2, p.stderr or p.stdout)
+        self.assertIn('CROSS_PROVIDER_DISABLED', json.loads(p.stdout)['reason'])
+        self.assertTrue((legacy_project / '.pstack').is_dir())
+        self.assertFalse((legacy_project / '.compio').exists())
+
+    def test_bridge_opt_in_enables_cli_propagates_to_master_and_strips_for_workers(self):
+        fresh = self.root / 'unlocked-fresh'
+        fresh.mkdir()
+        base_env = {k: v for k, v in os.environ.items() if not k.startswith(('COMPIO_', 'PSTACK_'))}
+        base_env['PATH'] = str(self.bin) + os.pathsep + os.environ.get('PATH', '')
+        for value in ('1', 'true', ' yes '):
+            with self.subTest(value=value):
+                with patch.dict(os.environ, dict(base_env, COMPIO_ENABLE_BRIDGE=value), clear=True):
+                    self.assertTrue(compio.bridge_enabled())
+                p = subprocess.run(
+                    [sys.executable, str(ROOT / 'scripts/compio.py'), '--project', str(fresh), 'status'],
+                    env=dict(base_env, COMPIO_ENABLE_BRIDGE=value), text=True, capture_output=True, timeout=15,
+                )
+                self.assertEqual(p.returncode, 0, p.stderr or p.stdout)
+                self.assertEqual(json.loads(p.stdout)['tasks'], {})
+        for value in (None, '', '0', 'false', 'no'):
+            env = dict(base_env)
+            if value is not None:
+                env['COMPIO_ENABLE_BRIDGE'] = value
+            with self.subTest(disabled_value=value), patch.dict(os.environ, env, clear=True):
+                self.assertFalse(compio.bridge_enabled())
+
+        # bridge.worker_env() must always strip COMPIO_ENABLE_BRIDGE so workers never inherit it.
+        with patch.dict(os.environ, dict(base_env, COMPIO_ENABLE_BRIDGE='1', COMPIO_MASTER_SESSION='a' * 32), clear=True):
+            worker = bridge.worker_env()
+            self.assertNotIn('COMPIO_ENABLE_BRIDGE', worker)
+            self.assertNotIn('COMPIO_MASTER_SESSION', worker)
+            self.assertEqual(worker['COMPIO_EXECUTION_ROLE'], 'worker')
+
+        # launch_master() propagates COMPIO_ENABLE_BRIDGE=1 (both env and command prefix)
+        # only when opted in, and claude_master_guard accepts that exact prefix while still
+        # denying unprefixed/non-coordination commands and non-coordination file edits.
+        store = compio.Store(self.project)
+        for opted_in in (False, True):
+            env = dict(base_env, COMPIO_ENABLE_BRIDGE='1') if opted_in else dict(base_env)
+            captured = {}
+            def fake_execve(binary, argv, launch_env):
+                captured['argv'] = argv
+                captured['env'] = launch_env
+            with self.subTest(opted_in=opted_in), \
+                 patch.dict(os.environ, env, clear=True), \
+                 patch.object(compio.sys.stdin, 'isatty', return_value=True), \
+                 patch.object(compio.sys.stdout, 'isatty', return_value=True), \
+                 patch.object(compio.bridge, 'probe', return_value={'available': True, 'reason': 'SIGNED_IN', 'binary': str(self.bin / 'claude'), 'version': '99.test'}), \
+                 patch.object(compio.os, 'chdir'), \
+                 patch.object(compio.os, 'execve', side_effect=fake_execve):
+                compio.launch_master(store, 'claude', takeover=True)
+            prompt = captured['argv'][-1]
+            command_prefix = prompt.split('exact command prefix: `', 1)[1].split('`', 1)[0]
+            if opted_in:
+                self.assertEqual(captured['env'].get('COMPIO_ENABLE_BRIDGE'), '1')
+                self.assertTrue(command_prefix.startswith('env COMPIO_ENABLE_BRIDGE=1 '), command_prefix)
+                settings = json.loads(captured['argv'][captured['argv'].index('--settings') + 1])
+                hook_argv = shlex.split(settings['hooks']['PreToolUse'][0]['hooks'][0]['command'])
+                guard_prefix = hook_argv[2:]
+                self.assertEqual(guard_prefix, shlex.split(command_prefix))
+                unprefixed = command_prefix.removeprefix('env COMPIO_ENABLE_BRIDGE=1 ')
+                for allowed in (f'{command_prefix} verify-master', f'{command_prefix} status --summary'):
+                    self.assertIsNone(claude_master_guard.denial(
+                        {'tool_name': 'Bash', 'tool_input': {'command': allowed}, 'cwd': str(self.project)},
+                        guard_prefix,
+                    ))
+                for denied in (
+                    f'{unprefixed} verify-master',
+                    'git status --short',
+                    f'{command_prefix} verify-master && git status',
+                    f'{command_prefix} checkpoint R1 --after T1 --decision ok',
+                ):
+                    self.assertIsNotNone(claude_master_guard.denial(
+                        {'tool_name': 'Bash', 'tool_input': {'command': denied}, 'cwd': str(self.project)},
+                        guard_prefix,
+                    ))
+                self.assertIsNotNone(claude_master_guard.denial(
+                    {'tool_name': 'Write', 'tool_input': {'file_path': 'scripts/compio.py'}, 'cwd': str(self.project)},
+                    guard_prefix,
+                ))
+            else:
+                self.assertNotIn('COMPIO_ENABLE_BRIDGE', captured['env'])
+                self.assertFalse(command_prefix.startswith('env COMPIO_ENABLE_BRIDGE=1 '), command_prefix)
 
 if __name__=='__main__': unittest.main()

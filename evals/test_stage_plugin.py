@@ -41,8 +41,6 @@ NO_SHELL_AGENTS = {"code-explorer", "paper-analyst"}
 EXTERNAL_RESEARCH_AGENTS = {"literature-worker", "novelty-reviewer", "biology-reviewer"}
 FLASH_AGENTS = {
     "scope-reviewer",
-    "data-worker",
-    "paper-analyst",
     "code-explorer",
     "literature-worker",
 }
@@ -254,6 +252,14 @@ class TestStagePlugin(unittest.TestCase):
                 )
                 self.assertEqual(body, self.canonical[role]["body"])
 
+            # Explicit spot checks required by contract.
+            for pro_role in ("data-worker", "paper-analyst"):
+                meta, _ = parse_frontmatter_and_body(dest / "agents" / f"{pro_role}.md")
+                self.assertEqual(meta["model"], "pro", pro_role)
+            for flash_role in ("code-explorer", "literature-worker"):
+                meta, _ = parse_frontmatter_and_body(dest / "agents" / f"{flash_role}.md")
+                self.assertEqual(meta["model"], "flash", flash_role)
+
             local_agy = Path.home() / ".local" / "bin" / "agy"
             agy_bin = shutil.which("agy") or (str(local_agy) if local_agy.is_file() else None)
             if agy_bin:
@@ -310,6 +316,16 @@ class TestStagePlugin(unittest.TestCase):
                 for skill in self.canonical[role]["skills"]:
                     self.assertIn(skill, instructions)
 
+            # Explicit spot checks required by contract.
+            for role, expected_pair in (
+                ("data-worker", ("gpt-6.2-sol", "high")),
+                ("paper-analyst", ("gpt-6.2-sol", "high")),
+                ("code-explorer", ("gpt-6-luna", "medium")),
+                ("literature-worker", ("gpt-6-luna", "medium")),
+            ):
+                parsed = tomllib.loads((dest / "codex-agents" / f"{role}.toml").read_text(encoding="utf-8"))
+                self.assertEqual((parsed["model"], parsed["model_reasoning_effort"]), expected_pair, role)
+
     def test_destination_safety_rejections(self) -> None:
         # Reject path inside checkout outside .compio/
         inside_checkout = ROOT / "tmp-stage-disallowed"
@@ -336,6 +352,22 @@ class TestStagePlugin(unittest.TestCase):
         self.assertTrue(any("missing canonical agents" in err and "code-worker" in err for err in errors), errors)
         self.assertTrue(any("unknown agents" in err and "unknown-agent" in err for err in errors), errors)
         self.assertTrue(any("scope-reviewer" in err and "invalid profile" in err for err in errors), errors)
+
+    def test_render_gemini_agent_model_tiers(self) -> None:
+        role = self.canonical["paper-analyst"]
+        for model, expected_tier in (
+            ("gemini-helium", "flash"),
+            ("gemini-4-hydrogen", "flash"),
+            ("gemini-4-neon", "pro"),
+            ("gemini-4-carbon", "pro"),
+        ):
+            with self.subTest(model=model):
+                rendered = stage_plugin.render_gemini_agent(role, model)
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "agent.md"
+                    path.write_text(rendered, encoding="utf-8")
+                    meta, _ = parse_frontmatter_and_body(path)
+                self.assertEqual(meta["model"], expected_tier)
 
     def test_special_chars_escaping_across_renderers(self) -> None:
         tricky = {

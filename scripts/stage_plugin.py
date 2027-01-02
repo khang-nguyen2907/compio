@@ -135,7 +135,7 @@ def render_claude_agent(agent: dict[str, object], model: str, effort: str) -> st
 
 
 def render_gemini_agent(agent: dict[str, object], model: str) -> str:
-    tier = "flash" if model.startswith("gemini-4-hydrogen") else "pro"
+    tier = "flash" if model.startswith(("gemini-helium", "gemini-4-hydrogen")) else "pro"
     writable = bool(agent["writable"])
     shell = bool(agent["shell"])
     allow_external = str(agent["name"]) in EXTERNAL_RESEARCH_ROLES

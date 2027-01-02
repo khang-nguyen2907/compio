@@ -1,12 +1,12 @@
 {
-  "reviewed_on": "2026-12-19",
+  "reviewed_on": "2027-01-02",
   "purpose": "Subscription-only candidate model catalog and preferred model and effort by role within each provider. Role preferences guide manual selection and require account availability and live qualification for research execution.",
   "agent_profiles": {
     "code-worker": "complex_implementation",
     "experiment-worker": "complex_implementation",
-    "data-worker": "simple_implementation",
+    "data-worker": "complex_implementation",
     "code-explorer": "simple_implementation",
-    "paper-analyst": "simple_implementation",
+    "paper-analyst": "complex_implementation",
     "literature-worker": "simple_implementation",
     "scope-reviewer": "routine_review",
     "code-reviewer": "complex_review",
@@ -45,7 +45,7 @@
       "role_defaults": {
         "master": {"model": "gpt-6.2-sol", "effort": "medium"},
         "complex_implementation": {"model": "gpt-6.2-sol", "effort": "high"},
-        "simple_implementation": {"model": "gpt-6-luna", "effort": "low"},
+        "simple_implementation": {"model": "gpt-6-luna", "effort": "medium"},
         "routine_review": {"model": "gpt-6-luna", "effort": "high"},
         "complex_review": {"model": "gpt-6.2-sol", "effort": "medium"},
         "review": {"model": "gpt-6.2-sol", "effort": "medium"}
@@ -58,23 +58,24 @@
     },
     "gemini": {
       "subscription": "Google AI Pro (paid versus trial entitlement not yet verified)",
-      "default_model": "gemini-4-hydrogen",
+      "default_model": "gemini-helium",
       "check_availability": "agy models; agy usage --json",
       "sources": ["https://antigravity.google/docs/plans/", "https://antigravity.google/docs/models/", "https://antigravity.google/docs/cli/headless/", "https://deepmind.google/models/gemini/", "https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/"],
-      "account_observation": "2026-12-15: operator's `agy models` output lists all eleven Hydrogen, Carbon and Neon effort-specific slugs shown in this catalog. It also lists Orchestrator and third-party Claude variants, which remain excluded. This confirms CLI selector visibility, not a successful model invocation, account-specific paid/trial entitlement, separate quota buckets, or native qualification. Earlier usage output listed only Hydrogen; refresh quota-group evidence before assuming Carbon/Neon usage availability. All three share quota on eligible paid Pro plans.",
+      "account_observation": "2027-01-02: operator's `agy models` output lists all 15 Helium, Hydrogen, Carbon, and Neon effort-specific slugs shown in this catalog (gemini-helium-low, gemini-helium-medium, gemini-helium-high, gemini-helium-xhigh, gemini-4-hydrogen-low, gemini-4-hydrogen-medium, gemini-4-hydrogen-high, gemini-4-hydrogen-xhigh, gemini-4-carbon-low, gemini-4-carbon-medium, gemini-4-carbon-high, gemini-4-neon-low, gemini-4-neon-medium, gemini-4-neon-high, gemini-4-neon-xhigh). It also lists Orchestrator (gemini-pro-orchestrator-neon, gemini-pro-orchestrator) and third-party Claude (claude-opus-5-5-low, claude-opus-5-5-medium, claude-opus-5-5-high, claude-sonnet-5-5-low, claude-sonnet-5-5-medium, claude-sonnet-5-5-high) variants, which remain excluded. This confirms CLI selector visibility, not a successful model invocation, account-specific paid/trial entitlement, separate quota buckets, or native qualification. Earlier usage output listed only Hydrogen; refresh quota-group evidence before assuming Helium/Carbon/Neon usage availability.",
       "excluded": ["Native Orchestrator model aliases (centralized delegation); third-party and enterprise-only models outside initial catalog"],
       "role_defaults": {
         "master": {"model": "gemini-4-neon", "effort": "high"},
         "complex_implementation": {"model": "gemini-4-neon", "effort": "medium"},
-        "simple_implementation": {"model": "gemini-4-hydrogen", "effort": "medium"},
-        "routine_review": {"model": "gemini-4-hydrogen", "effort": "high"},
+        "simple_implementation": {"model": "gemini-helium", "effort": "medium"},
+        "routine_review": {"model": "gemini-helium", "effort": "high"},
         "complex_review": {"model": "gemini-4-neon", "effort": "medium"},
         "review": {"model": "gemini-4-neon", "effort": "medium"}
       },
       "models": {
-        "gemini-4-hydrogen": {"fit": "Routine execution, targeted search, edits, tests and analysis", "efforts": ["low", "medium", "high", "xhigh"], "default_effort": "medium", "selector_observation": "listed; earlier quota group also observed; pinned execution not yet qualified"},
-        "gemini-4-carbon": {"fit": "Complex analysis, planning and engineering", "efforts": ["low", "medium", "high"], "default_effort": "medium", "entitlement": "paid Pro or eligible trial", "selector_observation": "listed; live account execution not yet confirmed"},
-        "gemini-4-neon": {"fit": "Deep reasoning, architecture and consequential research review", "efforts": ["low", "medium", "high", "xhigh"], "default_effort": "high", "entitlement": "paid Pro or eligible trial", "selector_observation": "listed; live account execution not yet confirmed"}
+        "gemini-helium": {"fit": "Routine execution, targeted search, edits, tests and analysis", "efforts": ["low", "medium", "high", "xhigh"], "default_effort": "medium", "selector_observation": "2027-01-02: listed; pinned execution not yet qualified"},
+        "gemini-4-hydrogen": {"fit": "Fallback for routine execution, targeted search, edits, tests and analysis", "efforts": ["low", "medium", "high", "xhigh"], "default_effort": "medium", "selector_observation": "2027-01-02: listed; earlier quota group also observed; pinned execution not yet qualified"},
+        "gemini-4-carbon": {"fit": "Complex analysis, planning and engineering", "efforts": ["low", "medium", "high"], "default_effort": "medium", "entitlement": "paid Pro or eligible trial", "selector_observation": "2027-01-02: listed; live account execution not yet confirmed"},
+        "gemini-4-neon": {"fit": "Deep reasoning, architecture and consequential research review", "efforts": ["low", "medium", "high", "xhigh"], "default_effort": "high", "entitlement": "paid Pro or eligible trial", "selector_observation": "2027-01-02: listed; live account execution not yet confirmed"}
       }
     }
   },

@@ -178,6 +178,7 @@ class ReviewLoopTests(unittest.TestCase):
         self.env.update(
             PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
             REVIEW_LOOP_TRACE=str(self.trace_file),
+            COMPIO_ENABLE_BRIDGE="1",
         )
         self.evidence = self.project / "qualification.txt"
         self.evidence.write_text("SYNTHETIC TEST ONLY", encoding="utf-8")

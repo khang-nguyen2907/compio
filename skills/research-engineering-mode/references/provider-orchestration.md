@@ -1,5 +1,7 @@
 # Optional provider bridge
 
+> **Temporarily locked (standalone-only mode):** The optional cross-provider bridge (`scripts/compio.py`) is soft-locked by default and exits with `CROSS_PROVIDER_DISABLED` unless `COMPIO_ENABLE_BRIDGE=1` is set. In standalone sessions, delegate via native subagents and use [handoff](../../handoff/SKILL.md) across providers or sessions.
+
 Use [installation and qualification](../../../docs/INSTALLATION.md) to configure the bridge. Run [compio.py](../../../scripts/compio.py) from the installed package.
 
 ## Authority and routing

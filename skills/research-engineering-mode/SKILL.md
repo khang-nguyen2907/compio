@@ -113,7 +113,7 @@ Before project preflight, state the objective, assignments, dependencies, and ac
 
 **Bundle vs fan-out:** Fan out independent discovery/feasibility lanes in parallel even when unplanned. Bundle only when reads feed **one** cohesive local edit/report deliverable. Match review tier to risk (`routine_review`/`scope-reviewer` for mechanical doc/link fixes vs. `complex_review`/`evaluation-reviewer` for metrics, figures, or scientific interpretations).
 
-Dispatch ready independent tasks before waiting for results. Continue ready work when one task is blocked. With a single eligible slot, delegate in sequence. Use a qualified native route or the optional cross-provider bridge. An empty bridge registry says nothing about a separately qualified native route. For optional cross-provider bridge state and retries, use [provider orchestration](references/provider-orchestration.md).
+Dispatch ready independent tasks before waiting for results. Continue ready work when one task is blocked. With a single eligible slot, delegate in sequence. Compio is currently in **standalone-only mode**: the optional cross-provider bridge is temporarily locked behind `COMPIO_ENABLE_BRIDGE=1`. Delegate via qualified native subagents and use [handoff](../handoff/SKILL.md) across providers/sessions rather than invoking `scripts/compio.py`. See [provider orchestration](references/provider-orchestration.md) only if explicitly unlocked.
 
 Native subagent role routing:
 

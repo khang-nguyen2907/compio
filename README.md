@@ -16,6 +16,8 @@ Compio adapts workflows and principles from the original **pstack** project. See
 
 ## Quick start
 
+> **Standalone-only mode (default):** Compio currently operates in single-provider standalone mode (native plugin + [handoff](skills/handoff/SKILL.md) across sessions/providers). The optional cross-provider bridge (`scripts/compio.py`) is temporarily soft-locked by default (`CROSS_PROVIDER_DISABLED`); set `COMPIO_ENABLE_BRIDGE=1` to re-enable it for the bridge commands in steps 2, 4, and 6.
+
 ### 1. Make `compio` available in your terminal
 
 Clone the Compio repository to any convenient local path. The same committed skills, roles, model policy and runtime are used on every machine. Install Python 3 and sign in to the native CLIs you want to use: Claude Code, Codex, and Antigravity CLI. Use your existing subscriptions and disable paid overage. The local bridge targets macOS and Linux; native Windows is not currently supported, and WSL has not been verified.
@@ -41,7 +43,7 @@ To keep the command across terminal sessions, add the export (with the absolute 
 
 For an existing project, see [upgrading the local registry](docs/INSTALLATION.md#upgrading-the-local-registry).
 
-### 2. Open your target project
+### 2. Open your target project (optional bridge; requires `COMPIO_ENABLE_BRIDGE=1`)
 
 Move to the **target project** (a general software repo or a research project), not the Compio package directory. For research-specific layout details, see [SETUP_RESEARCH_PROJECT](docs/SETUP_RESEARCH_PROJECT.md). Choose the provider that will be your Master:
 
@@ -67,7 +69,7 @@ The Master identifies the codebase configuration (immutable baseline `sources/` 
 
 - **Optional `CODEBASE.md` (either mode):** For existing, handed-over, or multi-module repos, delegate a `code-worker` to create and incrementally refresh `CODEBASE.md` (`<= 120` lines target, stamped with `Indexed @ <short-sha>`, refreshed via `git diff --name-only <short-sha>..HEAD`, and distinct from `research/ARCH.md`). Omit it on empty greenfield repos.
 
-### 4. Enable cross-provider workers
+### 4. Enable cross-provider workers (optional bridge; requires `COMPIO_ENABLE_BRIDGE=1`)
 
 Provider availability and worker qualification are different. The initial live tests used a disposable synthetic project; its qualification records do not automatically authorize a real research project. Before delegating, review the account, effective permissions, approved data scope and evidence for each provider, model and access profile you intend to use. Register the applicable qualification once per project/profile, and renew it only when relevant conditions change. An example, after reviewing suitable qualification evidence for the selected project:
 
@@ -96,7 +98,7 @@ The Master plans execution requests and delegates project preflight, implementat
 
 For spec-driven work, use [spec](skills/spec/SKILL.md), [plan](skills/plan/SKILL.md), and [build](skills/build/SKILL.md) in the Master session. Approve the spec and plan in order. Build runs an approved software plan automatically. Research runs the current round through build, train, eval, and reviewed reporting, then stops for the next decision.
 
-### 6. Switch Master or inspect progress
+### 6. Switch Master or inspect progress (optional bridge; requires `COMPIO_ENABLE_BRIDGE=1`)
 
 From a normal terminal in the same research project:
 

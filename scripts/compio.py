@@ -24,10 +24,15 @@ ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z")
 SESSION_ID = re.compile(r"[0-9a-f]{32}\Z")
 STATE_DIR = ".compio"
 LEGACY_STATE_DIR = ".pstack"
+BRIDGE_ENABLE_ENV = "COMPIO_ENABLE_BRIDGE"
 PROTECTED_PATH_PARTS = {".git", STATE_DIR, LEGACY_STATE_DIR}
 WRITE_TOOLS = {"Write", "Edit", "NotebookEdit"}
 WORKER_PROMPT_PREFIX = "COMPIO EXECUTION ROLE:"
 LEGACY_WORKER_PROMPT_PREFIX = "PSTACK EXECUTION ROLE:"
+
+
+def bridge_enabled():
+    return os.environ.get(BRIDGE_ENABLE_ENV, "").strip().lower() in {"1", "true", "yes"}
 
 
 def now():
@@ -642,11 +647,13 @@ def launch_master(store, provider, takeover):
         state["master"] = {"provider": provider, "digest": digest(token.encode()), "session_id": session, "claimed": now()}
     store.forget_session(previous)
     env = bridge.worker_env()
+    if bridge_enabled():
+        env[BRIDGE_ENABLE_ENV] = "1"
     env["COMPIO_EXECUTION_ROLE"] = "master"
     # Native tool environments may drop inherited variables entirely. Pass a
     # reference as well, not the actual token, so the runtime reads its own file.
     env["COMPIO_MASTER_SESSION"] = session
-    prefix = [sys.executable, str(ROOT / "scripts/compio.py"), "--project", str(store.project), "--master-session", session]
+    prefix = [*((["env", f"{BRIDGE_ENABLE_ENV}=1"]) if bridge_enabled() else []), sys.executable, str(ROOT / "scripts/compio.py"), "--project", str(store.project), "--master-session", session]
     command_prefix = shlex.join(prefix)
     role_ids = sorted(path.stem for path in (ROOT / "agents").glob("*.md") if ID.fullmatch(path.stem))
     write_roles = [role for role in role_ids if not WRITE_TOOLS.intersection(role_denied_tools(role))]
@@ -722,6 +729,10 @@ def main():
     c = sub.add_parser("reconcile"); c.add_argument("task_id"); c.add_argument("--confirm-stopped", action="store_true"); c.add_argument("--reason", required=True)
     args = parser.parse_args()
     try:
+        require(
+            bridge_enabled(),
+            f"CROSS_PROVIDER_DISABLED: Compio is temporarily in standalone-only mode; set {BRIDGE_ENABLE_ENV}=1 to re-enable the optional cross-provider bridge.",
+        )
         if args.cmd == "checkpoint":
             require_checkpoint_operator(args)
         store = Store(args.project)
